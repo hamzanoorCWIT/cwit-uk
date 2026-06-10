@@ -97,14 +97,14 @@ export default function FullScaleSolutions({
             item.type === "label" ? (
               <span
                 key={i}
-                className="fss-item mx-2 md:mx-4 text-[30px] font-[600] text-[#0B0B0B]"
+                className="fss-item mx-2 md:mx-4 text-[20px] sm:text-[24px] md:text-[26px] lg:text-[30px] font-[600] text-[#0B0B0B]"
               >
                 {item.text}
               </span>
             ) : (
               <span
                 key={i}
-                className="fss-item inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#342964] bg-white/40 px-4 py-2 text-[17px] font-[400] text-[#000000] md:px-[32.5px] md:py-2.5"
+                className="fss-item inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#342964] bg-white/40 px-3 py-1.5 text-[13px] font-[400] text-[#000000] sm:gap-2 sm:px-4 sm:py-2 sm:text-[14px] md:px-[32.5px] md:py-2.5 md:text-[16px] lg:text-[17px]"
               >
                 {item.icon ? (
                   <Image
