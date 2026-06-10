@@ -128,7 +128,7 @@ const HOME_PAGE_FIELDS_FRAGMENT = `
     ctaLink
   }
   ourWorkTitle
-  featurePortfolioHome {
+  featurePortfolioHome(first: 100) {
     nodes {
       ... on Portfolio {
         databaseId
@@ -290,7 +290,7 @@ const HOME_PAGE_FIELDS_FRAGMENT_LEGACY = `
     ctaLink
   }
   ourWorkTitle
-  featurePortfolioHome {
+  featurePortfolioHome(first: 100) {
     nodes {
       ... on Portfolio {
         databaseId
@@ -563,7 +563,7 @@ export const GET_HOME_PAGE_BY_URI = `
           ctaLink
         }
         ourWorkTitle
-        featurePortfolioHome {
+        featurePortfolioHome(first: 100) {
           nodes {
             ... on Portfolio {
               databaseId
@@ -758,7 +758,7 @@ const GET_HOME_PAGE_BY_URI_LEGACY = `
         homeStudios { title description video { node { sourceUrl mediaItemUrl } } videoUrl link buttonText }
         homeGenaiSection { heading paragraph video { node { sourceUrl mediaItemUrl } } genaiVideoUrl ctaText ctaLink }
         ourWorkTitle
-        featurePortfolioHome {
+        featurePortfolioHome(first: 100) {
           nodes {
             ... on Portfolio {
               databaseId
@@ -994,7 +994,7 @@ const GET_HOME_PAGE_BY_URI_WITH_SELECTED_BLOGS = `
           ctaLink
         }
         ourWorkTitle
-        featurePortfolioHome {
+        featurePortfolioHome(first: 100) {
           nodes {
             ... on Portfolio {
               databaseId
