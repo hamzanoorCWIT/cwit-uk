@@ -410,7 +410,7 @@ export default function OurWork({
           ) : null}
 
           {/* Cards — same chrome as Our Work page (`app/our-work/page.tsx`) */}
-          <div className="mx-auto flex max-w-[1920px] flex-col gap-6 md:gap-8 lg:gap-10 px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
+          <div className="mx-auto flex w-full max-w-[1920px] flex-col gap-6 md:gap-8 lg:gap-10 px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
             {workItems.map((item, index) => (
               <div
                 key={index}
