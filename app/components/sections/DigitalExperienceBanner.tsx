@@ -12,7 +12,11 @@ if (typeof window !== "undefined") {
 
 interface DigitalExperienceBannerProps {
   title?: string | ReactNode;
+  /** Optional small line shown directly under the title (e.g. tagline). */
+  subtitle?: string;
   description?: string;
+  /** Optional classes appended to the description paragraph (e.g. a max-width). */
+  descriptionClassName?: string;
   videoSrc?: string;
   contactForm?: ReactNode;
   backgroundImage?: {
@@ -26,7 +30,9 @@ interface DigitalExperienceBannerProps {
 
 export default function DigitalExperienceBanner({
   title,
+  subtitle,
   description,
+  descriptionClassName = "",
   videoSrc,
   contactForm,
   backgroundImage,
@@ -39,6 +45,7 @@ export default function DigitalExperienceBanner({
   const vectorRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const subtitleRef = useRef<HTMLParagraphElement>(null);
   const textRef = useRef<HTMLParagraphElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const contentWrapperRef = useRef<HTMLDivElement>(null);
@@ -284,6 +291,24 @@ export default function DigitalExperienceBanner({
         );
       }
 
+      // Animate subtitle
+      if (subtitle && subtitleRef.current) {
+        gsap.set(subtitleRef.current, {
+          opacity: 0,
+          y: 30,
+        });
+        tl.to(
+          subtitleRef.current,
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.8,
+            ease: "power2.out",
+          },
+          "<0.2"
+        );
+      }
+
       // Animate description text
       if (description && textRef.current) {
         gsap.set(textRef.current, {
@@ -355,7 +380,7 @@ export default function DigitalExperienceBanner({
     return () => {
       ctx.revert();
     };
-  }, [description, videoSrc, contactForm, backgroundImage?.src]);
+  }, [description, subtitle, videoSrc, contactForm, backgroundImage?.src]);
 
 
   return (
@@ -504,17 +529,25 @@ export default function DigitalExperienceBanner({
       {/* Content - Positioned within the green curved section */}
       <div ref={contentRef} className="relative z-20 h-full flex items-center pointer-events-none">
         <div ref={contentWrapperRef} className="max-w-[1400px] w-full h-full min-h-[500px] sm:min-h-[550px] md:min-h-[700px] lg:min-h-[750px] xl:min-h-[724px] flex flex-col md:flex-row items-center justify-start ps-4 pe-4 sm:ps-5 sm:pe-5 md:ps-6 lg:ps-8 xl:ps-30">
-          <div className="ps-6 md:ps-4 lg:ps-12 xl:ps-8 pt-26 sm:pt-20 md:pt-30 lg:pt-50 xl:pt-70 pointer-events-auto w-full md:w-auto">
+          <div className="ps-2 md:ps-4 lg:ps-12 xl:ps-8 pt-26 sm:pt-20 md:pt-30 lg:pt-50 xl:pt-70 pointer-events-auto w-full md:w-auto">
             <h1
               ref={headingRef}
               className="text-[22px] sm:text-[32px] md:text-[50px] lg:text-[65px] xl:text-[80px] font-[500] text-white leading-[1.3] sm:leading-[1.35] md:leading-[1.4] lg:leading-[1.35] xl:leading-[1.3] 2xl:leading-[1.25] mb-3 sm:mb-4 md:mb-5 lg:mb-6 contact-form-heading"
             >
               {title}
             </h1>
+            {subtitle && (
+              <p
+                ref={subtitleRef}
+                className="text-[14px] sm:text-[16px] md:text-[18px] lg:text-[20px] xl:text-[20px] font-light tracking-wide text-white/70 -mt-1 mb-2 sm:mb-4 md:mb-6 lg:mb-8 contact-form-subtitle"
+              >
+                {subtitle}
+              </p>
+            )}
             {description && (
               <p
                 ref={textRef}
-                className="text-[14px] sm:text-[16px] md:text-[20px] lg:text-[24px] xl:text-[30px] font-light text-white leading-[1.5] sm:leading-[1.6] md:leading-[1.7] lg:leading-[1.65] xl:leading-[1.6] 2xl:leading-[1.55] contact-form-description"
+                className={`text-[14px] sm:text-[15px] md:text-[16px] lg:text-[18px] xl:text-[30px] font-light text-white leading-[1.5] sm:leading-[1.6] md:leading-[1.7] lg:leading-[1.65] xl:leading-[1.6] 2xl:leading-[1.55] digital-experience-banner-description ${descriptionClassName}`}
                 dangerouslySetInnerHTML={{ __html: normalizeDescriptionHtml(description) }}
               />
             )}

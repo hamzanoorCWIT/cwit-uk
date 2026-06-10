@@ -206,7 +206,7 @@ export const GET_OUR_WORK_LISTING_PAGE = `
           }
         }
         workItemsSection {
-          workItems {
+          workItems(first: 100) {
             nodes {
               ... on Portfolio {
                 id
@@ -286,7 +286,7 @@ export const GET_OUR_WORK_LISTING_PAGE_LEGACY = `
           }
         }
         workItemsSection {
-          workItems {
+          workItems(first: 100) {
             nodes {
               ... on Portfolio {
                 id

@@ -267,48 +267,139 @@ export default function Blogs({ sectionTitle, items, isCarousel }: BlogsProps = 
 
         const firstItem = originalItems[0];
         if (firstItem) {
-          const trackStyles = window.getComputedStyle(track);
-          const gap =
-            parseFloat(trackStyles.gap || "0") ||
-            parseFloat(trackStyles.columnGap || "0") ||
-            0;
+          // Auto-advance one slide at a time (no continuous looping).
+          // The blogs array is duplicated so stepping past the last card lands
+          // on an identical duplicate, then snaps back to the start seamlessly.
+          const getStep = () => {
+            const trackStyles = window.getComputedStyle(track);
+            const gap =
+              parseFloat(trackStyles.gap || "0") ||
+              parseFloat(trackStyles.columnGap || "0") ||
+              0;
+            return firstItem.offsetWidth + gap;
+          };
 
-          const itemWidth = firstItem.offsetWidth;
-          const singleSetWidth = (itemWidth + gap) * blogs.length;
+          const SLIDE_INTERVAL = 3500; // pause between slides (ms)
+          const SLIDE_DURATION = 0.8; // transition length (s)
+          let currentIndex = 0;
+          let intervalId: ReturnType<typeof setInterval> | undefined;
 
-          carouselTweenRef.current?.kill();
-
-          carouselTweenRef.current = gsap.to(track, {
-            x: -singleSetWidth,
-            duration: 18,
-            ease: "none",
-            repeat: -1,
-            modifiers: {
-              x: (value) => {
-                const currentX = parseFloat(value);
-                return currentX <= -singleSetWidth
-                  ? `${currentX + singleSetWidth}px`
-                  : `${currentX}px`;
+          const goToNext = () => {
+            currentIndex += 1;
+            carouselTweenRef.current?.kill();
+            carouselTweenRef.current = gsap.to(track, {
+              x: -currentIndex * getStep(),
+              duration: SLIDE_DURATION,
+              ease: "power2.inOut",
+              onComplete: () => {
+                // Reached the duplicated set — snap back to the real start.
+                if (currentIndex >= blogs.length) {
+                  currentIndex = 0;
+                  gsap.set(track, { x: 0 });
+                }
               },
-            },
-          });
+            });
+          };
 
-          const tween = carouselTweenRef.current;
+          const stopAutoplay = () => {
+            if (intervalId !== undefined) {
+              clearInterval(intervalId);
+              intervalId = undefined;
+            }
+          };
+          const startAutoplay = () => {
+            stopAutoplay();
+            intervalId = setInterval(goToNext, SLIDE_INTERVAL);
+          };
+
+          startAutoplay();
+
+          // --- Manual drag-to-slide (mouse + touch via Pointer Events) ---
+          let isDragging = false;
+          let hasMoved = false;
+          let dragStartX = 0;
+          let trackStartX = 0;
+
+          const snapToNearest = () => {
+            const step = getStep();
+            const x = (gsap.getProperty(track, "x") as number) || 0;
+            let target = Math.round(-x / step);
+            target = Math.max(0, Math.min(blogs.length, target));
+            currentIndex = target;
+            carouselTweenRef.current?.kill();
+            carouselTweenRef.current = gsap.to(track, {
+              x: -currentIndex * step,
+              duration: 0.5,
+              ease: "power2.out",
+              onComplete: () => {
+                if (currentIndex >= blogs.length) {
+                  currentIndex = 0;
+                  gsap.set(track, { x: 0 });
+                }
+              },
+            });
+          };
+
+          const onPointerDown = (e: PointerEvent) => {
+            isDragging = true;
+            hasMoved = false;
+            dragStartX = e.clientX;
+            stopAutoplay();
+            carouselTweenRef.current?.kill();
+            trackStartX = (gsap.getProperty(track, "x") as number) || 0;
+            track.style.cursor = "grabbing";
+            track.setPointerCapture?.(e.pointerId);
+          };
+          const onPointerMove = (e: PointerEvent) => {
+            if (!isDragging) return;
+            const delta = e.clientX - dragStartX;
+            if (Math.abs(delta) > 3) hasMoved = true;
+            gsap.set(track, { x: trackStartX + delta });
+          };
+          const onPointerUp = (e: PointerEvent) => {
+            if (!isDragging) return;
+            isDragging = false;
+            track.releasePointerCapture?.(e.pointerId);
+            track.style.cursor = "grab";
+            snapToNearest();
+            startAutoplay();
+          };
+          // Swallow the click that follows a real drag so cards don't navigate.
+          const onClickCapture = (e: MouseEvent) => {
+            if (hasMoved) {
+              e.preventDefault();
+              e.stopPropagation();
+              hasMoved = false;
+            }
+          };
+          const onDragStart = (e: Event) => e.preventDefault();
+
+          track.style.cursor = "grab";
+          track.addEventListener("pointerdown", onPointerDown);
+          window.addEventListener("pointermove", onPointerMove);
+          window.addEventListener("pointerup", onPointerUp);
+          track.addEventListener("click", onClickCapture, true);
+          track.addEventListener("dragstart", onDragStart);
+
+          // --- Pause on hover ---
           const hoverRoot = cardsRef.current;
-          if (tween && hoverRoot) {
-            const pauseCarousel = () => {
-              tween.pause();
-            };
-            const resumeCarousel = () => {
-              tween.resume();
-            };
-            hoverRoot.addEventListener("mouseenter", pauseCarousel);
-            hoverRoot.addEventListener("mouseleave", resumeCarousel);
-            removeCarouselHoverListeners = () => {
-              hoverRoot.removeEventListener("mouseenter", pauseCarousel);
-              hoverRoot.removeEventListener("mouseleave", resumeCarousel);
-            };
-          }
+          const pauseCarousel = () => stopAutoplay();
+          const resumeCarousel = () => {
+            if (!isDragging) startAutoplay();
+          };
+          hoverRoot?.addEventListener("mouseenter", pauseCarousel);
+          hoverRoot?.addEventListener("mouseleave", resumeCarousel);
+
+          removeCarouselHoverListeners = () => {
+            stopAutoplay();
+            hoverRoot?.removeEventListener("mouseenter", pauseCarousel);
+            hoverRoot?.removeEventListener("mouseleave", resumeCarousel);
+            track.removeEventListener("pointerdown", onPointerDown);
+            window.removeEventListener("pointermove", onPointerMove);
+            window.removeEventListener("pointerup", onPointerUp);
+            track.removeEventListener("click", onClickCapture, true);
+            track.removeEventListener("dragstart", onDragStart);
+          };
         }
       }
     }
@@ -422,7 +513,7 @@ export default function Blogs({ sectionTitle, items, isCarousel }: BlogsProps = 
           {isCarousel ? (
             <div
               ref={trackRef}
-              className="flex gap-4 sm:gap-5 md:gap-6 lg:gap-7 xl:gap-8 2xl:gap-10 will-change-transform"
+              className="flex gap-4 sm:gap-5 md:gap-6 lg:gap-7 xl:gap-8 2xl:gap-10 will-change-transform select-none touch-pan-y cursor-grab"
             >
               {carouselBlogs.map((blog, index) => {
                 const item = blog as BlogItem;
