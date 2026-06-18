@@ -102,7 +102,7 @@ const STUDIO_PAGE_FIELDS_FRAGMENT = `
       }
     }
   }
-  studioFeaturedPortfolios {
+  studioFeaturedPortfolios(first: 100) {
     nodes {
       ... on Portfolio {
         databaseId
@@ -193,7 +193,7 @@ const STUDIO_PAGE_FIELDS_FRAGMENT_LEGACY = `
     buttonLink
   }
   studioOurWorkTitle
-  studioFeaturedPortfolios {
+  studioFeaturedPortfolios(first: 100) {
     nodes {
       ... on Portfolio {
         databaseId

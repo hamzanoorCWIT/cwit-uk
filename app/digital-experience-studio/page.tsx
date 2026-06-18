@@ -1,7 +1,8 @@
 import DigitalExperienceBanner from "@/app/components/sections/DigitalExperienceBanner";
-import DigitalExperienceServices from "@/app/components/sections/DigitalExperienceServices";
-import BackgroundImageSection from "../components/ui/BackgroundImageSection";
-import ServiceDetailSection from "../components/sections/ServiceDetailSection";
+// import DigitalExperienceServices from "@/app/components/sections/DigitalExperienceServices";
+// import BackgroundImageSection from "../components/ui/BackgroundImageSection";
+// import ServiceDetailSection from "../components/sections/ServiceDetailSection";
+import StudioServiceCards, { StudioServiceCard } from "@/app/components/sections/StudioServiceCards";
 import OurWork, { WorkItem } from "../components/sections/OurWork";
 import Accordion from "../components/sections/Accordion";
 import {
@@ -25,11 +26,11 @@ function renderBannerTitle(title: string) {
     explicitParts.length > 1
       ? explicitParts
       : (() => {
-          const words = title.trim().replace(/\s+/g, " ").split(" ").filter(Boolean);
-          if (words.length < 3) return explicitParts;
-          const splitIndex = words[1]?.toLowerCase() === "and" || words[1] === "&" ? 2 : 1;
-          return [words.slice(0, splitIndex).join(" "), words.slice(splitIndex).join(" ")];
-        })();
+        const words = title.trim().replace(/\s+/g, " ").split(" ").filter(Boolean);
+        if (words.length < 3) return explicitParts;
+        const splitIndex = words[1]?.toLowerCase() === "and" || words[1] === "&" ? 2 : 1;
+        return [words.slice(0, splitIndex).join(" "), words.slice(splitIndex).join(" ")];
+      })();
 
   if (parts.length <= 1) return <>{title}</>;
 
@@ -84,39 +85,39 @@ export default async function DigitalExperienceStudioPages() {
   const fullBgUrl = fields?.studioFullBackgroundImage?.node?.sourceUrl;
   const carouselCards: CarouselCard[] = fields?.studioCarouselCards?.length
     ? fields.studioCarouselCards
-        .filter(Boolean)
-        .map((card) => ({
-          type: "text" as const,
-          title: card?.title?.trim() || "",
-          subtitle: card?.subtitle?.trim() || undefined,
-          description: card?.description?.trim() || undefined,
-          marketInfo: card?.marketInfo?.trim() || undefined,
-          backgroundColor: card?.backgroundColor?.trim() || undefined,
-          textColor: card?.textColor?.trim() || undefined,
-        }))
-        .filter((card) => card.title || card.subtitle || card.description || card.marketInfo)
+      .filter(Boolean)
+      .map((card) => ({
+        type: "text" as const,
+        title: card?.title?.trim() || "",
+        subtitle: card?.subtitle?.trim() || undefined,
+        description: card?.description?.trim() || undefined,
+        marketInfo: card?.marketInfo?.trim() || undefined,
+        backgroundColor: card?.backgroundColor?.trim() || undefined,
+        textColor: card?.textColor?.trim() || undefined,
+      }))
+      .filter((card) => card.title || card.subtitle || card.description || card.marketInfo)
     : [];
   const introParagraphs = fields?.studioIntroParagraphs?.length
     ? fields.studioIntroParagraphs
-        .flatMap((item) => normalizeStudioParagraphs(item?.paragraph))
-        .filter((paragraph): paragraph is string => Boolean(paragraph))
+      .flatMap((item) => normalizeStudioParagraphs(item?.paragraph))
+      .filter((paragraph): paragraph is string => Boolean(paragraph))
     : [];
 
   const services = fields?.studioServiceDetails?.length
     ? fields.studioServiceDetails.map((s) => ({
-        title: s.title || "",
-        description: s.description || "",
-        services: s.bulletPoints?.filter(Boolean).map((bp) => bp?.text || "") || [],
-      }))
+      title: s.title || "",
+      description: s.description || "",
+      services: s.bulletPoints?.filter(Boolean).map((bp) => bp?.text || "") || [],
+    }))
     : [];
 
   const accordionTitle = fields?.studioAccordionTitle || "";
   const accordionItems = fields?.studioAccordionItems?.length
     ? fields.studioAccordionItems.map((item, i) => ({
-        id: i + 1,
-        title: item.faqTitle || "",
-        content: item.faqContent || "",
-      }))
+      id: i + 1,
+      title: item.faqTitle || "",
+      content: item.faqContent || "",
+    }))
     : undefined;
 
   const ourWorkTitle = getStudioOurWorkTitle(fields) || "";
@@ -126,11 +127,86 @@ export default async function DigitalExperienceStudioPages() {
   const resolvedBannerBg = bannerBgUrl ? resolveImageUrl(bannerBgUrl) : undefined;
   const resolvedFullBg = fullBgUrl ? resolveImageUrl(fullBgUrl) : undefined;
 
+  // New design — design-only placeholder content (wire to CMS later).
+  const studioDetailCards: StudioServiceCard[] = [
+    {
+      yearLabel: "YEAR 2020",
+      title: "Website Design & Development",
+      description:
+        "A premium website experience designed to communicate the brand clearly, improve user trust, and convert visitors into leads through clean visuals, strong content structure, and responsive development.",
+      industryLabel: "INDUSTRY",
+      industryValue: "Education",
+      ctaText: "Call To Action",
+      ctaLink: "/contact-us",
+      image: "/imgs/digital-card-1-new.png",
+      imageWidth: 820.45,
+      imageHeight: 549.69,
+      contentMaxWidth: 665,
+      backgroundImage: "/imgs/digital-card-bg.png",
+      imagePosition: "right",
+    },
+    {
+      yearLabel: "YEAR 2020",
+      title: "Landing Page Design",
+      description:
+        "Focused landing pages built to turn attention into action. We create clear, conversion-led pages for campaigns, launches, products, lead generation, and performance marketing.",
+      industryLabel: "INDUSTRY",
+      industryValue: "Education",
+      ctaText: "Call To Action",
+      ctaLink: "/contact-us",
+      image: "/imgs/digital-card-2-new.png",
+      imageWidth: 987,
+      imageHeight: 782,
+      contentMaxWidth: 665,
+      backgroundImage: "/imgs/digital-card-2-bg.png",
+      gradient: "linear-gradient(135deg, #4F46E5 0%, #2E2A8F 100%)",
+      imagePosition: "left",
+    },
+    {
+      yearLabel: "YEAR 2020",
+      title: "UI/UX, Design System",
+      description:
+        "Intuitive interfaces and scalable design systems that create consistency across your digital platforms. We design experiences that are easy to use, easy to manage, and built for growth.",
+      industryLabel: "INDUSTRY",
+      industryValue: "Education",
+      ctaText: "Call To Action",
+      ctaLink: "/contact-us",
+      image: "/imgs/digital-card-3-new.png",
+      imageWidth: 1290,
+      imageHeight: 1090,
+      contentMaxWidth: 665,
+      imageVAlign: "center",
+      backgroundImage: "/imgs/digital-card-3-bg.png",
+      imagePosition: "left",
+    },
+    {
+      yearLabel: "YEAR 2020",
+      title: "Prototyping / User Testing",
+      description:
+        "We validate ideas before full development through prototypes, user flows, testing, and feedback. This helps reduce risk, improve usability, and create better digital products from the start.",
+      contentMaxWidth: 665,
+      industryLabel: "INDUSTRY",
+      industryValue: "Education",
+      ctaText: "Call To Action",
+      ctaLink: "/contact-us",
+      image: "/imgs/digital-card-4-new.png",
+      imageWidth: 1239,
+      overlayImage: "/imgs/digtial-card-4-overlay.png",
+      overlayImageWidth: 1114.54,
+      overlayImageHeight: 927.1,
+      contentVAlign: "center",
+      backgroundImage: "/imgs/digital-card-4-bg.jpg",
+      // gradient: "linear-gradient(135deg, #2A2D3A 0%, #15171F 100%)",
+      imagePosition: "right",
+    },
+  ];
+
   return (
     <main className="min-h-screen">
       <DigitalExperienceBanner
         title={renderBannerTitle(bannerTitle)}
-        description={bannerDescription}
+        subtitle="Digital Experiences That Inspire and Perform"
+        description="We design websites, interfaces, and digital journeys that feel clear, intuitive, and built around real user behaviour. From first impression to final interaction, every detail is shaped to support trust, usability, and long-term performance."
         videoSrc={bannerVideoUrl ? resolveImageUrl(bannerVideoUrl) : undefined}
         backgroundImage={
           resolvedBannerBg
@@ -138,6 +214,8 @@ export default async function DigitalExperienceStudioPages() {
             : undefined
         }
       />
+      {/* Sections below are kept for the future CMS-driven version — commented out
+          while the new design (StudioServiceCards) is in place.
       <DigitalExperienceServices
         cards={carouselCards.length > 0 ? carouselCards : undefined}
         paragraphs={introParagraphs.length > 0 ? introParagraphs : undefined}
@@ -171,6 +249,8 @@ export default async function DigitalExperienceStudioPages() {
             />
           );
         })}
+      */}
+      <StudioServiceCards cards={studioDetailCards} />
       {workItems.length > 0 && (
         <OurWork
           title={ourWorkTitle}

@@ -1,7 +1,8 @@
 import DigitalExperienceBanner from "@/app/components/sections/DigitalExperienceBanner";
-import DigitalExperienceServices from "@/app/components/sections/DigitalExperienceServices";
-import BackgroundImageSection from "../components/ui/BackgroundImageSection";
-import ServiceDetailSection from "../components/sections/ServiceDetailSection";
+// import DigitalExperienceServices from "@/app/components/sections/DigitalExperienceServices";
+// import BackgroundImageSection from "../components/ui/BackgroundImageSection";
+// import ServiceDetailSection from "../components/sections/ServiceDetailSection";
+import StudioServiceCards, { StudioServiceCard } from "@/app/components/sections/StudioServiceCards";
 import OurWork, { WorkItem } from "../components/sections/OurWork";
 import Accordion from "../components/sections/Accordion";
 import {
@@ -126,11 +127,79 @@ export default async function GrowthBrandingStudioPage() {
   const resolvedBannerBg = bannerBgUrl ? resolveImageUrl(bannerBgUrl) : undefined;
   const resolvedFullBg = fullBgUrl ? resolveImageUrl(fullBgUrl) : undefined;
 
+  // New design — design-only placeholder content (wire to CMS later).
+  const studioDetailCards: StudioServiceCard[] = [
+    {
+      yearLabel: "YEAR 2020",
+      title: "SEO, SEM, AIO",
+      description:
+        "Search visibility built for the way people discover businesses today. We support organic search, paid search, and AI-powered discovery through structured content, technical optimisation, and performance-led strategy.",
+      industryLabel: "INDUSTRY",
+      industryValue: "Education",
+      ctaText: "Call To Action",
+      ctaLink: "/contact-us",
+      image: "/imgs/growth-card-1-new.png",
+      imageHeight: 716,
+      contentMaxWidth: 665,
+      backgroundImage: "/imgs/growth-card-bg.png",
+      imagePosition: "left",
+    },
+    {
+      yearLabel: "YEAR 2020",
+      title: "Branding, Identity & Strategy",
+      description:
+        "Brands built with clarity, consistency, and purpose. We help define positioning, identity, messaging, visual direction, and strategic foundations that make businesses easier to recognise and remember.",
+      industryLabel: "INDUSTRY",
+      industryValue: "Education",
+      ctaText: "Call To Action",
+      ctaLink: "/contact-us",
+      image: "/imgs/digital-card-3.png",
+      imageHeight: 750,
+      imageVAlign: "center",
+      contentMaxWidth: 665,
+      backgroundImage: "/imgs/growth-card-bg-2-new.png",
+      imagePosition: "left",
+    },
+    {
+      yearLabel: "YEAR 2020",
+      title: "Performance Campaigns",
+      description:
+        "Campaigns designed around measurable business growth. We plan, launch, monitor, and optimise digital campaigns focused on qualified traffic, stronger leads, and better conversion.",
+      industryLabel: "INDUSTRY",
+      industryValue: "Education",
+      ctaText: "Call To Action",
+      ctaLink: "/contact-us",
+      image: "/imgs/growth-card-2-new.png",
+      imageHeight: 843,
+      contentMaxWidth: 665,
+      // backgroundImage: "/imgs/growth-card-bg-3.png",
+      gradient: "#97106594",
+      imagePosition: "right",
+    },
+    {
+      yearLabel: "YEAR 2020",
+      title: "Analytics & Reporting",
+      description:
+        "Clear reporting that turns performance data into useful decisions. We help track what matters, understand user behaviour, and improve marketing, content, and platform performance over time.",
+      industryLabel: "INDUSTRY",
+      industryValue: "Education",
+      ctaText: "Call To Action",
+      ctaLink: "/contact-us",
+      // image: "/imgs/growth-card-3.png",
+      contentMaxWidth: 665,
+      backgroundImage: "/imgs/growth-card-3-bg.png",
+      borderColor: "#868686",
+      // gradient: "#000000",
+      imagePosition: "right",
+    },
+  ];
+
   return (
     <main className="min-h-screen">
       <DigitalExperienceBanner
         title={renderBannerTitle(bannerTitle)}
-        description={bannerDescription}
+        subtitle="Building Brands That Grow Digitally"
+        description="We help businesses build stronger brands, improve visibility, and turn digital activity into measurable growth. From SEO and campaigns to identity, analytics, and reporting, our work connects brand clarity with performance."
         videoSrc={bannerVideoUrl ? resolveImageUrl(bannerVideoUrl) : undefined}
         backgroundImage={
           resolvedBannerBg
@@ -138,6 +207,8 @@ export default async function GrowthBrandingStudioPage() {
             : undefined
         }
       />
+      {/* Sections below are kept for the future CMS-driven version — commented out
+          while the new design (StudioServiceCards) is in place.
       <DigitalExperienceServices
         cards={carouselCards.length > 0 ? carouselCards : undefined}
         paragraphs={introParagraphs.length > 0 ? introParagraphs : undefined}
@@ -171,6 +242,8 @@ export default async function GrowthBrandingStudioPage() {
             />
           );
         })}
+      */}
+      <StudioServiceCards cards={studioDetailCards} />
       {workItems.length > 0 && (
         <OurWork
           title={ourWorkTitle}

@@ -403,14 +403,14 @@ export default function OurWork({
         <div className="flex flex-col md:hidden py-12 md:py-20">
           {title?.trim() ? (
             <div className="mb-8 flex justify-center">
-              <h2 className="text-white our-work-mobile-heading text-center whitespace-pre-line text-[48px] sm:text-[60px] font-[700] leading-[0.85] tracking-tight px-4">
+              <h2 className="text-white our-work-mobile-heading text-center whitespace-pre-line text-[48px] sm:text-[60px] font-[700] leading-[0.85] uppercase tracking-tight px-4">
                 {title.trim()}
               </h2>
             </div>
           ) : null}
 
           {/* Cards — same chrome as Our Work page (`app/our-work/page.tsx`) */}
-          <div className="mx-auto flex max-w-[1920px] flex-col gap-6 md:gap-8 lg:gap-10 px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
+          <div className="mx-auto flex w-full max-w-[1920px] flex-col gap-6 md:gap-8 lg:gap-10 px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
             {workItems.map((item, index) => (
               <div
                 key={index}
@@ -479,7 +479,7 @@ export default function OurWork({
           {/* Single container for both title and cards that moves together */}
           <div
             ref={cardsContainerRef}
-            className={`our-work-container our-work-responsive-container flex h-[910px] min-h-0 items-stretch will-change-transform ${
+            className={`our-work-container our-work-responsive-container flex h-[830px] min-h-0 items-stretch will-change-transform ${
               isDragging ? "cursor-grabbing" : "cursor-grab"
             }`}
             onMouseDown={handleMouseDown}
@@ -491,13 +491,13 @@ export default function OurWork({
             onTouchEnd={handleTouchEnd}
           >
             {/* Left Side - Title and CTA */}
-            <div className="our-work-title-container flex h-full min-h-0 w-[280px] flex-shrink-0 flex-col items-start justify-center self-stretch py-12 pl-8 pr-6 lg:w-[400px] lg:pl-16 lg:pr-10 xl:w-[520px] xl:pl-20">
+            <div className="our-work-title-container flex h-full min-h-0 w-auto flex-shrink-0 flex-col items-start justify-center self-stretch py-12 pl-8 pr-4 lg:pl-16 lg:pr-6 xl:pl-20 xl:pr-8">
               {title?.trim() ? (
                 <h2 className="text-white mb-12 lg:mb-16 xl:mb-20 our-work-title our-work-desktop-heading whitespace-pre-line">
-                  {title.trim().split(/\n/).map((line, idx) => (
+                  {title.trim().split(/\s+/).map((line, idx) => (
                     <span
                       key={idx}
-                      className="block text-[70px] lg:text-[90px] xl:text-[128px] font-[700] leading-[0.85] tracking-tight our-work-title-text"
+                      className="block text-[70px] lg:text-[90px] xl:text-[128px] font-[700] leading-[0.85] tracking-tight our-work-title-text uppercase pe-2"
                     >
                       {line}
                     </span>
