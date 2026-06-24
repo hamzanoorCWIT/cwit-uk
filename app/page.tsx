@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Hero from "@/app/components/sections/Hero";
 import Showcase from "@/app/components/sections/Showcase";
 import Studios from "@/app/components/sections/Studios";
@@ -7,8 +8,11 @@ import OurClients from "@/app/components/sections/OurClients";
 import Blogs from "@/app/components/sections/blogs";
 import Accordion from "@/app/components/sections/Accordion";
 import TextSection from "@/app/components/ui/TextSection";
+import JsonLdScript from "@/app/components/seo/JsonLdScript";
 import Image from "next/image";
 import { fetchHomePage, getHomePageFields } from "@/app/lib/home-api";
+import { fetchHomeSeo } from "@/app/lib/home-seo-api";
+import { getJsonLdScriptContent, yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
 import {
   normalizeHero,
   normalizeShowcase,
@@ -25,7 +29,24 @@ import FullScaleSolutions, { SolutionItem } from "./components/sections/FullScal
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+export async function generateMetadata(): Promise<Metadata> {
+  try {
+    const seo = await fetchHomeSeo();
+    return yoastSeoToMetadata(seo);
+  } catch {
+    return {};
+  }
+}
+
 export default async function Home() {
+  let jsonLd: string | null = null;
+  try {
+    const seo = await fetchHomeSeo();
+    jsonLd = getJsonLdScriptContent(seo);
+  } catch {
+    jsonLd = null;
+  }
+
   let fields: ReturnType<typeof getHomePageFields> = null;
   try {
     const res = await fetchHomePage();
@@ -135,6 +156,7 @@ export default async function Home() {
 
   return (
     <main className="min-h-screen">
+      {jsonLd ? <JsonLdScript content={jsonLd} /> : null}
       <Hero {...heroProps} />
       {(showcaseProps.headline?.trim() ||
         showcaseProps.cards?.length ||
