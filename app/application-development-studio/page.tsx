@@ -1,8 +1,10 @@
+import type { Metadata } from "next";
 import DigitalExperienceBanner from "@/app/components/sections/DigitalExperienceBanner";
 // import DigitalExperienceServices from "@/app/components/sections/DigitalExperienceServices";
 // import BackgroundImageSection from "../components/ui/BackgroundImageSection";
 // import ServiceDetailSection from "../components/sections/ServiceDetailSection";
 import StudioServiceCards, { StudioServiceCard } from "@/app/components/sections/StudioServiceCards";
+import JsonLdScript from "@/app/components/seo/JsonLdScript";
 import OurWork, { WorkItem } from "../components/sections/OurWork";
 import Accordion from "../components/sections/Accordion";
 import OurClients from "../components/sections/OurClients";
@@ -14,9 +16,24 @@ import {
 } from "@/app/lib/studio-api";
 import { fetchSiteSettings } from "@/app/lib/site-settings-api";
 import { resolveImageUrl } from "@/app/lib/our-work-api";
+import { fetchSeoByUri } from "@/app/lib/home-seo-api";
+import { getJsonLdScriptContent, yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
 import type { CarouselCard } from "@/app/components/ui/Carousel";
 
 const PAGE_ID = 736;
+const APPLICATION_DEVELOPMENT_STUDIO_URI = "/application-development-studio/";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+export async function generateMetadata(): Promise<Metadata> {
+  try {
+    const seo = await fetchSeoByUri(APPLICATION_DEVELOPMENT_STUDIO_URI);
+    return yoastSeoToMetadata(seo);
+  } catch {
+    return {};
+  }
+}
 
 function renderBannerTitle(title: string) {
   const explicitParts = title
@@ -70,6 +87,14 @@ function normalizeStudioParagraphs(html: string | null | undefined): string[] {
 }
 
 export default async function ApplicationDevelopmentStudioPage() {
+  let jsonLd: string | null = null;
+  try {
+    const seo = await fetchSeoByUri(APPLICATION_DEVELOPMENT_STUDIO_URI);
+    jsonLd = getJsonLdScriptContent(seo);
+  } catch {
+    jsonLd = null;
+  }
+
   let fields = null;
   try {
     const res = await fetchStudioPage(PAGE_ID);
@@ -211,6 +236,7 @@ export default async function ApplicationDevelopmentStudioPage() {
 
   return (
     <main className="min-h-screen">
+      {jsonLd ? <JsonLdScript content={jsonLd} /> : null}
       <DigitalExperienceBanner
         title={renderBannerTitle(bannerTitle)}
         subtitle="Building Digital Solutions for Growing Businesses"

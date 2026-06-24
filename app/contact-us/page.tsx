@@ -1,8 +1,12 @@
+import type { Metadata } from "next";
 import DigitalExperienceBanner from "@/app/components/sections/DigitalExperienceBanner";
 import Accordion from "../components/sections/Accordion";
 import ContactForm from "../components/ui/ContactForm";
 import GoogleMapSection from "../components/sections/GoogleMapSection";
-import { fetchDefaultContactPage, getContactPageFields } from "@/app/lib/contact-api";
+import JsonLdScript from "@/app/components/seo/JsonLdScript";
+import { fetchDefaultContactPage, getContactPageFields, CONTACT_PAGE_URI } from "@/app/lib/contact-api";
+import { fetchSeoByUri } from "@/app/lib/home-seo-api";
+import { getJsonLdScriptContent, yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
 import {
   buildContactFormFields,
   DEFAULT_CONTACT_SUBMIT_BUTTON_TEXT,
@@ -15,7 +19,24 @@ import { resolveImageUrl } from "@/app/lib/our-work-api";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+export async function generateMetadata(): Promise<Metadata> {
+  try {
+    const seo = await fetchSeoByUri(CONTACT_PAGE_URI);
+    return yoastSeoToMetadata(seo);
+  } catch {
+    return {};
+  }
+}
+
 export default async function ContactUsPage() {
+  let jsonLd: string | null = null;
+  try {
+    const seo = await fetchSeoByUri(CONTACT_PAGE_URI);
+    jsonLd = getJsonLdScriptContent(seo);
+  } catch {
+    jsonLd = null;
+  }
+
   let fields = null;
   try {
     const res = await fetchDefaultContactPage();
@@ -64,6 +85,7 @@ export default async function ContactUsPage() {
 
   return (
     <main className="min-h-screen">
+      {jsonLd ? <JsonLdScript content={jsonLd} /> : null}
       <DigitalExperienceBanner
         title={<>{bannerTitle}</>}
         description={bannerDescription || undefined}
