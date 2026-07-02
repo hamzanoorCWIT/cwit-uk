@@ -1,0 +1,7 @@
+.heading {
+  composes: section-heading from global;
+}
+
+.headingCenter {
+  composes: section-heading-center from global;
+}

@@ -17,6 +17,10 @@ interface DigitalExperienceBannerProps {
   description?: string;
   /** Optional classes appended to the description paragraph (e.g. a max-width). */
   descriptionClassName?: string;
+  /** Optional classes appended to the title heading (e.g. mobile top margin). */
+  titleClassName?: string;
+  /** Override title/subtitle/description font (e.g. "font-inter"). */
+  fontClassName?: string;
   videoSrc?: string;
   contactForm?: ReactNode;
   backgroundImage?: {
@@ -33,6 +37,8 @@ export default function DigitalExperienceBanner({
   subtitle,
   description,
   descriptionClassName = "",
+  titleClassName = "",
+  fontClassName = "",
   videoSrc,
   contactForm,
   backgroundImage,
@@ -529,17 +535,17 @@ export default function DigitalExperienceBanner({
       {/* Content - Positioned within the green curved section */}
       <div ref={contentRef} className="relative z-20 h-full flex items-center pointer-events-none">
         <div ref={contentWrapperRef} className="max-w-[1400px] w-full h-full min-h-[500px] sm:min-h-[550px] md:min-h-[700px] lg:min-h-[750px] xl:min-h-[724px] flex flex-col md:flex-row items-center justify-start ps-4 pe-4 sm:ps-5 sm:pe-5 md:ps-6 lg:ps-8 xl:ps-30">
-          <div className="ps-2 md:ps-4 lg:ps-12 xl:ps-8 pt-26 sm:pt-20 md:pt-30 lg:pt-50 xl:pt-70 pointer-events-auto w-full md:w-auto">
+          <div className="ps-2 md:ps-4 lg:ps-12 xl:ps-8 pt-26 sm:pt-20 md:pt-30 lg:pt-50 xl:pt-70 pointer-events-auto w-full max-w-full md:max-xl:mr-20 md:max-xl:pe-10 lg:max-xl:mr-32 lg:max-xl:pe-14 xl:mr-0 xl:pe-0 xl:max-w-[1264px]">
             <h1
               ref={headingRef}
-              className="text-[22px] sm:text-[32px] md:text-[50px] lg:text-[65px] xl:text-[80px] font-[500] text-white leading-[1.3] sm:leading-[1.35] md:leading-[1.4] lg:leading-[1.35] xl:leading-[1.3] 2xl:leading-[1.25] mb-3 sm:mb-4 md:mb-5 lg:mb-6 contact-form-heading"
+              className={`text-[22px] sm:text-[32px] md:text-[50px] lg:text-[65px] xl:text-[80px] font-[300] text-white leading-[1.3] sm:leading-[1.35] md:leading-[1.4] lg:leading-[1.35] xl:leading-[1.3] 2xl:leading-[1.25] mb-3 sm:mb-4 md:mb-5 lg:mb-6 contact-form-heading ${fontClassName || "font-graphik"} ${titleClassName}`}
             >
               {title}
             </h1>
             {subtitle && (
               <p
                 ref={subtitleRef}
-                className="text-[14px] sm:text-[16px] md:text-[18px] lg:text-[20px] xl:text-[20px] font-light tracking-wide text-white/70 -mt-1 mb-2 sm:mb-4 md:mb-6 lg:mb-8 contact-form-subtitle"
+                className={`text-[14px] sm:text-[16px] md:text-[18px] lg:text-[20px] xl:text-[20px] font-[300] tracking-wide text-[#D9D9D9] -mt-1 mb-2 sm:mb-4 md:mb-6 lg:mb-8 contact-form-subtitle ${fontClassName || "font-graphik"}`}
               >
                 {subtitle}
               </p>
@@ -547,7 +553,7 @@ export default function DigitalExperienceBanner({
             {description && (
               <p
                 ref={textRef}
-                className={`text-[14px] sm:text-[15px] md:text-[16px] lg:text-[18px] xl:text-[30px] font-light text-white leading-[1.5] sm:leading-[1.6] md:leading-[1.7] lg:leading-[1.65] xl:leading-[1.6] 2xl:leading-[1.55] digital-experience-banner-description ${descriptionClassName}`}
+                className={`text-[14px] sm:text-[15px] md:text-[16px] lg:text-[18px] xl:text-[30px] font-light text-white leading-[1.5] sm:leading-[1.6] md:leading-[1.7] lg:leading-[1.65] xl:leading-[1.6] 2xl:leading-[1.55] digital-experience-banner-description ${fontClassName || "font-gilroy"} ${descriptionClassName}`}
                 dangerouslySetInnerHTML={{ __html: normalizeDescriptionHtml(description) }}
               />
             )}

@@ -13,16 +13,27 @@ if (typeof window !== "undefined") {
 
 import BeforeImage from "@/app/components/ui/BeforeImage";
 import { normalizeDescriptionHtml } from "@/app/lib/cms-description-html";
+import styles from "./Showcase.module.css";
 
 interface ShowcaseProps {
   headline?: string;
+  description?: string;
   cards?: SliderCard[];
   beforeImageSrc?: string;
   logoImageSrc?: string;
+  figmaLayout?: boolean;
 }
 
-export default function Showcase({ headline, cards, beforeImageSrc, logoImageSrc }: ShowcaseProps = {}) {
+export default function Showcase({
+  headline,
+  description,
+  cards,
+  beforeImageSrc,
+  logoImageSrc,
+  figmaLayout = false,
+}: ShowcaseProps = {}) {
   const displayHeadline = headline?.trim() || "";
+  const displayDescription = description?.trim() || "";
   const displayCards = cards?.length ? cards : [];
   const displayBeforeImage = beforeImageSrc?.trim() || "";
   const displayLogoImage = logoImageSrc?.trim() || "";
@@ -97,13 +108,17 @@ export default function Showcase({ headline, cards, beforeImageSrc, logoImageSrc
   return (
     <section
       ref={sectionRef}
-      className="relative min-h-screen bg-black py-24 overflow-hidden"
+      className={
+        figmaLayout
+          ? styles.figmaSection
+          : "relative min-h-screen bg-black py-24 overflow-hidden"
+      }
     >
       {displayBeforeImage ? (
         <BeforeImage image={displayBeforeImage} alt="" />
       ) : null}
 
-      {displayLogoImage ? (
+      {displayLogoImage && !figmaLayout ? (
         <div className="absolute left-1/2 top-[calc(74vh+8rem-9rem)] -translate-x-1/2 md:max-w-[600px] max-w-[350px] w-full h-100 z-10">
           <Image
             src={displayLogoImage}
@@ -115,24 +130,62 @@ export default function Showcase({ headline, cards, beforeImageSrc, logoImageSrc
         </div>
       ) : null}
 
-      <div className="relative z-20 container mx-auto px-4">
-        {/* Text Section - Centered vertically */}
-        <div className="flex items-center justify-center h-[20vh] md:min-h-[70vh]">
-          <div ref={headlineRef} className="text-left space-y-6 lg:max-w-[70%]">
-            {displayHeadline && (
-              <h2
-                className="text-[#ffffff] text-[16px] sm:text-[26px] md:text-[34px] lg:text-[38px] leading-[30px] md:leading-[58px] lg:leading-[52px] font-[400] tracking-normal showcase-heading"
-                dangerouslySetInnerHTML={{ __html: normalizeDescriptionHtml(displayHeadline) }}
-              />
-            )}
+      {figmaLayout ? (
+        <div ref={headlineRef} className={styles.figmaIntro}>
+          {displayHeadline ? (
+            <h2
+              className={styles.figmaHeadline}
+              dangerouslySetInnerHTML={{ __html: normalizeDescriptionHtml(displayHeadline) }}
+            />
+          ) : null}
+          {displayDescription ? (
+            <p
+              className={styles.figmaDescription}
+              dangerouslySetInnerHTML={{ __html: normalizeDescriptionHtml(displayDescription) }}
+            />
+          ) : null}
+        </div>
+      ) : (
+        <div className="relative z-20 container mx-auto px-4">
+          {/* Text Section - Centered vertically */}
+          <div className="flex items-center justify-center h-[20vh] md:min-h-[70vh]">
+            <div ref={headlineRef} className="text-left space-y-6 lg:max-w-[70%]">
+              {displayHeadline && (
+                <h2
+                  className="text-[#ffffff] text-[16px] sm:text-[26px] md:text-[34px] lg:text-[38px] leading-[30px] md:leading-[58px] lg:leading-[52px] font-[400] tracking-normal showcase-heading"
+                  dangerouslySetInnerHTML={{ __html: normalizeDescriptionHtml(displayHeadline) }}
+                />
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Horizontal Scroll Slider Section - Full width */}
       {displayCards.length > 0 && (
-        <div className="relative z-20 w-full pt-32 pb-12">
-          <HorizontalScrollSlider cards={displayCards} />
+        <div
+          className={
+            figmaLayout ? styles.figmaSlider : "relative z-20 w-full pt-32 pb-12"
+          }
+        >
+          {figmaLayout && displayLogoImage ? (
+            <div className={styles.figmaCardsLogo} aria-hidden>
+              <Image
+                src={displayLogoImage}
+                alt=""
+                fill
+                className={styles.figmaCardsLogoImage}
+                unoptimized
+              />
+            </div>
+          ) : null}
+          <div className={figmaLayout ? styles.figmaSliderCards : undefined}>
+            <HorizontalScrollSlider
+              cards={displayCards}
+              cardClassName={figmaLayout ? styles.figmaCard : undefined}
+              trackClassName={figmaLayout ? styles.figmaTrack : undefined}
+            />
+          </div>
         </div>
       )}
     </section>

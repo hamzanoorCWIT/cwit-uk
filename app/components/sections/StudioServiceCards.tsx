@@ -57,11 +57,14 @@ export interface StudioServiceCard {
 interface StudioServiceCardsProps {
   cards: StudioServiceCard[];
   className?: string;
+  /** From lg (1024px) up to this width (px), text overlaps the card image. */
+  contentOverlapMaxWidth?: number;
 }
 
 export default function StudioServiceCards({
   cards,
   className = "",
+  contentOverlapMaxWidth,
 }: StudioServiceCardsProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const router = useRouter();
@@ -103,6 +106,20 @@ export default function StudioServiceCards({
       <div className="mx-auto flex w-full max-w-[1761px] flex-col gap-6 md:gap-12 px-6 sm:px-8 md:px-10 lg:px-12">
         {cards.map((card, i) => {
           const imageLeft = card.imagePosition === "left";
+          const overlap = Boolean(contentOverlapMaxWidth);
+          const contentOverlapClass = overlap
+            ? imageLeft
+              ? "lg:max-[1619px]:!absolute lg:max-[1619px]:!inset-y-0 lg:max-[1619px]:!right-6 lg:max-[1619px]:!left-auto lg:max-[1619px]:!z-[4] lg:max-[1619px]:!flex lg:max-[1619px]:!w-[52%] lg:max-[1619px]:!max-w-[52%] lg:max-[1619px]:!flex-none lg:max-[1619px]:!justify-center lg:max-[1619px]:!items-start lg:max-[1619px]:!text-left min-[1620px]:!relative min-[1620px]:!flex-1 min-[1620px]:!w-auto min-[1620px]:!max-w-none min-[1620px]:!items-stretch"
+              : "lg:max-[1619px]:!absolute lg:max-[1619px]:!inset-y-0 lg:max-[1619px]:!left-6 lg:max-[1619px]:!right-auto lg:max-[1619px]:!z-[4] lg:max-[1619px]:!flex lg:max-[1619px]:!w-[52%] lg:max-[1619px]:!max-w-[52%] lg:max-[1619px]:!flex-none lg:max-[1619px]:!justify-center lg:max-[1619px]:!items-start lg:max-[1619px]:!text-left min-[1620px]:!relative min-[1620px]:!flex-1 min-[1620px]:!w-auto min-[1620px]:!max-w-none"
+            : "";
+          const imageOverlapWrapperClass = overlap
+            ? imageLeft
+              ? "lg:max-[1619px]:!absolute lg:max-[1619px]:!inset-y-0 lg:max-[1619px]:!left-0 lg:max-[1619px]:!right-auto lg:max-[1619px]:!w-[58%] lg:max-[1619px]:!h-full lg:max-[1619px]:!flex-none lg:max-[1619px]:!z-[1] min-[1620px]:!relative min-[1620px]:!flex-1 min-[1620px]:!w-auto min-[1620px]:!h-auto"
+              : "lg:max-[1619px]:!absolute lg:max-[1619px]:!inset-y-0 lg:max-[1619px]:!right-0 lg:max-[1619px]:!left-auto lg:max-[1619px]:!w-[58%] lg:max-[1619px]:!h-full lg:max-[1619px]:!flex-none lg:max-[1619px]:!z-[1] min-[1620px]:!relative min-[1620px]:!flex-1 min-[1620px]:!w-auto min-[1620px]:!h-auto"
+            : "";
+          const imageOverlapBoxClass = overlap
+            ? "lg:max-[1619px]:!w-full lg:max-[1619px]:!h-[90%] lg:max-[1619px]:!max-w-full"
+            : "";
           return (
             <div
               key={i}
@@ -124,7 +141,7 @@ export default function StudioServiceCards({
               ) : null}
               {card.overlayImage ? (
                 <div
-                  className="pointer-events-none absolute left-0 top-0 z-[2] max-lg:!h-full max-lg:!w-full"
+                  className="pointer-events-none absolute left-0 top-0 z-[2] max-lg:!inset-0 max-lg:!h-full max-lg:!w-full"
                   style={{
                     width: toCssLength(card.overlayImageWidth) ?? "100%",
                     height: toCssLength(card.overlayImageHeight) ?? "100%",
@@ -134,7 +151,7 @@ export default function StudioServiceCards({
                     src={card.overlayImage}
                     alt=""
                     fill
-                    className="object-contain object-left-top"
+                    className="object-contain object-left-top max-lg:!object-cover max-lg:!object-center"
                     sizes="100vw"
                     unoptimized={typeof card.overlayImage === "string"}
                   />
@@ -143,16 +160,16 @@ export default function StudioServiceCards({
               <div
                 className={`relative flex h-full flex-col ${
                   imageLeft ? "lg:flex-row-reverse" : "lg:flex-row"
-                }`}
+                } ${overlap ? "lg:max-[1619px]:block lg:max-[1619px]:min-h-full min-[1620px]:flex" : ""}`}
               >
                 {/* Content */}
                 <div
                   className={`relative z-[3] flex flex-1 flex-col p-8 md:p-12 lg:p-16 max-lg:justify-start ${
                     card.contentVAlign === "top" ? "justify-start" : "justify-center"
-                  }`}
+                  } ${contentOverlapClass}`}
                 >
                   <div
-                    className="flex flex-col"
+                    className={`flex flex-col ${overlap ? "lg:max-[1619px]:!max-w-full" : ""}`}
                     style={
                       card.contentMaxWidth
                         ? { maxWidth: toCssLength(card.contentMaxWidth) }
@@ -202,10 +219,10 @@ export default function StudioServiceCards({
                     <div
                       className={`relative z-[1] flex min-w-0 flex-1 ${
                         card.imageVAlign === "center" ? "items-center" : "items-end"
-                      } ${imageLeft ? "justify-start" : "justify-end"} ${card.imageClassName ?? ""}`}
+                      } ${imageLeft ? "justify-start" : "justify-end"} ${imageOverlapWrapperClass} ${card.imageClassName ?? ""}`}
                     >
                       <div
-                        className="relative shrink-0 max-lg:!h-[300px] max-lg:!w-full sm:max-lg:!h-[380px]"
+                        className={`relative shrink-0 max-lg:!h-[300px] max-lg:!w-full sm:max-lg:!h-[380px] ${imageOverlapBoxClass}`}
                         style={{
                           width: toCssLength(card.imageWidth) ?? "100%",
                           height: toCssLength(card.imageHeight) ?? "100%",

@@ -1,7 +1,7 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-// import Link from "next/link";
 
 interface CallToActionButtonProps {
   variant?: "outline" | "filled" | "shiny";
@@ -20,8 +20,7 @@ export default function CallToActionButton({
   onClick,
   children = "Let's Talk",
   type = "button",
-  // href = "/contact-us",
-  // href,
+  href,
   size = "default",
   disabled = false,
 }: CallToActionButtonProps) {
@@ -134,17 +133,17 @@ export default function CallToActionButton({
     router.push('/contact-us');
   };
 
-  // if (href) {
-  //   return (
-  //     <Link
-  //       href={href}
-  //       onClick={onClick}
-  //       className={`${baseClasses} ${variantClasses} ${displayClass} ${className} group`}
-  //     >
-  //       {content}
-  //     </Link>
-  //   );
-  // }
+  if (href && !disabled) {
+    return (
+      <Link
+        href={href}
+        onClick={onClick}
+        className={`${baseClasses} ${variantClasses} ${displayClass} ${className} group`}
+      >
+        {content}
+      </Link>
+    );
+  }
 
   return (
     <button

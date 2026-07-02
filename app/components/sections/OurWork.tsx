@@ -9,9 +9,31 @@ import { normalizeDescriptionHtml } from "@/app/lib/cms-description-html";
 import { tooltipFromHtml } from "@/app/lib/tooltip-from-html";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SECTION_HEADING_CENTER_CLASS, SECTION_HEADING_CLASS } from "./section-heading";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
+}
+
+function OurWorkStackedTitle({
+  title,
+  className,
+}: {
+  title: string;
+  className: string;
+}) {
+  const words = title.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return null;
+
+  return (
+    <h2 className={className}>
+      {words.map((word, index) => (
+        <span key={`${word}-${index}`} className="block">
+          {word}
+        </span>
+      ))}
+    </h2>
+  );
 }
 
 export interface WorkItem {
@@ -403,9 +425,10 @@ export default function OurWork({
         <div className="flex flex-col md:hidden py-12 md:py-20">
           {title?.trim() ? (
             <div className="mb-8 flex justify-center">
-              <h2 className="text-white our-work-mobile-heading text-center whitespace-pre-line text-[48px] sm:text-[60px] font-[700] leading-[0.85] uppercase tracking-tight px-4">
-                {title.trim()}
-              </h2>
+              <OurWorkStackedTitle
+                title={title.trim()}
+                className={`${SECTION_HEADING_CENTER_CLASS} text-white px-4`}
+              />
             </div>
           ) : null}
 
@@ -493,16 +516,10 @@ export default function OurWork({
             {/* Left Side - Title and CTA */}
             <div className="our-work-title-container flex h-full min-h-0 w-auto flex-shrink-0 flex-col items-start justify-center self-stretch py-12 pl-8 pr-4 lg:pl-16 lg:pr-6 xl:pl-20 xl:pr-8">
               {title?.trim() ? (
-                <h2 className="text-white mb-12 lg:mb-16 xl:mb-20 our-work-title our-work-desktop-heading whitespace-pre-line">
-                  {title.trim().split(/\s+/).map((line, idx) => (
-                    <span
-                      key={idx}
-                      className="block text-[70px] lg:text-[90px] xl:text-[128px] font-[700] leading-[0.85] tracking-tight our-work-title-text uppercase pe-2"
-                    >
-                      {line}
-                    </span>
-                  ))}
-                </h2>
+                <OurWorkStackedTitle
+                  title={title.trim()}
+                  className={`${SECTION_HEADING_CLASS} text-white mb-12 lg:mb-16 xl:mb-20 our-work-title our-work-desktop-heading`}
+                />
               ) : null}
               {showCTA && ctaLabel?.trim() ? (
                 <CallToActionButton variant="shiny">{ctaLabel.trim()}</CallToActionButton>
@@ -676,9 +693,10 @@ export default function OurWork({
       <div className="relative z-10">
         {/* Title Section */}
         <div className="flex justify-center mb-6 md:mb-10">
-          <h2 className="text-[60px] md:text-[120px] lg:text-[140px] xl:text-[160px] 2xl:text-[180px] min-[1440px]:text-[190px] min-[1920px]:text-[200px] font-[400] text-white">
-            {title}
-          </h2>
+          <OurWorkStackedTitle
+            title={title?.trim() || ""}
+            className={`${SECTION_HEADING_CENTER_CLASS} text-white`}
+          />
         </div>
 
         {/* Content Grid - 2x2 */}

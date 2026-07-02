@@ -5,6 +5,7 @@ import { useGSAP } from "@/app/hooks/useGSAP";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { normalizeDescriptionHtml } from "@/app/lib/cms-description-html";
+import { SECTION_HEADING_CLASS } from "./section-heading";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -21,11 +22,17 @@ interface AccordionProps {
   title?: string;
   /** FAQ items from CMS */
   items?: AccordionItem[];
+  className?: string;
+  titleClassName?: string;
 }
 
-export default function Accordion({ title = "", items }: AccordionProps) {
-  if (!items?.length) return null;
-  const accordionItems = items;
+export default function Accordion({
+  title = "",
+  items,
+  className = "",
+  titleClassName = "",
+}: AccordionProps) {
+  const accordionItems = items ?? [];
   const firstItemId = accordionItems[0]?.id ?? 1;
   const [openItems, setOpenItems] = useState<number[]>([firstItemId]); // First item expanded by default
   const sectionRef = useRef<HTMLElement>(null);
@@ -210,10 +217,21 @@ export default function Accordion({ title = "", items }: AccordionProps) {
     };
   }, [items?.length ?? 0]);
 
+  if (!accordionItems.length) return null;
+
   return (
-    <section ref={sectionRef} className="relative min-h-screen bg-black py-24 overflow-hidden">
+    <section
+      ref={sectionRef}
+      className={`relative min-h-screen bg-black py-24 overflow-hidden ${className}`}
+    >
       <div className="relative z-10 mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 global-section-padding accordion-content-container">
-        <h2 ref={titleRef} className="text-[28px] sm:text-[32px] md:text-[40px] lg:text-[44px] xl:text-[48px] 2xl:text-[52px] min-[1440px]:text-[54px] min-[1920px]:text-[55px] font-[500] text-white leading-[1.2] sm:leading-[1.25] md:leading-[1.3] lg:leading-[1.35] xl:leading-[1.4] 2xl:leading-[1.45] mb-8 sm:mb-10 md:mb-12 lg:mb-14 xl:mb-16 accordion-heading">
+        <h2
+          ref={titleRef}
+          className={
+            titleClassName ||
+            `${SECTION_HEADING_CLASS} text-white mb-8 sm:mb-10 md:mb-12 lg:mb-14`
+          }
+        >
           {title}
         </h2>
 
