@@ -4,6 +4,7 @@ import { useRef, ReactNode } from "react";
 import { useGSAP } from "@/app/hooks/useGSAP";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SECTION_HEADING_CLASS } from "./section-heading";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -101,7 +102,7 @@ export default function ProcessSection({
         {/* Heading */}
         <h2
           ref={headingRef}
-          className={`text-[32px] sm:text-[40px] md:text-[48px] lg:text-[70px] font-bold text-white mb-12 md:mb-16 leading-[1.3] sm:leading-[1.35] md:leading-[1.4] lg:leading-[1.35] xl:leading-[1.3] 2xl:leading-[1.25] ${titleClassName}`}
+          className={`${SECTION_HEADING_CLASS} text-white mb-12 md:mb-16 ${titleClassName}`}
         >
           {title}
         </h2>

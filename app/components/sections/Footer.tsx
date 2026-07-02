@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { FooterSettings } from "@/app/lib/site-settings-api";
+import { USE_COMPACT_FOOTER, USE_LEGACY_FOOTER } from "./footer-config";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -49,7 +50,9 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
   const footerBgAlt = settings?.ctaBackgroundImageAlt?.trim() ?? "";
   const footerOverlayRgba = settings?.ctaBackgroundOverlayRgba?.trim() ?? "";
 
-  const showFooterCta =
+  const showLegacyFooterCta =
+    USE_LEGACY_FOOTER &&
+    !USE_COMPACT_FOOTER &&
     !!(footerCtaHeading || footerCtaParagraph || (footerCtaButtonText && footerCtaButtonLink));
   const isHttp = (u: string) => /^https?:\/\//i.test(u.trim());
 
@@ -68,23 +71,20 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
       }
     });
 
-    // CTA Section Animations
+    // Legacy CTA section animations (only when legacy footer CTA is rendered)
     const ctaHeading = ctaHeadingRef.current;
     const ctaParagraph = ctaParagraphRef.current;
     const ctaButton = ctaButtonRef.current;
 
-    if (ctaHeading && ctaParagraph && ctaButton) {
-      // Reset initial state
+    if (showLegacyFooterCta && ctaHeading && ctaParagraph && ctaButton) {
       gsap.set([ctaHeading, ctaParagraph, ctaButton], { opacity: 0, y: 50 });
 
-      // Check if element is already in view
       const checkIfInView = () => {
         const rect = ctaSection.getBoundingClientRect();
         const windowHeight = window.innerHeight;
         return rect.top < windowHeight * 0.8 && rect.bottom > 0;
       };
 
-      // Create timeline for CTA section
       const ctaTl = gsap.timeline({
         scrollTrigger: {
           trigger: ctaSection,
@@ -120,7 +120,6 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
           ease: "power3.out",
         }, "+=0.2");
 
-      // If already in view, trigger animation immediately
       if (checkIfInView()) {
         setTimeout(() => {
           ctaTl.play();
@@ -132,18 +131,15 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
     const linksColumns = linksColumnsRef.current;
     if (linksColumns && linksSection) {
       const columns = linksColumns.querySelectorAll('.footer-column');
-      
-      // Reset initial state
+
       gsap.set(columns, { opacity: 0, y: 60 });
 
-      // Check if element is already in view
       const checkIfInView = () => {
         const rect = linksSection.getBoundingClientRect();
         const windowHeight = window.innerHeight;
         return rect.top < windowHeight * 0.85 && rect.bottom > 0;
       };
 
-      // Create timeline for links section
       const linksTl = gsap.timeline({
         scrollTrigger: {
           trigger: linksSection,
@@ -167,7 +163,6 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
         stagger: 0.2,
       });
 
-      // If already in view, trigger animation immediately
       if (checkIfInView()) {
         setTimeout(() => {
           linksTl.play();
@@ -175,7 +170,6 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
       }
     }
 
-    // Refresh ScrollTrigger after setup
     ScrollTrigger.refresh();
 
     return () => {
@@ -189,21 +183,39 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
         }
       });
     };
-  }, [pathname]);
+  }, [pathname, showLegacyFooterCta]);
+
+  const sectionClassName = USE_COMPACT_FOOTER
+    ? "footer-new-home-section"
+  /* Legacy: tall footer with CTA area */
+    : "md:h-[1223px] h-[1023px] md:min-h-[1223px] min-h-[800px]";
+
+  const linksSectionPositionClass = USE_COMPACT_FOOTER
+    ? "relative"
+  /* Legacy: links overlaid on vector/background */
+    : "absolute bottom-0 left-0 right-0";
+
+  const linksSectionBgClass = USE_COMPACT_FOOTER
+    ? "bg-black"
+  /* Legacy: semi-transparent overlay over footer background image */
+    : "bg-black/10";
 
   return (
-    <footer ref={footerRef} className="relative bg-black text-white footer-responsive">
-      {/* Call to Action Section */}
+    <footer
+      ref={footerRef}
+      className={`relative bg-black text-white footer-responsive${USE_COMPACT_FOOTER ? " footer-new-home" : ""}`}
+    >
       <section
         ref={ctaSectionRef}
-        className="relative overflow-hidden footer-section bg-black md:h-[1223px] h-[1023px] md:min-h-[1223px] min-h-[800px]"
+        className={`relative overflow-hidden footer-section bg-black ${sectionClassName}`}
         style={{
           width: "1920px",
           maxWidth: "100%",
           margin: "0 auto",
         }}
       >
-        {footerBgSrc ? (
+        {/* Legacy footer background image — restore with USE_LEGACY_FOOTER */}
+        {USE_LEGACY_FOOTER && !USE_COMPACT_FOOTER && footerBgSrc ? (
           <div className="pointer-events-none absolute inset-0 z-0">
             <Image
               src={footerBgSrc}
@@ -218,7 +230,9 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
             />
           </div>
         ) : null}
-        {footerOverlayRgba ? (
+
+        {/* Legacy footer overlay — restore with USE_LEGACY_FOOTER */}
+        {USE_LEGACY_FOOTER && !USE_COMPACT_FOOTER && footerOverlayRgba ? (
           <div
             className="pointer-events-none absolute inset-0 z-[1]"
             style={{ backgroundColor: footerOverlayRgba }}
@@ -226,40 +240,44 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
           />
         ) : null}
 
-        <div className="relative md:top-[-150px] z-10 h-full flex flex-col items-center justify-center text-center px-4 footer-cta-content">
-          {showFooterCta && (
-            <>
-              {footerCtaHeading ? (
-                <h2 ref={ctaHeadingRef} className="text-[60px] md:text-[80px] font-[700] leading-[80px] text-white mb-4 footer-heading">
-                  {footerCtaHeading}
-                </h2>
-              ) : null}
-              {footerCtaParagraph ? (
-                <p ref={ctaParagraphRef} className="text-[16px] md:text-[20px] text-white mb-8 max-w-2xl footer-paragraph">
-                  {footerCtaParagraph}
-                </p>
-              ) : null}
-              {footerCtaButtonText && footerCtaButtonLink ? (
-                <div ref={ctaButtonRef}>
-                  <CallToActionButton
-                    variant="shiny"
-                    onClick={() => router.push(footerCtaButtonLink)}
-                  >
-                    {footerCtaButtonText}
-                  </CallToActionButton>
-                </div>
-              ) : null}
-            </>
-          )}
-        </div>
+        {/* Legacy footer CTA block — restore with USE_LEGACY_FOOTER */}
+        {USE_LEGACY_FOOTER && !USE_COMPACT_FOOTER ? (
+          <div className="relative z-10 h-full flex flex-col items-center justify-center text-center px-4 footer-cta-content md:top-[-150px]">
+            {showLegacyFooterCta && (
+              <>
+                {footerCtaHeading ? (
+                  <h2 ref={ctaHeadingRef} className="text-[60px] md:text-[80px] font-[700] leading-[80px] text-white mb-4 footer-heading">
+                    {footerCtaHeading}
+                  </h2>
+                ) : null}
+                {footerCtaParagraph ? (
+                  <p ref={ctaParagraphRef} className="text-[16px] md:text-[20px] text-white mb-8 max-w-2xl footer-paragraph">
+                    {footerCtaParagraph}
+                  </p>
+                ) : null}
+                {footerCtaButtonText && footerCtaButtonLink ? (
+                  <div ref={ctaButtonRef}>
+                    <CallToActionButton
+                      variant="shiny"
+                      onClick={() => router.push(footerCtaButtonLink)}
+                    >
+                      {footerCtaButtonText}
+                    </CallToActionButton>
+                  </div>
+                ) : null}
+              </>
+            )}
+          </div>
+        ) : null}
 
-        {/* Footer Links Section - Overlay on Vector */}
-        <div ref={linksSectionRef} className="absolute bottom-0 left-0 right-0 z-20 bg-black/10 footer-links-section global-section-padding-footer pt-8 pb-8 sm:pt-10 sm:pb-10 md:pt-12 md:pb-12 lg:pt-16 lg:pb-16 xl:pt-20 xl:pb-20 2xl:pt-22 2xl:pb-22">
+        <div
+          ref={linksSectionRef}
+          className={`${linksSectionPositionClass} z-20 ${linksSectionBgClass} footer-links-section global-section-padding-footer pt-8 pb-8 sm:pt-10 sm:pb-10 md:pt-12 md:pb-12 lg:pt-16 lg:pb-16 xl:pt-20 xl:pb-20 2xl:pt-22 2xl:pb-22`}
+        >
           <div className="flex justify-center items-center mx-auto footer-links-container global-section-padding px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
             <div ref={linksColumnsRef} className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 md:gap-10 lg:gap-10 xl:gap-12 2xl:gap-14 footer-links-grid w-full">
-              {/* Navigation Links */}
               {navigationLinks.length > 0 ? (
-                <div className="footer-column flex flex-col items-start">
+                <div className="footer-column footer-column-nav flex flex-col items-start">
                   <ul className="space-y-2 sm:space-y-2.5 md:space-y-3 lg:space-y-3.5 xl:space-y-4 font-graphik-light-weight-300">
                     {navigationLinks.map((item, index) => (
                       <li key={`${item.label}-${index}`}>
@@ -281,9 +299,8 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
                 </div>
               ) : null}
 
-              {/* Service Categories */}
               {serviceLinks.length > 0 ? (
-                <div className="footer-column flex flex-col items-start">
+                <div className="footer-column footer-column-services flex flex-col items-start">
                   <ul className="space-y-2 sm:space-y-2.5 md:space-y-3 lg:space-y-3.5 xl:space-y-4 font-graphik-light-weight-300">
                     {serviceLinks.map((item, index) => (
                       <li key={`${item.label}-${index}`}>
@@ -305,13 +322,12 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
                 </div>
               ) : null}
 
-              {/* Contact Information */}
               {(addressLines.length > 0 ||
                 footerPhone ||
                 isHttp(linkedinUrl) ||
                 isHttp(instagramUrl) ||
                 isHttp(twitterUrl)) ? (
-              <div className="footer-column flex flex-col justify-center items-start md:items-start lg:items-start footer-contact-info mt-4 sm:mt-0">
+              <div className="footer-column footer-column-contact flex flex-col justify-center items-start md:items-start lg:items-start footer-contact-info mt-4 sm:mt-0">
                 <ul className="font-graphik-light-weight-300 space-y-1.5 sm:space-y-2 md:space-y-2.5 lg:space-y-3">
                   {addressLines.map((line, index) => (
                     <li
@@ -335,7 +351,6 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
                   ) : null}
                 </ul>
 
-                {/* Social Media Icons */}
                 {(isHttp(linkedinUrl) || isHttp(instagramUrl) || isHttp(twitterUrl)) ? (
                   <div className="mt-4 sm:mt-5 md:mt-6 lg:mt-7 xl:mt-8">
                     <div className="flex justify-start items-start gap-1.5 sm:gap-2 md:gap-2.5 lg:gap-3">
@@ -390,12 +405,11 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
               </div>
               ) : null}
 
-              {/* Copyright and Legal */}
               {(copyrightLineOne ||
                 copyrightLineTwo ||
                 (privacyLabel && privacyLink) ||
                 (termsLabel && termsLink)) ? (
-                <div className="footer-column flex flex-col justify-start md:justify-start lg:justify-center items-start md:items-start lg:items-end footer-copyright mt-4 sm:mt-0">
+                <div className="footer-column footer-column-copyright flex flex-col justify-start md:justify-start lg:justify-center items-start md:items-start lg:items-end footer-copyright mt-4 sm:mt-0">
                   <ul className="space-y-2 sm:space-y-2.5 md:space-y-3 lg:space-y-3.5 xl:space-y-4 font-graphik-light-weight-300">
                     {copyrightLineOne ? (
                       <li className="text-white text-[10px] sm:text-[12px] md:text-[14px] lg:text-[18px] xl:text-[20px] 2xl:text-[25px] footer-text">

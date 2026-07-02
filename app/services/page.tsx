@@ -203,13 +203,29 @@ export default async function ServicesPage() {
     { type: "pill", text: "AI Data processing and reporting" },
   ];
 
+  const STUDIO_DETAIL_LINKS = {
+    digital: "/digital-experience-studio",
+    application: "/application-development-studio",
+    growth: "/growth-branding-studio",
+    ai: "/ai-and-things",
+  } as const;
+
+  const withStudioHref = (cards: ShowcaseCard[], href: string): ShowcaseCard[] =>
+    cards.map((card) => ({ ...card, href }));
+
   // Sample/placeholder content — swap to CMS later.
   const showcaseCards: ShowcaseCard[] = [
     {
       title: "Website Design & Development",
       description: "Design experiences that feel effortless, premium, and built to win loyalty.",
-      image: "/imgs/digital-card-1.png",
-      imageHeight: 417,
+      image: "/imgs/digital-card-1.svg",
+      imageFit: "contain",
+      imagePosition: "bottom-right",
+      imageClassName:
+        "max-lg:!h-[50%] max-lg:!w-full " +
+        "lg:max-[1200px]:!h-[68%] lg:max-[1200px]:!w-[75%] " +
+        "min-[1201px]:max-[1480px]:!h-[72%] min-[1201px]:max-[1480px]:!w-[78%] " +
+        "min-[1481px]:!h-[74%] min-[1481px]:!w-[82%]",
       backgroundImage: "/imgs/digital-card-bg.png",
       href: "#",
       tall: true,
@@ -218,10 +234,17 @@ export default async function ServicesPage() {
       title: "Landing Page Design",
       description: "Turn first impressions into momentum with landing pages built to convert.",
       image: "/imgs/digital-card-2.png",
-      imageHeight: 289.98,
       imageFit: "contain",
       imagePosition: "left",
+      imageClassName:
+        "max-lg:!h-[50%] max-lg:!w-full " +
+        "lg:max-[1200px]:!h-[52%] lg:max-[1200px]:!w-[70%] " +
+        "min-[1201px]:max-[1480px]:!h-[60%] min-[1201px]:max-[1480px]:!w-[74%] " +
+        "min-[1481px]:!h-[290px] min-[1481px]:!w-[68%]",
       contentPosition: "center-right",
+      contentClassName:
+        "lg:max-[1200px]:!w-[54%] lg:max-[1200px]:!items-start lg:max-[1200px]:!text-left lg:max-[1200px]:!z-20 " +
+        "min-[1201px]:max-[1480px]:!w-[52%] min-[1201px]:max-[1480px]:!items-start min-[1201px]:max-[1480px]:!text-left min-[1201px]:max-[1480px]:!z-20",
       backgroundImage: "/imgs/digital-card-2-bg.png",
       href: "#",
     },
@@ -240,11 +263,15 @@ export default async function ServicesPage() {
     {
       title: "UI/UX, Design System",
       description: "Creating intuitive interfaces and scalable systems built for consistency.",
-      image: "/imgs/digital-card-4.png",
-      imageHeight: 347.19,
-      imageWidth: 622.22,
-      imagePosition: "center",
+      image: "/imgs/digital-card-4.svg",
       imageFit: "contain",
+      imagePosition: "center",
+      imageClassName:
+        "max-lg:!w-full max-lg:!bottom-0 max-lg:!top-auto max-lg:!translate-x-0 max-lg:!translate-y-0 [&_img]:max-lg:object-contain " +
+        "max-md:!h-[52%] md:max-lg:!h-[58%] " +
+        "lg:max-[1200px]:!h-[58%] lg:max-[1200px]:!w-[88%] " +
+        "min-[1201px]:max-[1480px]:!h-[62%] min-[1201px]:max-[1480px]:!w-[92%] " +
+        "min-[1481px]:!h-[62%] min-[1481px]:!w-[95%]",
       backgroundImage: "/imgs/digital-card-4-bg.jpg",
       tall: true,
       href: "#",
@@ -258,9 +285,13 @@ export default async function ServicesPage() {
       description: "Building and integrating scalable platforms tailored to your workflows and operations.",
       backgroundImage: "/imgs/application-card-bg.jpg",
       image: "/imgs/application-card-1.png",
-      imageWidth: 476,
-      imageHeight: 328.44,
+      imageFit: "contain",
       imagePosition: "top",
+      imageClassName:
+        "max-lg:!h-[50%] max-lg:!w-full " +
+        "lg:max-[1200px]:!h-[40%] lg:max-[1200px]:!w-[90%] " +
+        "min-[1201px]:max-[1480px]:!h-[46%] min-[1201px]:max-[1480px]:!w-[86%] " +
+        "min-[1481px]:!h-[58%] min-[1481px]:!w-[84%] min-[1481px]:!max-w-[84%]",
       contentPosition: "bottom-left",
       tall: true,
       href: "#",
@@ -280,9 +311,23 @@ export default async function ServicesPage() {
       description: "Online shopping experiences built for performance, conversion, and scale.",
       image: "/imgs/application-card-3.png",
       imageFit: "contain",
-      imagePosition: "left",
+      imagePosition: "top-left",
+      imageClassName:
+        "max-lg:!top-0 max-lg:!bottom-auto max-lg:!left-0 max-lg:!right-auto max-lg:!translate-x-0 max-lg:!translate-y-0 [&_img]:max-lg:object-left-top " +
+        "max-md:!h-[50%] max-md:!w-[55%] " +
+        "md:max-lg:!h-[55%] md:max-lg:!w-[50%] " +
+        "lg:!top-0 lg:!bottom-auto lg:!left-0 lg:!right-auto lg:!translate-x-0 lg:!translate-y-0 [&_img]:lg:object-left-top " +
+        "lg:max-[1200px]:!h-[52%] lg:max-[1200px]:!w-[70%] " +
+        "min-[1201px]:max-[1480px]:!h-[60%] min-[1201px]:max-[1480px]:!w-[74%] " +
+        "min-[1481px]:!h-[256px] min-[1481px]:!w-[68%] min-[1481px]:!max-w-[308px]",
       contentPosition: "center-right",
+      contentClassName:
+        "max-md:!absolute max-md:!left-6 max-md:!right-6 max-md:!bottom-6 max-md:!top-auto max-md:!flex max-md:!w-full max-md:!max-w-full max-md:!flex-col max-md:!items-start max-md:!justify-end max-md:!text-left max-md:!inset-auto max-md:!translate-x-0 max-md:!z-20 " +
+        "md:max-lg:!absolute md:max-lg:!left-1/2 md:max-lg:!right-6 md:max-lg:!inset-y-0 md:max-lg:!flex md:max-lg:!w-auto md:max-lg:!max-w-[calc(50%-1.5rem)] md:max-lg:!flex-col md:max-lg:!items-start md:max-lg:!justify-center md:max-lg:!text-left md:max-lg:!translate-x-0 md:max-lg:!translate-y-0 md:max-lg:!inset-auto md:max-lg:!z-20 " +
+        "lg:max-[1200px]:!w-[54%] lg:max-[1200px]:!items-start lg:max-[1200px]:!text-left lg:max-[1200px]:!z-20 " +
+        "min-[1201px]:max-[1480px]:!w-[52%] min-[1201px]:max-[1480px]:!items-start min-[1201px]:max-[1480px]:!text-left min-[1201px]:max-[1480px]:!z-20",
       gradient: "#000000",
+      borderColor: "#585858",
       href: "#",
     },
     {
@@ -290,9 +335,23 @@ export default async function ServicesPage() {
       description: "Deploying secure infrastructure built for performance and reliability.",
       image: "/imgs/application-card-4.png",
       imageFit: "contain",
-      imagePosition: "left",
+      imagePosition: "top-left",
+      imageClassName:
+        "max-lg:!top-0 max-lg:!bottom-auto max-lg:!left-0 max-lg:!right-auto max-lg:!translate-x-0 max-lg:!translate-y-0 [&_img]:max-lg:object-left-top " +
+        "max-md:!h-[50%] max-md:!w-[55%] " +
+        "md:max-lg:!h-[55%] md:max-lg:!w-[50%] " +
+        "lg:!top-0 lg:!bottom-auto lg:!left-0 lg:!right-auto lg:!translate-x-0 lg:!translate-y-0 [&_img]:lg:object-left-top " +
+        "lg:max-[1200px]:!h-[52%] lg:max-[1200px]:!w-[70%] " +
+        "min-[1201px]:max-[1480px]:!h-[60%] min-[1201px]:max-[1480px]:!w-[74%] " +
+        "min-[1481px]:!h-[85%] min-[1481px]:!w-[68%]",
       contentPosition: "center-right",
+      contentClassName:
+        "max-md:!absolute max-md:!left-6 max-md:!right-6 max-md:!bottom-6 max-md:!top-auto max-md:!flex max-md:!w-full max-md:!max-w-full max-md:!flex-col max-md:!items-start max-md:!justify-end max-md:!text-left max-md:!inset-auto max-md:!translate-x-0 max-md:!z-20 " +
+        "md:max-lg:!absolute md:max-lg:!left-1/2 md:max-lg:!right-6 md:max-lg:!inset-y-0 md:max-lg:!flex md:max-lg:!w-auto md:max-lg:!max-w-[calc(50%-1.5rem)] md:max-lg:!flex-col md:max-lg:!items-start md:max-lg:!justify-center md:max-lg:!text-left md:max-lg:!translate-x-0 md:max-lg:!translate-y-0 md:max-lg:!inset-auto md:max-lg:!z-20 " +
+        "lg:max-[1200px]:!w-[54%] lg:max-[1200px]:!items-start lg:max-[1200px]:!text-left lg:max-[1200px]:!z-20 " +
+        "min-[1201px]:max-[1480px]:!w-[52%] min-[1201px]:max-[1480px]:!items-start min-[1201px]:max-[1480px]:!text-left min-[1201px]:max-[1480px]:!z-20",
       gradient: "#000000",
+      boxShadow: "8px 8px 24px rgba(52, 41, 100, 0.28)",
       href: "#",
     },
   ];
@@ -305,7 +364,15 @@ export default async function ServicesPage() {
       image: "/imgs/growth-card-1.png",
       imageFit: "contain",
       imagePosition: "left",
+      imageClassName:
+        "max-lg:!h-[50%] max-lg:!w-full " +
+        "lg:max-[1200px]:!h-[52%] lg:max-[1200px]:!w-[70%] " +
+        "min-[1201px]:max-[1480px]:!h-[60%] min-[1201px]:max-[1480px]:!w-[74%] " +
+        "min-[1481px]:!h-[85%] min-[1481px]:!w-[68%]",
       contentPosition: "center-right",
+      contentClassName:
+        "lg:max-[1200px]:!w-[54%] lg:max-[1200px]:!items-start lg:max-[1200px]:!text-left lg:max-[1200px]:!z-20 " +
+        "min-[1201px]:max-[1480px]:!w-[52%] min-[1201px]:max-[1480px]:!items-start min-[1201px]:max-[1480px]:!text-left min-[1201px]:max-[1480px]:!z-20",
       backgroundImage: "/imgs/growth-card-bg.png",
       href: "#",
     },
@@ -323,10 +390,13 @@ export default async function ServicesPage() {
       title: "Branding, Identity & Strategy",
       description: "Building brands that feel clear, memorable, and built to last.",
       image: "/imgs/growth-card-2.png",
-      imageWidth: 462,
-      imageHeight: 383,
       imageFit: "contain",
       imagePosition: "bottom-right",
+      imageClassName:
+        "max-lg:!h-[50%] max-lg:!w-full " +
+        "lg:max-[1200px]:!h-[64%] lg:max-[1200px]:!w-[78%] " +
+        "min-[1201px]:max-[1480px]:!h-[68%] min-[1201px]:max-[1480px]:!w-[82%] " +
+        "min-[1481px]:!h-[68%] min-[1481px]:!w-[82%]",
       backgroundImage: "/imgs/growth-card-bg-3.png",
       tall: true,
       href: "#",
@@ -335,10 +405,14 @@ export default async function ServicesPage() {
       title: "Performance Campaigns",
       description: "Running data-driven campaigns focused on measurable business growth.",
       image: "/imgs/growth-card-3.png",
-      imageWidth: 622.22,
-      imageHeight: 459.08,
       imageFit: "contain",
       imagePosition: "bottom",
+      imageClassName:
+        "max-lg:!w-full max-lg:!bottom-0 max-lg:!top-auto max-lg:!translate-x-0 max-lg:!translate-y-0 [&_img]:max-lg:object-contain " +
+        "max-md:!h-[52%] md:max-lg:!h-[58%] " +
+        "lg:max-[1200px]:!h-[78%] lg:max-[1200px]:!w-[92%] " +
+        "min-[1201px]:max-[1480px]:!h-[82%] min-[1201px]:max-[1480px]:!w-[95%] " +
+        "min-[1481px]:!h-[82%] min-[1481px]:!w-[95%]",
       gradient: "#000000",
       contentPosition: "top-center",
       tall: true,
@@ -353,14 +427,19 @@ export default async function ServicesPage() {
       description: "Integrating AI into websites, apps, workflows, and internal systems.",
       descriptionMaxWidth: 192,
       image: "/imgs/ai-card-1.png",
-      imageHeight: 441,
-      imageWidth: 260,
       imageFit: "contain",
       imagePosition: "bottom-right",
-      imageClassName: "lg:right-10",
-      // Push the text down so its top aligns with the overlay image's top
-      // (card is 564px tall, image 441px from bottom → top at 123px; minus p-8).
-      contentClassName: "lg:mt-[91px]",
+      imageClassName:
+        "max-md:!h-[50%] max-md:!w-full max-md:!left-0 max-md:!right-auto max-md:!bottom-0 max-md:!top-auto max-md:!translate-x-0 max-md:!translate-y-0 " +
+        "md:max-lg:!left-1/2 md:max-lg:!right-auto md:max-lg:!bottom-0 md:max-lg:!top-auto md:max-lg:!-translate-x-1/2 md:max-lg:!translate-y-0 md:max-lg:!h-[55%] md:max-lg:!w-[72%] [&_img]:md:max-lg:object-bottom " +
+        "lg:max-[1200px]:!h-[58%] lg:max-[1200px]:!w-[48%] lg:max-[1200px]:!right-4 lg:max-[1200px]:!left-auto lg:max-[1200px]:!translate-x-0 " +
+        "min-[1201px]:max-[1480px]:!h-[65%] min-[1201px]:max-[1480px]:!w-[50%] min-[1201px]:max-[1480px]:!right-6 min-[1201px]:max-[1480px]:!left-auto " +
+        "min-[1481px]:!h-[78%] min-[1481px]:!w-[46%] min-[1481px]:!max-w-[46%] min-[1481px]:!right-10 min-[1481px]:!left-auto",
+      contentClassName:
+        "md:max-lg:!absolute md:max-lg:!left-6 md:max-lg:!right-auto md:max-lg:!inset-y-0 md:max-lg:!flex md:max-lg:!w-full md:max-lg:!max-w-[420px] md:max-lg:!flex-col md:max-lg:!items-start md:max-lg:!justify-center md:max-lg:!text-left md:max-lg:!inset-x-auto md:max-lg:!translate-x-0 md:max-lg:!translate-y-0 md:max-lg:!mt-0 md:max-lg:!z-20 " +
+        "lg:max-[1200px]:!mt-[48px] lg:max-[1200px]:!max-w-[58%] lg:max-[1200px]:!z-20 " +
+        "min-[1201px]:max-[1480px]:!mt-[64px] min-[1201px]:max-[1480px]:!max-w-[52%] min-[1201px]:max-[1480px]:!z-20 " +
+        "min-[1481px]:!mt-[91px]",
       backgroundImage: "/imgs/ai-card-bg.png",
       tall: true,
       href: "#",
@@ -370,14 +449,21 @@ export default async function ServicesPage() {
       description: "Customer support, lead generation, and internal bots built for real use cases.",
       descriptionMaxWidth: 255,
       image: "/imgs/ai-card-2.png",
-      imageHeight: 306,
-      imageLeft: 32,
       imageFit: "contain",
       imagePosition: "bottom-left",
       imageOverflow: true,
+      imageClassName:
+        "max-md:!h-[50%] max-md:!w-full max-md:!left-0 max-md:!right-auto max-md:!bottom-0 max-md:!top-auto max-md:!translate-x-0 max-md:!translate-y-0 " +
+        "md:max-lg:!left-1/2 md:max-lg:!right-auto md:max-lg:!bottom-0 md:max-lg:!top-auto md:max-lg:!-translate-x-1/2 md:max-lg:!translate-y-0 md:max-lg:!h-[55%] md:max-lg:!w-[72%] [&_img]:md:max-lg:object-bottom " +
+        "lg:max-[1200px]:!h-[58%] lg:max-[1200px]:!w-[68%] lg:max-[1200px]:!left-4 lg:max-[1200px]:!translate-x-0 " +
+        "min-[1201px]:max-[1480px]:!h-[65%] min-[1201px]:max-[1480px]:!w-[72%] min-[1201px]:max-[1480px]:!left-6 " +
+        "min-[1481px]:!h-[306px] min-[1481px]:!w-[214px] min-[1481px]:!max-w-[45%] min-[1481px]:!left-8",
       contentPosition: "center-right",
-      contentClassName: "lg:pl-8",
-      // gradient: "linear-gradient(135deg, #4B2E83 0%, #2A1A52 100%)",
+      contentClassName:
+        "md:max-lg:!absolute md:max-lg:!left-6 md:max-lg:!right-auto md:max-lg:!inset-y-0 md:max-lg:!flex md:max-lg:!w-full md:max-lg:!max-w-[420px] md:max-lg:!flex-col md:max-lg:!items-start md:max-lg:!justify-center md:max-lg:!text-left md:max-lg:!inset-x-auto md:max-lg:!translate-x-0 md:max-lg:!translate-y-0 md:max-lg:!z-20 " +
+        "lg:max-[1200px]:!w-[54%] lg:max-[1200px]:!items-start lg:max-[1200px]:!text-left lg:max-[1200px]:!z-20 " +
+        "min-[1201px]:max-[1680px]:!w-[52%] min-[1201px]:max-[1680px]:!items-start min-[1201px]:max-[1680px]:!text-left min-[1201px]:max-[1680px]:!z-20 " +
+        "min-[1681px]:!pl-8",
       backgroundImage: "/imgs/ai-card-bg-2.png",
       href: "#",
     },
@@ -398,8 +484,12 @@ export default async function ServicesPage() {
       description: "Tailored AI tools for specific business needs.",
       descriptionMaxWidth: 273.37,
       image: "/imgs/ai-card-3.png",
-      imageFit: "contain",
+      imageFit: "cover",
       imagePosition: "center",
+      imageClassName:
+        "!overflow-hidden max-lg:!w-full max-lg:!bottom-0 max-lg:!top-auto max-lg:!translate-x-0 max-lg:!translate-y-0 " +
+        "max-md:!h-[52%] md:max-lg:!h-[58%] [&_img]:max-lg:object-cover [&_img]:max-lg:object-center " +
+        "lg:!inset-0 lg:!top-0 lg:!right-0 lg:!bottom-0 lg:!left-0 lg:!h-full lg:!w-full lg:!max-h-full lg:!max-w-full lg:!overflow-hidden lg:!translate-x-0 lg:!translate-y-0 [&_img]:lg:!h-full [&_img]:lg:!w-full [&_img]:lg:object-cover [&_img]:lg:object-center",
       gradient: "#000000",
       tall: true,
       href: "#",
@@ -412,7 +502,7 @@ export default async function ServicesPage() {
         title="Our Services"
         subtitle="Digital Experiences That Inspire and Perform"
         description="ClearWave brings together strategy, design, development, AI, and growth to create digital experiences that perform across web, mobile, and emerging platforms. From website design and web development in Dubai to mobile apps, e-commerce platforms, branding, SEO, and automation, our services are built around what modern businesses need to launch, scale, and stay relevant."
-        descriptionClassName="max-w-[1264px] font-gilroy"
+        titleClassName="max-md:mt-8"
         backgroundImage={
           resolvedBannerBg
             ? { src: resolvedBannerBg, alt: "Background" }
@@ -439,7 +529,9 @@ export default async function ServicesPage() {
         description="Delivering digital experiences that feel clear, intuitive, and built around real user behaviour."
         ctaText="Call To Action"
         ctaLink="/digital-experience-studio"
-        cards={showcaseCards}
+        cards={withStudioHref(showcaseCards, STUDIO_DETAIL_LINKS.digital)}
+        fontClassName="font-inter"
+        ctaFontClassName="font-gilroy"
       />
       <ServicesShowcase
         title={
@@ -461,7 +553,9 @@ export default async function ServicesPage() {
         description="Building scalable digital platforms for growing businesses, operational teams, and customer-facing products."
         ctaText="Call To Action"
         ctaLink="/application-development-studio"
-        cards={appShowcaseCards}
+        cards={withStudioHref(appShowcaseCards, STUDIO_DETAIL_LINKS.application)}
+        fontClassName="font-inter"
+        ctaFontClassName="font-gilroy"
       />
       <ServicesShowcase
         title={
@@ -486,7 +580,9 @@ export default async function ServicesPage() {
         description="Creating visibility, stronger positioning, and measurable digital growth."
         ctaText="Call To Action"
         ctaLink="/growth-branding-studio"
-        cards={growthShowcaseCards}
+        cards={withStudioHref(growthShowcaseCards, STUDIO_DETAIL_LINKS.growth)}
+        fontClassName="font-inter"
+        ctaFontClassName="font-gilroy"
       />
       <ServicesShowcase
         title={
@@ -508,7 +604,9 @@ export default async function ServicesPage() {
         description="Transforming daily operations with smart, practical AI solutions."
         ctaText="Call To Action"
         ctaLink="/ai-and-things"
-        cards={aiShowcaseCards}
+        cards={withStudioHref(aiShowcaseCards, STUDIO_DETAIL_LINKS.ai)}
+        fontClassName="font-inter"
+        ctaFontClassName="font-gilroy"
       />
       {workItems.length > 0 && (
         <OurWork

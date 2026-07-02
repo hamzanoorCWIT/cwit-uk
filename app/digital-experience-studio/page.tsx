@@ -276,7 +276,7 @@ export default async function DigitalExperienceStudioPages() {
           );
         })}
       */}
-      <StudioServiceCards cards={studioDetailCards} />
+      <StudioServiceCards cards={studioDetailCards} contentOverlapMaxWidth={1620} />
       {workItems.length > 0 && (
         <OurWork
           title={ourWorkTitle}

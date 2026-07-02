@@ -8,6 +8,7 @@ import { useGSAP } from "@/app/hooks/useGSAP";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CallToActionButton from "@/app/components/ui/CallToActionButton";
+import { SECTION_HEADING_CLASS } from "./section-heading";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -44,6 +45,10 @@ export interface ShowcaseCard {
   contentClassName?: string;
   /** CSS `background` value for the card (gradient or solid). */
   gradient?: string;
+  /** Optional border color for the card. */
+  borderColor?: string;
+  /** Optional CSS box-shadow for the card. */
+  boxShadow?: string;
   /** Full-cover background image for the card (sits behind the overlay image). */
   backgroundImage?: string | StaticImageData;
   /** Optional link; when set the whole card is clickable. */
@@ -59,6 +64,10 @@ interface ServicesShowcaseProps {
   ctaLink?: string;
   cards: ShowcaseCard[];
   className?: string;
+  /** Font utility for section headings, descriptions, and card text (e.g. "font-inter"). */
+  fontClassName?: string;
+  /** Font utility for the CTA button text (e.g. "font-gilroy"). */
+  ctaFontClassName?: string;
 }
 
 const toCssLength = (v: number | string | undefined) =>
@@ -106,7 +115,15 @@ function ExpandArrow() {
   );
 }
 
-function ShowcaseCardItem({ card, index }: { card: ShowcaseCard; index: number }) {
+function ShowcaseCardItem({
+  card,
+  index,
+  fontClassName = "",
+}: {
+  card: ShowcaseCard;
+  index: number;
+  fontClassName?: string;
+}) {
   const background = card.backgroundImage
     ? "transparent"
     : card.gradient || DEFAULT_GRADIENTS[index % DEFAULT_GRADIENTS.length];
@@ -125,10 +142,14 @@ function ShowcaseCardItem({ card, index }: { card: ShowcaseCard; index: number }
       ) : null}
       {card.image ? (
         <div
-          className={`absolute z-0 ${IMAGE_BOX_POSITION[card.imagePosition ?? "bottom"]} ${card.imageClassName ?? ""} max-lg:!inset-x-0 max-lg:!bottom-0 max-lg:!top-auto max-lg:!h-[55%] max-lg:!w-full max-lg:!translate-x-0 max-lg:!translate-y-0`}
+          className={`absolute z-0 ${IMAGE_BOX_POSITION[card.imagePosition ?? "bottom"]} max-lg:!inset-x-0 max-lg:!bottom-0 max-lg:!top-auto max-lg:!h-[55%] max-lg:!w-full max-lg:!translate-x-0 max-lg:!translate-y-0 ${card.imageClassName ?? ""}`}
           style={{
-            height: card.imageHeight ?? "100%",
-            width: card.imageWidth ?? "100%",
+            ...(card.imageClassName
+              ? {}
+              : {
+                  height: card.imageHeight !== undefined ? toCssLength(card.imageHeight) : "100%",
+                  width: card.imageWidth !== undefined ? toCssLength(card.imageWidth) : "100%",
+                }),
             ...(card.imageTop !== undefined ? { top: toCssLength(card.imageTop) } : {}),
             ...(card.imageLeft !== undefined ? { left: toCssLength(card.imageLeft) } : {}),
             ...(card.imageRight !== undefined ? { right: toCssLength(card.imageRight) } : {}),
@@ -160,12 +181,12 @@ function ShowcaseCardItem({ card, index }: { card: ShowcaseCard; index: number }
               : "flex max-w-[420px] flex-col"
           } ${card.contentClassName ?? ""}`}
         >
-          <h3 className="text-[20px] sm:text-[22px] lg:text-[24px] font-[600] leading-[1.2] text-white">
+          <h3 className={`text-[20px] sm:text-[22px] lg:text-[24px] font-[600] leading-[1.2] text-white ${fontClassName}`}>
             {card.title}
           </h3>
           {card.description ? (
             <p
-              className="mt-2 text-[13px] sm:text-[14px] lg:text-[15px] font-light leading-[1.5] text-white/75"
+              className={`mt-2 text-[13px] sm:text-[14px] lg:text-[15px] font-light leading-[1.5] text-white/75 ${fontClassName}`}
               style={{
                 maxWidth:
                   typeof card.descriptionMaxWidth === "number"
@@ -185,21 +206,27 @@ function ShowcaseCardItem({ card, index }: { card: ShowcaseCard; index: number }
   );
 
   const cardClass = `showcase-card group relative rounded-[20px] ${
-    card.imageOverflow ? "" : "overflow-hidden"
+    card.imageOverflow || card.boxShadow ? "" : "overflow-hidden"
   } min-h-[415px] lg:min-h-0 ${card.tall ? "lg:row-span-2" : ""} ${
     card.href ? "cursor-pointer" : ""
   }`;
 
+  const cardStyle = {
+    background,
+    ...(card.borderColor ? { border: `1px solid ${card.borderColor}` } : {}),
+    ...(card.boxShadow ? { boxShadow: card.boxShadow } : {}),
+  };
+
   if (card.href) {
     return (
-      <Link href={card.href} className={cardClass} style={{ background }}>
+      <Link href={card.href} className={cardClass} style={cardStyle}>
         {inner}
       </Link>
     );
   }
 
   return (
-    <div className={cardClass} style={{ background }}>
+    <div className={cardClass} style={cardStyle}>
       {inner}
     </div>
   );
@@ -212,6 +239,8 @@ export default function ServicesShowcase({
   ctaLink,
   cards,
   className = "",
+  fontClassName = "",
+  ctaFontClassName = "",
 }: ServicesShowcaseProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const router = useRouter();
@@ -279,19 +308,23 @@ export default function ServicesShowcase({
             <div className="showcase-header mb-10 flex flex-col gap-6 md:mb-38 md:flex-row md:items-end md:justify-between">
               <div className="max-w-[820px]">
                 {title ? (
-                  <h2 className="text-[34px] sm:text-[44px] md:text-[56px] lg:text-[64px] font-[600] leading-[1.05] tracking-tight text-white">
+                  <h2 className={`${SECTION_HEADING_CLASS} text-white ${fontClassName}`}>
                     {title}
                   </h2>
                 ) : null}
                 {description ? (
-                  <p className="mt-4 text-[14px] sm:text-[16px] lg:text-[18px] font-light leading-[1.6] text-white">
+                  <p className={`mt-4 text-[14px] sm:text-[16px] lg:text-[18px] font-light leading-[1.6] text-white ${fontClassName}`}>
                     {description}
                   </p>
                 ) : null}
               </div>
               {ctaText && ctaLink ? (
                 <div className="shrink-0">
-                  <CallToActionButton variant="shiny" onClick={() => router.push(ctaLink)}>
+                  <CallToActionButton
+                    variant="shiny"
+                    className={ctaFontClassName}
+                    onClick={() => router.push(ctaLink)}
+                  >
                     {ctaText}
                   </CallToActionButton>
                 </div>
@@ -304,7 +337,7 @@ export default function ServicesShowcase({
               are 272px + 20px (gap-5) → a row-span-2 card is exactly 564px. */}
           <div className="grid grid-cols-1 gap-4 md:gap-5 w-full lg:grid-flow-col lg:grid-cols-3 lg:grid-rows-[272px_272px]">
             {cards.map((card, index) => (
-              <ShowcaseCardItem key={index} card={card} index={index} />
+              <ShowcaseCardItem key={index} card={card} index={index} fontClassName={fontClassName} />
             ))}
           </div>
         </div>

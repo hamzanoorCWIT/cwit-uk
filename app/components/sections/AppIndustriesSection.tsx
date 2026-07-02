@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CallToActionButton from "@/app/components/ui/CallToActionButton";
 import { normalizeDescriptionHtml } from "@/app/lib/cms-description-html";
+import { SECTION_HEADING_CLASS } from "./section-heading";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -123,7 +124,7 @@ export default function IndustriesSection({
         {/* Heading */}
         <h2
           ref={headingRef}
-          className="text-[32px] sm:text-[40px] md:text-[48px] lg:text-[38px] xl:text-[48px] 2xl:text-[58px] min-[1440px]:text-[59px] min-[1920px]:text-[60px] font-bold text-white mb-12 md:mb-16"
+          className={`${SECTION_HEADING_CLASS} text-white mb-12 md:mb-16`}
         >
           {title}
         </h2>
