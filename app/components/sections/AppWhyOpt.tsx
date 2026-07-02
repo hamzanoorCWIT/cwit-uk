@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CallToActionButton from "../ui/CallToActionButton";
 import Image from "next/image";
 import { StaticImageData } from "next/image";
+import { SECTION_HEADING_CLASS } from "./section-heading";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -197,7 +198,7 @@ export default function AppWhyOpt({
         {/* Heading */}
         <h2
           ref={headingRef}
-          className="text-[22px] sm:text-[40px] md:text-[48px] lg:text-[60px] font-[700] text-white mb-8 md:mb-12 leading-[1.3] sm:leading-[1.35] md:leading-[1.4] lg:leading-[1.35] xl:leading-[1.3] 2xl:leading-[1.25] max-w-[1300px] app-why-opt-title"
+          className={`${SECTION_HEADING_CLASS} text-white mb-8 md:mb-12 max-w-[1300px]`}
         >
           {title}
         </h2>

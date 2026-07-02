@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Header from "@/app/components/ui/Header";
 import Footer from "@/app/components/sections/Footer";
+import FigmaHomeGetStarted from "@/app/components/sections/FigmaHomeGetStarted";
+import { USE_COMPACT_FOOTER } from "@/app/components/sections/footer-config";
 import WhatsAppChat from "@/app/components/ui/WhatsAppChat";
 import WhatsAppButton from "@/app/components/ui/WhatsAppButton";
 import SmoothScrollProvider from "./SmoothScrollProvider";
@@ -22,6 +24,7 @@ export default function AppShell({ children, siteSettings }: AppShellProps) {
       <WhatsAppButton onClick={() => setIsChatOpen(!isChatOpen)} />
       <WhatsAppChat isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
       {children}
+      {USE_COMPACT_FOOTER ? <FigmaHomeGetStarted /> : null}
       <Footer settings={siteSettings.footer} />
     </SmoothScrollProvider>
   );

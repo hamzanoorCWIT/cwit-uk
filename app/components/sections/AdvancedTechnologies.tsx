@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image, { StaticImageData } from "next/image";
 import { normalizeDescriptionHtml } from "@/app/lib/cms-description-html";
+import { SECTION_HEADING_CLASS } from "./section-heading";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -139,7 +140,7 @@ export default function TechnologiesSection({
         <div className="technologies-heading-container">
           <h2
             ref={headingRef}
-            className="text-[32px] sm:text-[40px] font-bold text-white mb-8 leading-[1.3] sm:leading-[1.35] md:leading-[1.4]"
+            className={`${SECTION_HEADING_CLASS} text-white mb-8`}
           >
             {title}
           </h2>
@@ -203,7 +204,7 @@ export default function TechnologiesSection({
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 technologies-heading-container">
             <h2
               ref={headingRef}
-              className="text-[48px] lg:text-[56px] font-bold text-white leading-[1.3] sm:leading-[1.35] md:leading-[1.4] lg:leading-[1.35] xl:leading-[1.3] max-w-[700px]"
+              className={`${SECTION_HEADING_CLASS} text-white max-w-[700px]`}
             >
               {title}
             </h2>

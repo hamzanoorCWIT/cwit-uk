@@ -1,92 +1,120 @@
 @import "tailwindcss";
 
-/* Graphik Font Family */
 @font-face {
-  font-family: 'Graphik';
-  src: url('/fonts/Graphik-Light.woff2') format('woff2'),
-    url('/fonts/Graphik-Light.woff') format('woff');
+  font-family: "Graphik";
+  src: url("/fonts/Graphik-Light.woff2") format("woff2");
   font-weight: 300;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Graphik';
-  src: url('/fonts/Graphik-Regular.woff2') format('woff2'),
-    url('/fonts/Graphik-Regular.woff') format('woff');
+  font-family: "Graphik";
+  src: url("/fonts/Graphik-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Graphik';
-  src: url('/fonts/Graphik-Medium.woff2') format('woff2'),
-    url('/fonts/Graphik-Medium.woff') format('woff');
+  font-family: "Graphik";
+  src: url("/fonts/Graphik-Medium.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Graphik';
-  src: url('/fonts/Graphik-Semibold.woff2') format('woff2'),
-    url('/fonts/Graphik-Semibold.woff') format('woff');
+  font-family: "Graphik";
+  src: url("/fonts/Graphik-Semibold.woff2") format("woff2");
   font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Graphik';
-  src: url('/fonts/Graphik-Bold.woff2') format('woff2'),
-    url('/fonts/Graphik-Bold.woff') format('woff');
+  font-family: "Graphik";
+  src: url("/fonts/Graphik-Bold.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 
-/* Gilroy Font Family — drop the matching files into /public/fonts/ */
 @font-face {
-  font-family: 'Gilroy';
-  src: url('/fonts/Gilroy-Light.woff2') format('woff2'),
-    url('/fonts/Gilroy-Light.woff') format('woff');
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-Light.woff2") format("woff2");
   font-weight: 300;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Gilroy';
-  src: url('/fonts/Gilroy-Regular.woff2') format('woff2'),
-    url('/fonts/Gilroy-Regular.woff') format('woff');
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Gilroy';
-  src: url('/fonts/Gilroy-Medium.woff2') format('woff2'),
-    url('/fonts/Gilroy-Medium.woff') format('woff');
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-Medium.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Gilroy';
-  src: url('/fonts/Gilroy-SemiBold.woff2') format('woff2'),
-    url('/fonts/Gilroy-SemiBold.woff') format('woff');
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-SemiBold.woff2") format("woff2");
   font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Gilroy';
-  src: url('/fonts/Gilroy-Bold.woff2') format('woff2'),
-    url('/fonts/Gilroy-Bold.woff') format('woff');
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Graphik-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Graphik-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Graphik-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Graphik-Semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Graphik-Bold.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -95,8 +123,9 @@
 :root {
   --background: #000000;
   --foreground: #ededed;
-  --font-graphik: 'Graphik', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-gilroy: 'Gilroy', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-graphik: "Graphik", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-gilroy: "Gilroy", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-inter: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --shiny-cta-bg: #000000;
   --shiny-cta-bg-subtle: #1a1818;
   --shiny-cta-fg: #ffffff;
@@ -109,7 +138,9 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-graphik);
   --font-mono: var(--font-graphik);
-  --font-gilroy: 'Gilroy', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-graphik: "Graphik", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-gilroy: "Gilroy", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-inter: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -152,6 +183,97 @@ body {
 
 .font-graphik-light-weight-300 {
   font-weight: 300 !important;
+}
+
+.font-graphik,
+.font-graphik * {
+  font-family: var(--font-graphik) !important;
+}
+
+.font-gilroy,
+.font-gilroy * {
+  font-family: var(--font-gilroy) !important;
+}
+
+.font-inter,
+.font-inter * {
+  font-family: var(--font-inter) !important;
+}
+
+.font-inter.contact-form-heading,
+.font-inter.contact-form-heading *,
+.font-inter.contact-form-subtitle,
+.font-inter.contact-form-subtitle *,
+.font-inter.digital-experience-banner-description,
+.font-inter.digital-experience-banner-description * {
+  font-family: var(--font-inter) !important;
+}
+
+.font-gilroy.cta-button,
+.font-gilroy.cta-button *,
+.font-gilroy .cta-button-text {
+  font-family: var(--font-gilroy) !important;
+}
+
+.digital-experience-banner-description,
+.digital-experience-banner-description * {
+  font-family: var(--font-gilroy) !important;
+}
+
+.contact-form-subtitle,
+.contact-form-subtitle * {
+  font-family: var(--font-graphik) !important;
+}
+
+.contact-form-heading,
+.contact-form-heading * {
+  font-family: var(--font-graphik) !important;
+}
+
+/* Shared main section titles — matches new-home (Our Work, What we offer, FAQ, Blogs) */
+.section-heading {
+  font-family: var(--font-inter);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-size: clamp(24px, 6.8vw, 34px);
+  line-height: 1.12;
+}
+
+.section-heading-center {
+  text-align: center;
+}
+
+@media (min-width: 481px) {
+  .section-heading {
+    font-size: clamp(26px, 7.2vw, 42px);
+    line-height: 1.1;
+  }
+}
+
+@media (min-width: 768px) {
+  .section-heading {
+    font-size: clamp(28px, 5.5vw, 54px);
+    line-height: 1.08;
+  }
+}
+
+/* 1024px → 1920px: fluid scale (54px at 1024, 70px at 1920) */
+@media (min-width: 1024px) {
+  .section-heading {
+    font-size: clamp(
+      54px,
+      calc(54px + 16 * ((100vw - 1024px) / 896)),
+      70px
+    );
+    line-height: 1.05;
+  }
+}
+
+@media (min-width: 1920px) {
+  .section-heading {
+    font-size: 70px;
+    line-height: 1.05;
+  }
 }
 
 .vector-bg {
@@ -291,6 +413,41 @@ body {
   .footer-cta-content {
     top: -140px !important;
     min-height: 550px;
+  }
+}
+
+/* Footer menu grid — shared by compact and legacy footers */
+.footer-new-home .footer-new-home-section {
+  height: auto;
+  min-height: 0;
+}
+
+.footer-responsive .footer-links-grid {
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+}
+
+@media (min-width: 1024px) {
+  .footer-responsive .footer-links-grid {
+    grid-template-columns:
+      minmax(0, 0.95fr)
+      minmax(0, 1.55fr)
+      minmax(0, 0.72fr)
+      minmax(0, 0.95fr);
+  }
+}
+
+@media (max-width: 1023px) {
+  .footer-responsive .footer-links-section {
+    padding-top: 1.5rem !important;
+    padding-bottom: 1.75rem !important;
+  }
+
+  .footer-responsive .footer-column-services {
+    min-width: 0;
+  }
+
+  .footer-responsive .footer-column-contact {
+    max-width: 88%;
   }
 }
 
@@ -1365,22 +1522,12 @@ body {
     line-height: 64px !important;
   }
 
-  .business-features-title {
-    font-size: 48px !important;
-    line-height: 1.2 !important;
-  }
-
   .business-features-heading {
     font-size: 28px !important;
   }
 
   .business-features-description {
     font-size: 18px !important;
-  }
-
-  .app-why-opt-title {
-    font-size: 48px !important;
-    line-height: 1.2 !important;
   }
 
   .app-why-opt-service-heading {
@@ -1557,22 +1704,12 @@ body {
     line-height: 72px !important;
   }
 
-  .business-features-title {
-    font-size: 54px !important;
-    line-height: 1.2 !important;
-  }
-
   .business-features-heading {
     font-size: 32px !important;
   }
 
   .business-features-description {
     font-size: 20px !important;
-  }
-
-  .app-why-opt-title {
-    font-size: 54px !important;
-    line-height: 1.2 !important;
   }
 
   .app-why-opt-service-heading {
@@ -1744,22 +1881,12 @@ body {
     line-height: 80px !important;
   }
 
-  .business-features-title {
-    font-size: 60px !important;
-    line-height: 1.2 !important;
-  }
-
   .business-features-heading {
     font-size: 36px !important;
   }
 
   .business-features-description {
     font-size: 22px !important;
-  }
-
-  .app-why-opt-title {
-    font-size: 60px !important;
-    line-height: 1.2 !important;
   }
 
   .app-why-opt-service-heading {
@@ -2685,11 +2812,6 @@ body {
     padding: 0 22px !important;
   }
 
-  .accordion-heading {
-    font-size: 35px !important;
-    line-height: 45px !important;
-  }
-
   .accordion-title {
     font-size: 16px !important;
   }
@@ -2927,11 +3049,6 @@ body {
     padding: 0 30px !important;
   }
 
-  .accordion-heading {
-    font-size: 42px !important;
-    line-height: 52px !important;
-  }
-
   .accordion-title {
     font-size: 18px !important;
   }
@@ -3052,11 +3169,6 @@ body {
     line-height: 70px !important;
   }
 
-  .accordion-heading {
-    font-size: 48px !important;
-    line-height: 58px !important;
-  }
-
   .accordion-title {
     font-size: 19px !important;
   }
@@ -3118,11 +3230,6 @@ body {
     line-height: 70px !important;
   }
 
-  .accordion-heading {
-    font-size: 50px !important;
-    line-height: 60px !important;
-  }
-
   .accordion-title {
     font-size: 20px !important;
   }
@@ -3178,11 +3285,6 @@ body {
 
   .padding-office-location-card {
     padding: 0 50px !important;
-  }
-
-  .accordion-heading {
-    font-size: 55px !important;
-    line-height: 65px !important;
   }
 
   .accordion-title {

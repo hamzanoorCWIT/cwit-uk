@@ -26,6 +26,7 @@ interface HorizontalScrollSliderProps {
   cards: SliderCard[];
   className?: string;
   cardClassName?: string;
+  trackClassName?: string;
   onCardClick?: (card: SliderCard, index: number) => void;
 }
 
@@ -82,6 +83,7 @@ export default function HorizontalScrollSlider({
   cards,
   className = "",
   cardClassName = "",
+  trackClassName = "",
   onCardClick,
 }: HorizontalScrollSliderProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -122,7 +124,7 @@ export default function HorizontalScrollSlider({
       : (() => {
           const getScrollAmount = () => {
             const sliderWidth = slider.scrollWidth;
-            const containerWidth = container.offsetWidth;
+            const containerWidth = container.clientWidth;
             return -(sliderWidth - containerWidth);
           };
 
@@ -286,6 +288,7 @@ export default function HorizontalScrollSlider({
         <div
           key={index}
           data-card-index={index}
+          data-card-type={card.type}
           onClick={(e) => handleCardClick(e, index)}
           onTouchEnd={(e) => handleCardTap(e, index)}
           className={`flex-shrink-0 rounded-[10px] cursor-pointer will-change-transform ${cardClassName}`}
@@ -350,6 +353,7 @@ export default function HorizontalScrollSlider({
       <div
         key={index}
         data-card-index={index}
+        data-card-type={card.type}
         onClick={(e) => handleCardClick(e, index)}
         onTouchEnd={(e) => handleCardTap(e, index)}
         className={`flex-shrink-0 rounded-[10px] cursor-pointer will-change-transform ${cardClassName}`}
@@ -401,7 +405,7 @@ export default function HorizontalScrollSlider({
     <div ref={containerRef} className={`relative overflow-hidden ${className}`}>
       <div
         ref={sliderRef}
-        className={`flex gap-6 px-4 md:px-10 will-change-transform ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+        className={`flex gap-6 px-4 md:px-10 will-change-transform ${trackClassName} ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
         style={{ width: "fit-content" }}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}

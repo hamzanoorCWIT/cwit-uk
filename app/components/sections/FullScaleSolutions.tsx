@@ -5,6 +5,7 @@ import { useRef, ReactNode } from "react";
 import { useGSAP } from "@/app/hooks/useGSAP";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SECTION_HEADING_CLASS } from "./section-heading";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -22,12 +23,14 @@ interface FullScaleSolutionsProps {
   title?: ReactNode;
   items: SolutionItem[];
   className?: string;
+  titleClassName?: string;
 }
 
 export default function FullScaleSolutions({
   title,
   items,
   className = "",
+  titleClassName = "",
 }: FullScaleSolutionsProps) {
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -87,7 +90,12 @@ export default function FullScaleSolutions({
     >
       <div className="mx-auto w-full max-w-[1761px] px-6 sm:px-8 md:px-10 lg:px-12">
         {title ? (
-          <h2 className="fss-heading mb-10 md:mb-14 text-[36px] sm:text-[48px] md:text-[56px] lg:text-[80px] font-[700] leading-[1.05] tracking-tight text-[#0B0B0B]">
+          <h2
+            className={
+              titleClassName ||
+              `fss-heading ${SECTION_HEADING_CLASS} mb-10 md:mb-14 text-[#0B0B0B]`
+            }
+          >
             {title}
           </h2>
         ) : null}

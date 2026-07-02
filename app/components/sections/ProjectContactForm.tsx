@@ -5,6 +5,7 @@ import { useGSAP } from "@/app/hooks/useGSAP";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CallToActionButton from "../ui/CallToActionButton";
+import { SECTION_HEADING_CENTER_CLASS } from "./section-heading";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -207,7 +208,7 @@ export default function ProjectContactForm({
           {/* Heading */}
           <h2
             ref={headingRef}
-            className="text-[28px] sm:text-[32px] md:text-[40px] lg:text-[50px] xl:text-[60px] 2xl:text-[65px] min-[1440px]:text-[70px] min-[1920px]:text-[80px] font-[700] text-white text-center mb-8 sm:mb-10 md:mb-12 lg:mb-14 xl:mb-16 leading-[1.3] sm:leading-[1.35] md:leading-[1.4] lg:leading-[1.35] xl:leading-[1.3] 2xl:leading-[1.25] contact-form-heading"
+            className={`${SECTION_HEADING_CENTER_CLASS} text-white mb-8 sm:mb-10 md:mb-12 lg:mb-14 xl:mb-16`}
           >
             <span className="block">{firstLine}</span>
             <span className="block">{secondLine}</span>
