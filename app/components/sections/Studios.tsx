@@ -7,6 +7,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { normalizeDescriptionHtml } from "@/app/lib/cms-description-html";
 import { splitCmsTextToParagraphs } from "@/app/lib/split-cms-text-to-paragraphs";
+import { SECTION_HEADING_CLASS } from "./section-heading";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -185,7 +186,7 @@ export default function Studios({ studios: studiosProp }: StudiosProps = {}) {
 
                   {/* Content - all three left-aligned to match DEFAULT_STUDIOS screenshot */}
                   <div className={`content-wrapper relative z-20 w-full ${index === 0 ? "ps-0 lg:ps-8 lg:pt-0 content-studio-0" : index === 1 ? "ps-0 lg:ps-26 content-studio-1" : index === 2 ? "ps-0 lg:ps-100 content-studio-2" : "ps-0"}`}>
-                    <h2 className={`text-[30px] md:text-[80px] font-[700] text-white leading-[32px] md:leading-[80px] ${index === 0 ? "studio-heading-0" : index === 1 ? "studio-heading-1" : "studio-heading-2"}`}>
+                    <h2 className={`${SECTION_HEADING_CLASS} text-white`}>
                       {index === 0 ? (
                         (() => {
                           const t = studio.title || "";

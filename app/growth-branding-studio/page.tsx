@@ -4,8 +4,8 @@ import DigitalExperienceBanner from "@/app/components/sections/DigitalExperience
 // import BackgroundImageSection from "../components/ui/BackgroundImageSection";
 // import ServiceDetailSection from "../components/sections/ServiceDetailSection";
 import StudioServiceCards, { StudioServiceCard } from "@/app/components/sections/StudioServiceCards";
+import FigmaHomeOurWork from "@/app/components/sections/FigmaHomeOurWork";
 import JsonLdScript from "@/app/components/seo/JsonLdScript";
-import OurWork, { WorkItem } from "../components/sections/OurWork";
 import Accordion from "../components/sections/Accordion";
 import {
   buildStudioOurWorkItems,
@@ -13,6 +13,7 @@ import {
   getStudioOurWorkTitle,
   getStudioPageFields,
 } from "@/app/lib/studio-api";
+import { mapWorkItemsToHomeOurWork } from "@/app/lib/our-work-map";
 import { resolveImageUrl } from "@/app/lib/our-work-api";
 import { fetchSeoByUri } from "@/app/lib/home-seo-api";
 import { getJsonLdScriptContent, yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
@@ -146,8 +147,7 @@ export default async function GrowthBrandingStudioPage() {
     : undefined;
 
   const ourWorkTitle = getStudioOurWorkTitle(fields) || "";
-  const cmsWorkItems = buildStudioOurWorkItems(fields) as WorkItem[];
-  const workItems = cmsWorkItems;
+  const ourWorkItems = mapWorkItemsToHomeOurWork(buildStudioOurWorkItems(fields));
 
   const resolvedBannerBg = bannerBgUrl ? resolveImageUrl(bannerBgUrl) : undefined;
   const resolvedFullBg = fullBgUrl ? resolveImageUrl(fullBgUrl) : undefined;
@@ -155,13 +155,13 @@ export default async function GrowthBrandingStudioPage() {
   // New design — design-only placeholder content (wire to CMS later).
   const studioDetailCards: StudioServiceCard[] = [
     {
-      yearLabel: "YEAR 2020",
-      title: "SEO, SEM, AIO",
+      // yearLabel: "YEAR 2020",
+      title: "Search Engine Optimisation",
       description:
-        "Search visibility built for the way people discover businesses today. We support organic search, paid search, and AI-powered discovery through structured content, technical optimisation, and performance-led strategy.",
-      industryLabel: "INDUSTRY",
+        "Our SEO strategies improve visibility through technical optimisation, quality content, and sustainable organic growth, helping your business get found when it matters most.",
+      // industryLabel: "INDUSTRY",
       industryValue: "Education",
-      ctaText: "Call To Action",
+      ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/growth-card-1-new.png",
       imageHeight: 716,
@@ -170,13 +170,13 @@ export default async function GrowthBrandingStudioPage() {
       imagePosition: "left",
     },
     {
-      yearLabel: "YEAR 2020",
-      title: "Branding, Identity & Strategy",
+      // yearLabel: "YEAR 2020",
+      title: "Content Strategy",
       description:
-        "Brands built with clarity, consistency, and purpose. We help define positioning, identity, messaging, visual direction, and strategic foundations that make businesses easier to recognise and remember.",
-      industryLabel: "INDUSTRY",
+        "We create strategic content that supports SEO, strengthens your brand, and communicates naturally with both people and AI-powered search.",
+      // industryLabel: "INDUSTRY",
       industryValue: "Education",
-      ctaText: "Call To Action",
+      ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/digital-card-3.png",
       imageHeight: 750,
@@ -186,13 +186,13 @@ export default async function GrowthBrandingStudioPage() {
       imagePosition: "left",
     },
     {
-      yearLabel: "YEAR 2020",
-      title: "Performance Campaigns",
+      // yearLabel: "YEAR 2020",
+      title: "Branding, Identity & Strategy",
       description:
-        "Campaigns designed around measurable business growth. We plan, launch, monitor, and optimise digital campaigns focused on qualified traffic, stronger leads, and better conversion.",
-      industryLabel: "INDUSTRY",
+        "We create brand identities and strategies that communicate clearly, build trust, and leave lasting impressions across every customer touchpoint.",
+      // industryLabel: "INDUSTRY",
       industryValue: "Education",
-      ctaText: "Call To Action",
+      ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/growth-card-2-new.png",
       imageHeight: 843,
@@ -202,13 +202,13 @@ export default async function GrowthBrandingStudioPage() {
       imagePosition: "right",
     },
     {
-      yearLabel: "YEAR 2020",
-      title: "Analytics & Reporting",
+      // yearLabel: "YEAR 2020",
+      title: "Digital Marketing",
       description:
-        "Clear reporting that turns performance data into useful decisions. We help track what matters, understand user behaviour, and improve marketing, content, and platform performance over time.",
-      industryLabel: "INDUSTRY",
+        "We combine creativity, analytics, and continuous optimisation to attract qualified audiences and improve marketing performance.",
+      // industryLabel: "INDUSTRY",
       industryValue: "Education",
-      ctaText: "Call To Action",
+      ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       // image: "/imgs/growth-card-3.png",
       contentMaxWidth: 665,
@@ -270,14 +270,8 @@ export default async function GrowthBrandingStudioPage() {
         })}
       */}
       <StudioServiceCards cards={studioDetailCards} />
-      {workItems.length > 0 && (
-        <OurWork
-          title={ourWorkTitle}
-          workItems={workItems}
-          ctaVariant="outline"
-          className="bg-black"
-          showCTA={false}
-        />
+      {ourWorkItems.length > 0 && (
+        <FigmaHomeOurWork titleOverride={ourWorkTitle} items={ourWorkItems} />
       )}
       {accordionItems && accordionItems.length > 0 && (
         <Accordion title={accordionTitle} items={accordionItems} />

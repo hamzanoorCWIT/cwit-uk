@@ -87,6 +87,7 @@ const HOME_PAGE_FIELDS_FRAGMENT = `
     }
   }
   showcaseHeadline
+  showcaseDescription
   showcaseCards {
     cardType
     title
@@ -155,10 +156,12 @@ const HOME_PAGE_FIELDS_FRAGMENT = `
           }
         }
         portfolioDetails {
-          backgroundImage {
-            node {
-              sourceUrl
-              mediaItemUrl
+          portfolioDetails {
+            backgroundImage {
+              node {
+                sourceUrl
+                mediaItemUrl
+              }
             }
           }
         }
@@ -317,10 +320,12 @@ const HOME_PAGE_FIELDS_FRAGMENT_LEGACY = `
           }
         }
         portfolioDetails {
-          backgroundImage {
-            node {
-              sourceUrl
-              mediaItemUrl
+          portfolioDetails {
+            backgroundImage {
+              node {
+                sourceUrl
+                mediaItemUrl
+              }
             }
           }
         }
@@ -407,8 +412,6 @@ export const GET_HOME_PAGE_BY_URI = `
           cardImage {
             sourceUrl
           }
-          cardButtonText
-          cardButtonLink
         }
       }
       homePagePortfolioListingRoot: homePagePortfolioListing {
@@ -522,6 +525,7 @@ export const GET_HOME_PAGE_BY_URI = `
           }
         }
         showcaseHeadline
+        showcaseDescription
         showcaseCards {
           cardType
           title
@@ -590,10 +594,12 @@ export const GET_HOME_PAGE_BY_URI = `
                 }
               }
               portfolioDetails {
-                backgroundImage {
-                  node {
-                    sourceUrl
-                    mediaItemUrl
+                portfolioDetails {
+                  backgroundImage {
+                    node {
+                      sourceUrl
+                      mediaItemUrl
+                    }
                   }
                 }
               }
@@ -785,10 +791,12 @@ const GET_HOME_PAGE_BY_URI_LEGACY = `
                 }
               }
               portfolioDetails {
-                backgroundImage {
-                  node {
-                    sourceUrl
-                    mediaItemUrl
+                portfolioDetails {
+                  backgroundImage {
+                    node {
+                      sourceUrl
+                      mediaItemUrl
+                    }
                   }
                 }
               }
@@ -1021,10 +1029,12 @@ const GET_HOME_PAGE_BY_URI_WITH_SELECTED_BLOGS = `
                 }
               }
               portfolioDetails {
-                backgroundImage {
-                  node {
-                    sourceUrl
-                    mediaItemUrl
+                portfolioDetails {
+                  backgroundImage {
+                    node {
+                      sourceUrl
+                      mediaItemUrl
+                    }
                   }
                 }
               }
@@ -1135,9 +1145,11 @@ const GET_HOME_PAGE_CWIT = `
                   }
                 }
                 portfolioDetails {
-                  backgroundImage {
-                    node {
-                      sourceUrl
+                  portfolioDetails {
+                    backgroundImage {
+                      node {
+                        sourceUrl
+                      }
                     }
                   }
                 }
@@ -1230,8 +1242,6 @@ export const GET_HOME_PAGE = `
           cardImage {
             sourceUrl
           }
-          cardButtonText
-          cardButtonLink
         }
       }
       homePagePortfolioListingRoot: homePagePortfolioListing {
@@ -1446,8 +1456,6 @@ export const GET_HOME_PAGE_AS_FIELDS = `
           cardImage {
             sourceUrl
           }
-          cardButtonText
-          cardButtonLink
         }
       }
       homePagePortfolioListingRoot: homePagePortfolioListing {
@@ -1562,8 +1570,6 @@ export const GET_HOME_PAGE_BY_ID = `
           cardImage {
             sourceUrl
           }
-          cardButtonText
-          cardButtonLink
         }
       }
       homePagePortfolioListingRoot: homePagePortfolioListing {
@@ -1858,6 +1864,7 @@ export type HomePageFields = {
   showcaseBeforeImage?: { node?: { sourceUrl?: string; altText?: string | null } } | null;
   showcaseLogoImage?: { node?: { sourceUrl?: string; altText?: string | null } } | null;
   showcaseHeadline?: string | null;
+  showcaseDescription?: string | null;
   showcaseCards?: ShowcaseCard[] | null;
   homeStudios?: HomeStudio[] | null;
   homeGenaiSection?: HomeGenaiSection | null;
@@ -2450,6 +2457,7 @@ export async function fetchHomePageByUri(
           m.includes('perBlogCardOverrides') ||
           m.includes('showcaseBeforeImage') ||
           m.includes('showcaseLogoImage') ||
+          m.includes('showcaseDescription') ||
           m.includes('featuredImage') ||
           m.includes('categories')
         );

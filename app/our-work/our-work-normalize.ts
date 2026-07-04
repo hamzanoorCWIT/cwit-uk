@@ -1,5 +1,5 @@
 import type { OurWorkListingPage } from "@/app/lib/our-work-api";
-import { resolveImageUrl, resolveVideoUrl } from "@/app/lib/our-work-api";
+import { resolveImageUrl, resolveVideoUrl, extractPortfolioDetails } from "@/app/lib/our-work-api";
 import type { OurWorkPageItem } from "@/app/our-work/our-work-types";
 import type { AccordionItem } from "@/app/components/sections/Accordion";
 
@@ -136,13 +136,10 @@ export function normalizeOurWorkPageData(
             const title = (node?.title as string)?.trim() ?? "";
             const slug = (node?.slug as string)?.trim();
             const excerpt = (node?.excerpt as string)?.trim() ?? "";
-            const portfolioDetails = node?.portfolioDetails as Record<string, unknown> | null | undefined;
-            const bgImg = (portfolioDetails?.backgroundImage ?? portfolioDetails?.heroBackgroundImage) as
-              | { node?: { sourceUrl?: string; altText?: string } }
-              | null
-              | undefined;
-            const baseImgUrl = bgImg?.node?.sourceUrl?.trim();
-            const industryTitle = (portfolioDetails?.industryTitle as string)?.trim();
+            const portfolioDetails = extractPortfolioDetails(node);
+            const bgImg = portfolioDetails?.backgroundImage;
+            const baseImgUrl = bgImg?.node?.sourceUrl?.trim() ?? bgImg?.node?.mediaItemUrl?.trim();
+            const industryTitle = portfolioDetails?.industryTitle?.trim();
             const industryCategory = industryTitle ? industryTitle.replace(/\s*,\s*/g, "\n") : undefined;
             const link = slug ? "/portfolio/" + slug : "";
 

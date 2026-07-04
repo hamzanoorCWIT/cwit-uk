@@ -181,7 +181,7 @@ export default function StudioServiceCards({
                         {card.yearLabel}
                       </span>
                     ) : null}
-                    <h3 className="mt-2 text-[28px] leading-[1.25] sm:text-[34px] md:text-[40px] lg:text-[46px] lg:leading-[75px] font-[400] tracking-normal text-white">
+                    <h3 className="mt-2 text-[28px] leading-[1] sm:text-[34px] md:text-[40px] lg:text-[46px] lg:leading-[60px] font-[400] tracking-normal text-white">
                       {card.title}
                     </h3>
                     {card.description ? (

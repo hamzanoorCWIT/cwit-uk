@@ -8,20 +8,20 @@ import styles from "./FigmaHomeOffers.module.css";
 
 export default function FigmaHomeOffers() {
   return (
-    <section className={styles.offers} aria-labelledby="new-home-offers-title">
+    <section className={styles.offers} aria-labelledby="new-home-offers-title" data-section-theme="light">
       <div className={styles.offerHeader}>
         <div>
           <h2 id="new-home-offers-title" className={headingStyles.heading}>
-            What we offer
+            Selected Expertise
           </h2>
-          <p>Delivering digital solutions for global brands, government entities, and growing businesses.</p>
+          <p>Focused capabilities that help ambitious businesses build, grow, and evolve in an increasingly digital world.</p>
         </div>
         <CallToActionButton
           variant="shiny"
           href="/services"
           className={`${styles.offerCta} !w-auto !min-w-[200px] sm:!min-w-[221px] whitespace-nowrap`}
         >
-          ALL SERVICES
+          All Services
         </CallToActionButton>
       </div>
 

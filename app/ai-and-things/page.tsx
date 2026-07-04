@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import DigitalExperienceBanner from "@/app/components/sections/DigitalExperienceBanner";
 import StudioServiceCards, { StudioServiceCard } from "@/app/components/sections/StudioServiceCards";
-import OurWork, { WorkItem } from "@/app/components/sections/OurWork";
+import FigmaHomeOurWork from "@/app/components/sections/FigmaHomeOurWork";
 import Accordion from "@/app/components/sections/Accordion";
 import { fetchStudioPage, getStudioPageFields } from "@/app/lib/studio-api";
+import { mapWorkItemsToHomeOurWork } from "@/app/lib/our-work-map";
+import type { MappableWorkItem } from "@/app/lib/our-work-map";
 import { resolveImageUrl } from "@/app/lib/our-work-api";
 
 export const metadata: Metadata = {
@@ -31,13 +33,13 @@ export default async function AiAndThingsPage() {
   // New design — design-only placeholder content (wire to CMS later).
   const studioDetailCards: StudioServiceCard[] = [
     {
-      yearLabel: "YEAR 2020",
-      title: "AI Integrations",
+      // yearLabel: "YEAR 2020",
+      title: "AI Agents",
       description:
-        "AI integrated into websites, apps, workflows, dashboards, and internal systems. We connect AI capabilities where they can improve speed, response quality, decision-making, or operational efficiency.",
-      industryLabel: "INDUSTRY",
+        "We develop custom AI agents that support customers, automate tasks, access business knowledge, and improve day-to-day operations.",
+      // industryLabel: "INDUSTRY",
       industryValue: "Education",
-      ctaText: "Call To Action",
+      ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/ai-card-1-new.png",
       contentMaxWidth: 665,
@@ -45,13 +47,13 @@ export default async function AiAndThingsPage() {
       imagePosition: "right",
     },
     {
-      yearLabel: "YEAR 2020",
-      title: "Chatbots & AI Voice Assistants",
+      // yearLabel: "YEAR 2020",
+      title: "Conversational AI",
       description:
-        "AI assistants built for customer support, lead generation, internal operations, and guided user journeys. We design assistants that are practical, controlled, and aligned with business needs.",
-      industryLabel: "INDUSTRY",
+        "We build AI assistants that communicate naturally across websites, messaging platforms, and internal systems while delivering consistent customer experiences.",
+      // industryLabel: "INDUSTRY",
       industryValue: "Education",
-      ctaText: "Call To Action",
+      ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/ai-card-2.png",
       imageHeight: 680,
@@ -61,13 +63,13 @@ export default async function AiAndThingsPage() {
       imagePosition: "left",
     },
     {
-      yearLabel: "YEAR 2020",
-      title: "Custom AI Solutions",
+      // yearLabel: "YEAR 2020",
+      title: "AI Strategy & Consulting",
       description:
-        "Tailored AI tools built around specific business challenges. From data processing to reporting, recommendations, content workflows, and intelligent interfaces, we build AI solutions with a clear use case.",
-      industryLabel: "INDUSTRY",
+        "We help businesses identify AI opportunities, define practical implementation strategies, and introduce intelligent systems that deliver measurable outcomes.",
+      // industryLabel: "INDUSTRY",
       industryValue: "Education",
-      ctaText: "Call To Action",
+      ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/digital-card-3-new.png",
       imageWidth: 1290,
@@ -78,13 +80,13 @@ export default async function AiAndThingsPage() {
       imagePosition: "left",
     },
     {
-      yearLabel: "YEAR 2020",
-      title: "Workflow Automation",
+      // yearLabel: "YEAR 2020",
+      title: "AI Workflow Automation",
       description:
-        "Automation designed to reduce repetitive work, improve accuracy, and speed up daily operations. We help businesses connect tools, data, and processes into smarter workflows.",
-      industryLabel: "INDUSTRY",
+        "We automate manual processes, approvals, reporting, and operational workflows using intelligent automation tailored to your business.",
+      // industryLabel: "INDUSTRY",
       industryValue: "Education",
-      ctaText: "Call To Action",
+      ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/ai-card-3.png",
       imageWidth: 843,
@@ -98,7 +100,7 @@ export default async function AiAndThingsPage() {
 
   // Our Work + FAQ — design-only placeholder content (no CMS yet; wire later).
   const ourWorkTitle = "Our Work";
-  const workItems: WorkItem[] = [
+  const ourWorkItems = mapWorkItemsToHomeOurWork([
     {
       title: "Diglossia",
       description: "Brand identity and web experience for a modern language platform.",
@@ -135,7 +137,7 @@ export default async function AiAndThingsPage() {
       image: "/imgs/Meta%20thumb.jpg",
       category: "Creative",
     },
-  ];
+  ] satisfies MappableWorkItem[]);
   const accordionTitle = "FAQs";
   const accordionItems = [
     {
@@ -182,14 +184,8 @@ export default async function AiAndThingsPage() {
         }
       />
       <StudioServiceCards cards={studioDetailCards} />
-      {workItems.length > 0 && (
-        <OurWork
-          title={ourWorkTitle}
-          workItems={workItems}
-          ctaVariant="outline"
-          className="bg-black"
-          showCTA={false}
-        />
+      {ourWorkItems.length > 0 && (
+        <FigmaHomeOurWork titleOverride={ourWorkTitle} items={ourWorkItems} />
       )}
       {accordionItems.length > 0 && (
         <Accordion title={accordionTitle} items={accordionItems} />
