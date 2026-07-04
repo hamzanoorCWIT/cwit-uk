@@ -44,6 +44,15 @@
   margin-top: clamp(48px, 5vw, 88px);
 }
 
+.figmaSliderCompact {
+  margin-top: 0;
+}
+
+.figmaSection:has(.figmaSliderCompact) {
+  padding-top: clamp(56px, 7vw, 120px);
+  padding-bottom: clamp(100px, 11vw, 200px);
+}
+
 .figmaCardsLogo {
   position: absolute;
   top: 0;

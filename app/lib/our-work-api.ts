@@ -17,12 +17,20 @@ export function getWpOrigin(): string {
   }
 }
 
+/** Paths served from Next.js `public/` — keep site-relative, not WordPress origin. */
+const LOCAL_PUBLIC_PATH_PREFIXES = ["/imgs/", "/figma-home/", "/our-work-new/", "/images/"] as const;
+
+function isLocalPublicAssetPath(path: string): boolean {
+  return LOCAL_PUBLIC_PATH_PREFIXES.some((prefix) => path.startsWith(prefix));
+}
+
 /** Make image URL absolute; if it already has a protocol, return as-is */
 export function resolveImageUrl(url: string | undefined | null): string | undefined {
   if (!url || typeof url !== "string") return undefined;
   const trimmed = url.trim();
   if (!trimmed) return undefined;
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (isLocalPublicAssetPath(trimmed)) return trimmed;
   const origin = getWpOrigin();
   return trimmed.startsWith("/") ? `${origin}${trimmed}` : `${origin}/${trimmed}`;
 }
@@ -141,6 +149,216 @@ export function resolveVideoUrl(url: string | undefined | null): string | undefi
 // Our Work Listing Page (page by URI)
 // -----------------------------------------------------------------------------
 
+/** WPGraphQL fields on PortfolioDetailsPortfolioDetails (nested: portfolioDetails.portfolioDetails). */
+export const PORTFOLIO_DETAILS_INNER_FIELDS = `
+  description
+  overviewHeadline
+  overviewHighlight
+  brandName
+  brandLogo {
+    node {
+      sourceUrl
+      altText
+    }
+  }
+  platforms
+  backgroundImage {
+    node {
+      sourceUrl
+      altText
+      mediaItemUrl
+    }
+  }
+  industryTitle
+  industryDescription
+  servicesList {
+    serviceName
+  }
+  stayImage {
+    node {
+      sourceUrl
+      mediaItemUrl
+      altText
+    }
+  }
+  deliveredTitle
+  deliverables {
+    deliverableName
+  }
+  performanceMetrics {
+    metricTitle
+    metricValue
+  }
+  fullWidthBackgroundImage {
+    node {
+      sourceUrl
+      altText
+    }
+  }
+  fullWidthBackgroundImageAlt
+  showcaseCards {
+    cardType
+    title
+    subtitle
+    description
+    image {
+      node {
+        sourceUrl
+        altText
+        mediaItemUrl
+      }
+    }
+    backgroundClass
+    textColorClass
+  }
+  capabilityCards {
+    cardHeading
+    cardSubtext
+  }
+  testimonials {
+    testimonialText
+    testimonialRating
+    testimonialAuthor
+    testimonialRole
+  }
+  contactHeadingSub
+  contactHeadingMain
+  relatedWorkItems {
+    relatedWorkTitle
+    relatedWorkDescription
+    relatedWorkLink
+    relatedWorkImage {
+      node {
+        sourceUrl
+        altText
+        mediaItemUrl
+      }
+    }
+  }
+`;
+
+export const PORTFOLIO_DETAILS_NESTED = `
+  portfolioDetails {
+    portfolioDetails {
+      ${PORTFOLIO_DETAILS_INNER_FIELDS}
+    }
+  }
+`;
+
+export const PORTFOLIO_DETAILS_NESTED_MINIMAL = `
+  portfolioDetails {
+    portfolioDetails {
+      backgroundImage {
+        node {
+          sourceUrl
+          altText
+          mediaItemUrl
+        }
+      }
+      industryTitle
+    }
+  }
+`;
+
+export type PortfolioDetailsFields = {
+  title?: string | null;
+  description?: string | null;
+  overviewHeadline?: string | null;
+  overviewHighlight?: string | null;
+  brandName?: string | null;
+  brandLogo?: { node?: { sourceUrl?: string | null; altText?: string | null } | null } | null;
+  platforms?: string | null;
+  backgroundImage?: {
+    node?: { sourceUrl?: string | null; mediaItemUrl?: string | null; altText?: string | null } | null;
+  } | null;
+  heroBackgroundImage?: {
+    node?: { sourceUrl?: string | null; mediaItemUrl?: string | null; altText?: string | null } | null;
+  } | null;
+  educationBackgroundImage?: {
+    node?: { sourceUrl?: string | null; mediaItemUrl?: string | null; altText?: string | null } | null;
+  } | null;
+  industryTitle?: string | null;
+  industryDescription?: string | null;
+  projectTypeTitle?: string | null;
+  projectYear?: string | null;
+  projectInfoRows?: unknown;
+  servicesTitle?: string | null;
+  servicesList?: Array<{ serviceName?: string | null } | null> | null;
+  stayImage?: {
+    node?: { sourceUrl?: string | null; mediaItemUrl?: string | null; altText?: string | null } | null;
+  } | null;
+  stayParagraphs?: Array<{ paragraphText?: string | null } | null> | null;
+  deliveredTitle?: string | null;
+  deliveredDescription?: string | null;
+  deliverables?: Array<{ deliverableName?: string | null } | null> | null;
+  performanceMetrics?: Array<{ metricTitle?: string | null; metricValue?: string | null } | null> | null;
+  fullWidthBackgroundImage?: { node?: { sourceUrl?: string | null; altText?: string | null } } | null;
+  fullWidthBackgroundImageAlt?: string | null;
+  showcaseCards?: Array<{
+    cardType?: string | string[] | null;
+    title?: string | null;
+    subtitle?: string | null;
+    description?: string | null;
+    image?: {
+      node?: { sourceUrl?: string | null; mediaItemUrl?: string | null; altText?: string | null } | null;
+    } | null;
+    backgroundClass?: string | null;
+    textColorClass?: string | null;
+  } | null> | null;
+  capabilityCards?: Array<{ cardHeading?: string | null; cardSubtext?: string | null } | null> | null;
+  testimonialsTitle?: string | null;
+  testimonials?: Array<{
+    testimonialText?: string | null;
+    testimonialRating?: number | null;
+    testimonialAuthor?: string | null;
+    testimonialRole?: string | null;
+  } | null> | null;
+  contactHeadingSub?: string | null;
+  contactHeadingMain?: string | null;
+  relatedWorkItems?: Array<{
+    relatedWorkTitle?: string | null;
+    relatedWorkDescription?: string | null;
+    relatedWorkLink?: string | null;
+    relatedWorkImage?: { node?: { sourceUrl?: string | null; mediaItemUrl?: string | null; altText?: string | null } } | null;
+  } | null> | null;
+  relatedWorkCtaVariant?: string | string[] | null;
+  relatedWorkShowCta?: boolean | null;
+  relatedWorkUseNewDesign?: boolean | null;
+};
+
+/** Unwrap portfolioDetails.portfolioDetails (ACF group) or flat portfolioDetails. */
+export function extractPortfolioDetails(
+  source: { portfolioDetails?: unknown } | null | undefined
+): PortfolioDetailsFields | null {
+  const raw = source?.portfolioDetails;
+  if (!raw || typeof raw !== "object") return null;
+
+  const pd = raw as Record<string, unknown>;
+  if (pd.portfolioDetails && typeof pd.portfolioDetails === "object") {
+    return pd.portfolioDetails as PortfolioDetailsFields;
+  }
+
+  if (
+    "backgroundImage" in pd ||
+    "description" in pd ||
+    "industryTitle" in pd ||
+    "overviewHeadline" in pd
+  ) {
+    return pd as PortfolioDetailsFields;
+  }
+
+  return null;
+}
+
+export function withFlattenedPortfolioDetails<T extends { portfolioDetails?: unknown }>(
+  item: T
+): T & { portfolioDetails: PortfolioDetailsFields | null } {
+  return {
+    ...item,
+    portfolioDetails: extractPortfolioDetails(item),
+  };
+}
+
 export const GET_OUR_WORK_LISTING_PAGE = `
   query GetOurWorkListingPage($uri: ID!) {
     page(id: $uri, idType: URI) {
@@ -234,16 +452,7 @@ export const GET_OUR_WORK_LISTING_PAGE = `
                     }
                   }
                 }
-                portfolioDetails {
-                  backgroundImage {
-                    node {
-                      sourceUrl
-                      mediaItemUrl
-                      altText
-                    }
-                  }
-                  industryTitle
-                }
+                ${PORTFOLIO_DETAILS_NESTED_MINIMAL}
               }
             }
           }
@@ -314,16 +523,7 @@ export const GET_OUR_WORK_LISTING_PAGE_LEGACY = `
                     }
                   }
                 }
-                portfolioDetails {
-                  backgroundImage {
-                    node {
-                      sourceUrl
-                      mediaItemUrl
-                      altText
-                    }
-                  }
-                  industryTitle
-                }
+                ${PORTFOLIO_DETAILS_NESTED_MINIMAL}
               }
             }
           }
@@ -374,20 +574,7 @@ export const GET_PORTFOLIOS_LIST = `
             }
           }
         }
-        portfolioDetails {
-          backgroundImage {
-            node {
-              sourceUrl
-              altText
-            }
-          }
-          heroBackgroundImage {
-            node {
-              sourceUrl
-              altText
-            }
-          }
-        }
+        ${PORTFOLIO_DETAILS_NESTED_MINIMAL}
       }
     }
   }
@@ -416,20 +603,7 @@ export const GET_PORTFOLIOS_WITH_TAGS = `
             slug
           }
         }
-        portfolioDetails {
-          backgroundImage {
-            node {
-              sourceUrl
-              altText
-            }
-          }
-          heroBackgroundImage {
-            node {
-              sourceUrl
-              altText
-            }
-          }
-        }
+        ${PORTFOLIO_DETAILS_NESTED_MINIMAL}
       }
     }
   }
@@ -499,79 +673,7 @@ export const GET_PORTFOLIO_BY_SLUG = `
       title
       slug
       uri
-      portfolioDetails {
-      title
-      description
-      backgroundImage {
-        node {
-          sourceUrl
-          altText
-        }
-      }
-        educationBackgroundImage {
-          node {
-            sourceUrl
-            mediaItemUrl
-            altText
-          }
-        }
-        industryTitle
-        industryDescription
-        projectTypeTitle
-        projectYear
-        projectInfoRows {
-          rowTitle
-          rowDetail
-        }
-        servicesTitle
-        servicesList {
-          serviceName
-        }
-        stayImage {
-          node {
-            sourceUrl
-            mediaItemUrl
-            altText
-          }
-        }
-        stayParagraphs {
-          paragraphText
-        }
-        deliveredTitle
-        deliveredDescription
-        deliverables {
-          deliverableName
-        }
-        performanceMetrics {
-          metricTitle
-          metricValue
-        }
-        fullWidthBackgroundImage {
-          node {
-            sourceUrl
-            altText
-          }
-        }
-        fullWidthBackgroundImageAlt
-        testimonialsTitle
-        testimonials {
-          testimonialText
-          testimonialRating
-        }
-        relatedWorkItems {
-          relatedWorkTitle
-          relatedWorkDescription
-          relatedWorkImage {
-            node {
-              sourceUrl
-              altText
-            }
-          }
-        }
-        relatedWorkCtaVariant
-        relatedWorkShowCta
-        relatedWorkUseNewDesign
-      }
+      ${PORTFOLIO_DETAILS_NESTED}
     }
   }
 `;
@@ -701,7 +803,10 @@ export type PortfolioBySlug = {
       relatedWorkItems?: Array<{
         relatedWorkTitle?: string | null;
         relatedWorkDescription?: string | null;
-        relatedWorkImage?: { node?: { sourceUrl?: string; altText?: string | null } } | null;
+        relatedWorkLink?: string | null;
+        relatedWorkImage?: {
+          node?: { sourceUrl?: string | null; mediaItemUrl?: string | null; altText?: string | null } | null;
+        } | null;
       } | null> | null;
       relatedWorkCtaVariant?: string | string[] | null;
       relatedWorkShowCta?: boolean | null;
@@ -770,7 +875,15 @@ export async function fetchPortfoliosList(): Promise<
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ query: GET_PORTFOLIOS_LIST }),
   });
-  return res.json();
+  const json = (await res.json()) as GraphQLResponse<PortfoliosList>;
+
+  if (json.data?.portfolios?.nodes?.length) {
+    json.data.portfolios.nodes = json.data.portfolios.nodes.map((node) =>
+      node ? withFlattenedPortfolioDetails(node) : node
+    );
+  }
+
+  return json;
 }
 
 /**
@@ -798,7 +911,11 @@ export async function fetchFeaturedPortfoliosList(): Promise<
       return tagSlugs.includes(FEATURED_TERM_SLUG) || categorySlugs.includes(FEATURED_TERM_SLUG);
     });
     return {
-      data: { portfolios: { nodes: featured } },
+      data: {
+        portfolios: {
+          nodes: featured.map((node) => (node ? withFlattenedPortfolioDetails(node) : node)),
+        },
+      },
       errors: undefined,
     };
   } catch {
@@ -819,5 +936,14 @@ export async function fetchPortfolioBySlug(
       variables: { slug: normalizedSlug },
     }),
   });
-  return res.json();
+  const json = (await res.json()) as GraphQLResponse<PortfolioBySlug>;
+
+  if (json.data?.portfolio) {
+    json.data.portfolio = {
+      ...json.data.portfolio,
+      portfolioDetails: extractPortfolioDetails(json.data.portfolio),
+    };
+  }
+
+  return json;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import whatsAppImg from "@/app/assets/imgs/whatsApp_img.png";
+import whatsAppImg from "@/app/assets/imgs/whatsApp_img.svg";
 
 interface WhatsAppButtonProps {
   onClick: () => void;
@@ -25,7 +25,7 @@ export default function WhatsAppButton({
       {showOnDesktop && (
         <button
           onClick={handleClick}
-          className="fixed hidden md:block right-[70px] bottom-[70px] z-30 cursor-pointer hover:scale-110 transition-transform duration-300 whatsapp-button"
+          className="fixed hidden md:block right-[70px] bottom-[36px] z-30 cursor-pointer hover:scale-110 transition-transform duration-300 whatsapp-button"
           style={{
             zIndex: 30,
           }}
@@ -44,7 +44,7 @@ export default function WhatsAppButton({
       {showOnMobile && (
         <button
           onClick={handleClick}
-          className="fixed md:hidden right-[15px] bottom-[50px] z-30 cursor-pointer hover:scale-110 transition-transform duration-300"
+          className="fixed md:hidden right-[15px] bottom-[28px] z-30 cursor-pointer hover:scale-110 transition-transform duration-300"
           style={{
             zIndex: 30,
           }}

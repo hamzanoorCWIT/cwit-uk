@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import FigmaHomeOfferModal from "./FigmaHomeOfferModal";
 import { getOfferModalContent } from "./figma-home-offers-data";
+import type { StudioPageKey } from "@/app/lib/studio-page-cards";
 import styles from "./FigmaHomeOffers.module.css";
 
 if (typeof window !== "undefined") {
@@ -19,6 +20,8 @@ export type OfferCard = {
   art?: string;
   background?: string;
   mini?: boolean;
+  /** Studio detail page this card links to for popup content. */
+  studio: StudioPageKey;
 };
 
 type FigmaHomeOffersCarouselProps = {

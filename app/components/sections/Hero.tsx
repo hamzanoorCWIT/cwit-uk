@@ -19,6 +19,7 @@ interface HeroProps {
   imageSrcMobile?: string;
   title?: string;
   subtitle?: string;
+  titleClassName?: string;
 }
 
 export default function Hero({
@@ -28,6 +29,7 @@ export default function Hero({
   imageSrcMobile,
   title,
   subtitle,
+  titleClassName = "mb-6 text-5xl font-bold leading-tight tracking-tight text-white sm:text-6xl md:text-7xl lg:text-8xl",
 }: HeroProps = {}) {
   const customVideoSrc = videoSrc?.trim() || "";
   const hasCustomVideo = customVideoSrc.length > 0;
@@ -230,7 +232,7 @@ export default function Hero({
             {title?.trim() ? (
               <h1
                 ref={titleRef}
-                className="mb-6 text-5xl font-bold leading-tight tracking-tight text-white sm:text-6xl md:text-7xl lg:text-8xl"
+                className={titleClassName}
               >
                 {title.trim()}
               </h1>

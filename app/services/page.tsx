@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import DigitalExperienceBanner from "@/app/components/sections/DigitalExperienceBanner";
 import ServicesShowcase, { ShowcaseCard } from "@/app/components/sections/ServicesShowcase";
-import OurWork, { WorkItem } from "@/app/components/sections/OurWork";
+import FigmaHomeOurWork from "@/app/components/sections/FigmaHomeOurWork";
 import Accordion from "@/app/components/sections/Accordion";
 import FullScaleSolutions, { SolutionItem } from "@/app/components/sections/FullScaleSolutions";
 import { fetchStudioPage, getStudioPageFields } from "@/app/lib/studio-api";
+import { fetchHomePage, getHomePageFields } from "@/app/lib/home-api";
+import { normalizeOurWork } from "@/app/lib/home-normalize";
+import { mapWorkItemsToHomeOurWork } from "@/app/lib/our-work-map";
+import type { MappableWorkItem } from "@/app/lib/our-work-map";
 import { resolveImageUrl } from "@/app/lib/our-work-api";
 
 export const metadata: Metadata = {
@@ -29,9 +33,15 @@ export default async function ServicesPage() {
   const bannerBgUrl = fields?.studioBanner?.bannerBackgroundImage?.node?.sourceUrl;
   const resolvedBannerBg = bannerBgUrl ? resolveImageUrl(bannerBgUrl) : undefined;
 
-  // Our Work + FAQ — design-only placeholder content (no CMS yet; wire later).
-  const ourWorkTitle = "Our Work";
-  const workItems: WorkItem[] = [
+  let ourWorkProps = normalizeOurWork(null);
+  try {
+    const homeRes = await fetchHomePage();
+    ourWorkProps = normalizeOurWork(homeRes.data ? getHomePageFields(homeRes.data) : null);
+  } catch {
+    ourWorkProps = normalizeOurWork(null);
+  }
+
+  const fallbackOurWorkItems = mapWorkItemsToHomeOurWork([
     {
       title: "Whiskas",
       description: "Interactive Cat Game.",
@@ -86,7 +96,9 @@ export default async function ServicesPage() {
       image: "/imgs/Meta%20thumb.jpg",
       category: "Creative",
     },
-  ];
+  ] satisfies MappableWorkItem[]);
+
+  const ourWorkItems = ourWorkProps.items?.length ? ourWorkProps.items : fallbackOurWorkItems;
   const accordionTitle = "FAQs";
   const accordionItems = [
     {
@@ -217,7 +229,7 @@ export default async function ServicesPage() {
   const showcaseCards: ShowcaseCard[] = [
     {
       title: "Website Design & Development",
-      description: "Design experiences that feel effortless, premium, and built to win loyalty.",
+      description: "Every great business deserves a website that people remember.",
       image: "/imgs/digital-card-1.svg",
       imageFit: "contain",
       imagePosition: "bottom-right",
@@ -231,8 +243,10 @@ export default async function ServicesPage() {
       tall: true,
     },
     {
-      title: "Landing Page Design",
-      description: "Turn first impressions into momentum with landing pages built to convert.",
+      // title: "Landing Page Design",
+      title: "Ecommerce Solutions",
+      // description: "Turn first impressions into momentum with landing pages built to convert.",
+      description: "Shopping online should feel effortless from the first product to the final payment.",
       image: "/imgs/digital-card-2.png",
       imageFit: "contain",
       imagePosition: "left",
@@ -249,8 +263,10 @@ export default async function ServicesPage() {
       href: "#",
     },
     {
-      title: "Prototyping / User Testing",
-      description: "Validating ideas through rapid testing, feedback, and iteration.",
+      // title: "Prototyping / User Testing",
+      title: "CMS & Integrations",
+      // description: "Validating ideas through rapid testing, feedback, and iteration.",
+      description: "Content should be simple to manage, powerful enough to grow.",
       image: "/imgs/digital-card-3-new.png",
       imageHeight: 259.83,
       imageFit: "contain",
@@ -262,7 +278,7 @@ export default async function ServicesPage() {
     },
     {
       title: "UI/UX, Design System",
-      description: "Creating intuitive interfaces and scalable systems built for consistency.",
+      description: "Great digital experiences begin long before someone clicks a button.",
       image: "/imgs/digital-card-4.svg",
       imageFit: "contain",
       imagePosition: "center",
@@ -281,8 +297,8 @@ export default async function ServicesPage() {
   // Application Development Studio — sample/placeholder content (images later).
   const appShowcaseCards: ShowcaseCard[] = [
     {
-      title: "Web Applications, CRM, CMS",
-      description: "Building and integrating scalable platforms tailored to your workflows and operations.",
+      title: "Web Application Development",
+      description: "The best software doesn't just solve problems. It makes work feel simpler.",
       backgroundImage: "/imgs/application-card-bg.jpg",
       image: "/imgs/application-card-1.png",
       imageFit: "contain",
@@ -297,8 +313,8 @@ export default async function ServicesPage() {
       href: "#",
     },
     {
-      title: "Mobile App Development",
-      description: "Beautiful mobile apps that drive engagement, trust, and everyday habit.",
+      title: "Mobile Application Development",
+      description: "The most valuable digital experiences are the ones your customers carry every day.",
       image: "/imgs/application-card-2.png",
       imageFit: "contain",
       imagePosition: "bottom",
@@ -307,8 +323,8 @@ export default async function ServicesPage() {
       href: "#",
     },
     {
-      title: "E-commerce Solutions",
-      description: "Online shopping experiences built for performance, conversion, and scale.",
+      title: "Enterprise Platforms",
+      description: "Business systems should adapt to your organisation, not the other way around.",
       image: "/imgs/application-card-3.png",
       imageFit: "contain",
       imagePosition: "top-left",
@@ -331,8 +347,8 @@ export default async function ServicesPage() {
       href: "#",
     },
     {
-      title: "Cloud / Infrastructure",
-      description: "Deploying secure infrastructure built for performance and reliability.",
+      title: "API & System Integrations",
+      description: "The strongest digital ecosystems are the ones that work together.",
       image: "/imgs/application-card-4.png",
       imageFit: "contain",
       imagePosition: "top-left",
@@ -359,8 +375,8 @@ export default async function ServicesPage() {
   // Growth & Branding Studio — sample/placeholder content (images later).
   const growthShowcaseCards: ShowcaseCard[] = [
     {
-      title: "SEO, SEM, AIO",
-      description: "Driving visibility across search, ads, and AI-powered discovery.",
+      title: "Search Engine Optimisation",
+      description: "The best website in the world means very little if the right people never discover it.",
       image: "/imgs/growth-card-1.png",
       imageFit: "contain",
       imagePosition: "left",
@@ -377,8 +393,8 @@ export default async function ServicesPage() {
       href: "#",
     },
     {
-      title: "Analytics & Reporting",
-      description: "Turning performance data into actionable business insights.",
+      title: "Content Strategy",
+      description: "Every successful brand has a story worth sharing.",
       image: "/imgs/digital-card-3-new.png",
       imageFit: "contain",
       imagePosition: "left",
@@ -388,7 +404,7 @@ export default async function ServicesPage() {
     },
     {
       title: "Branding, Identity & Strategy",
-      description: "Building brands that feel clear, memorable, and built to last.",
+      description: "A memorable brand is built long before a logo is recognised.",
       image: "/imgs/growth-card-2.png",
       imageFit: "contain",
       imagePosition: "bottom-right",
@@ -402,8 +418,8 @@ export default async function ServicesPage() {
       href: "#",
     },
     {
-      title: "Performance Campaigns",
-      description: "Running data-driven campaigns focused on measurable business growth.",
+      title: "Digital Marketing",
+      description: "Growth is meaningful only when it can be measured.",
       image: "/imgs/growth-card-3.png",
       imageFit: "contain",
       imagePosition: "bottom",
@@ -414,7 +430,7 @@ export default async function ServicesPage() {
         "min-[1201px]:max-[1480px]:!h-[82%] min-[1201px]:max-[1480px]:!w-[95%] " +
         "min-[1481px]:!h-[82%] min-[1481px]:!w-[95%]",
       gradient: "#000000",
-      contentPosition: "top-center",
+      contentPosition: "top-left",
       tall: true,
       href: "#",
     },
@@ -423,8 +439,8 @@ export default async function ServicesPage() {
   // AI & Things — sample/placeholder content (images later).
   const aiShowcaseCards: ShowcaseCard[] = [
     {
-      title: "AI Integrations",
-      description: "Integrating AI into websites, apps, workflows, and internal systems.",
+      title: "AI Agents",
+      description: "Tomorrow's businesses won't work harder. They'll work smarter with intelligent systems.",
       descriptionMaxWidth: 192,
       image: "/imgs/ai-card-1.png",
       imageFit: "contain",
@@ -445,8 +461,8 @@ export default async function ServicesPage() {
       href: "#",
     },
     {
-      title: "Chatbots & AI Voice Assistants",
-      description: "Customer support, lead generation, and internal bots built for real use cases.",
+      title: "Conversational AI",
+      description: "Natural conversations create stronger customer relationships.",
       descriptionMaxWidth: 255,
       image: "/imgs/ai-card-2.png",
       imageFit: "contain",
@@ -468,8 +484,8 @@ export default async function ServicesPage() {
       href: "#",
     },
     {
-      title: "Workflow Automation",
-      description: "Automating repetitive tasks to improve speed and efficiency.",
+      title: "AI Workflow Automation",
+      description: "Reduce repetitive work and give your team more time to create value.",
       descriptionMaxWidth: 285.23,
       image: "/imgs/digital-card-3-new.png",
       imageFit: "contain",
@@ -480,8 +496,8 @@ export default async function ServicesPage() {
       href: "#",
     },
     {
-      title: "Custom AI Solutions",
-      description: "Tailored AI tools for specific business needs.",
+      title: "AI Strategy & Consulting",
+      description: "Technology creates value only when applied with purpose.",
       descriptionMaxWidth: 273.37,
       image: "/imgs/ai-card-3.png",
       imageFit: "cover",
@@ -526,7 +542,7 @@ export default async function ServicesPage() {
             <span className="block">Experience Studio</span>
           </>
         }
-        description="Delivering digital experiences that feel clear, intuitive, and built around real user behaviour."
+        description="Every memorable digital journey begins with understanding people. We combine strategy, design, and technology to create websites and digital experiences that build trust, strengthen brands, and support lasting business growth."
         ctaText="Call To Action"
         ctaLink="/digital-experience-studio"
         cards={withStudioHref(showcaseCards, STUDIO_DETAIL_LINKS.digital)}
@@ -545,12 +561,12 @@ export default async function ServicesPage() {
                 backgroundRepeat: "no-repeat",
               }}
             >
-              Application
+              Digital
             </span>
-            <span className="block">Development Studio</span>
+            <span className="block">Products Studio</span>
           </>
         }
-        description="Building scalable digital platforms for growing businesses, operational teams, and customer-facing products."
+        description="Digital products should simplify complexity, connect people, and support the way businesses operate. We design and develop scalable platforms that grow with your organisation and adapt as your needs evolve."
         ctaText="Call To Action"
         ctaLink="/application-development-studio"
         cards={withStudioHref(appShowcaseCards, STUDIO_DETAIL_LINKS.application)}
@@ -577,7 +593,7 @@ export default async function ServicesPage() {
             <span className="block">Branding Studio</span>
           </>
         }
-        description="Creating visibility, stronger positioning, and measurable digital growth."
+        description="Growth doesn't happen by chance. It comes from building a memorable brand, increasing visibility, and creating meaningful connections that turn attention into long-term business value."
         ctaText="Call To Action"
         ctaLink="/growth-branding-studio"
         cards={withStudioHref(growthShowcaseCards, STUDIO_DETAIL_LINKS.growth)}
@@ -598,23 +614,21 @@ export default async function ServicesPage() {
             >
               AI
             </span>{" "}
-            & Things
+            & Intelligent Systems
           </>
         }
-        description="Transforming daily operations with smart, practical AI solutions."
+        description="Artificial intelligence is changing how businesses work. We help organisations adopt it with purpose, creating intelligent systems that improve efficiency, enhance experiences, and support better decision-making."
         ctaText="Call To Action"
         ctaLink="/ai-and-things"
         cards={withStudioHref(aiShowcaseCards, STUDIO_DETAIL_LINKS.ai)}
         fontClassName="font-inter"
         ctaFontClassName="font-gilroy"
       />
-      {workItems.length > 0 && (
-        <OurWork
-          title={ourWorkTitle}
-          workItems={workItems}
-          ctaVariant="outline"
-          className="bg-black mt-32 md:mt-48 lg:mt-64"
-          showCTA={false}
+      {ourWorkItems.length > 0 && (
+        <FigmaHomeOurWork
+          titleOverride={ourWorkProps.titleOverride}
+          sectionSubtitle={ourWorkProps.sectionSubtitle}
+          items={ourWorkItems}
         />
       )}
       <FullScaleSolutions

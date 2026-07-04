@@ -3,7 +3,7 @@
  * Resolves image/media URLs and maps to component prop shapes.
  */
 
-import { resolveImageUrl, resolveVideoUrl } from "@/app/lib/our-work-api";
+import { extractPortfolioDetails, resolveImageUrl, resolveVideoUrl } from "@/app/lib/our-work-api";
 import { splitCmsTextToParagraphs } from "@/app/lib/split-cms-text-to-paragraphs";
 import type { HomePageFields } from "@/app/lib/home-api";
 import type { SliderCard } from "@/app/components/ui/HorizontalScrollSlider";
@@ -60,6 +60,7 @@ export type HomeHeroProps = {
 
 export type HomeShowcaseProps = {
   headline?: string;
+  description?: string;
   cards?: SliderCard[];
   beforeImageSrc?: string;
   logoImageSrc?: string;
@@ -103,6 +104,8 @@ export type HomeOurWorkProps = {
   titleOverride?: string;
   sectionSubtitle?: string;
   sectionDescription?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
   /** Home Our Work items selected from Home page relationship field (featurePortfolioHome). */
   items?: HomeOurWorkItem[];
 };
@@ -167,12 +170,19 @@ export function normalizeHero(fields: HomePageFields | null): HomeHeroProps {
 export function normalizeShowcase(fields: HomePageFields | null): HomeShowcaseProps {
   if (!fields) return {};
   const headline = fields.showcaseHeadline?.trim();
+  const description = fields.showcaseDescription?.trim();
   const beforeImageSrc = getImageUrl(fields.showcaseBeforeImage as { node?: { sourceUrl?: string; altText?: string | null } });
   const logoImageSrc = getImageUrl(fields.showcaseLogoImage as { node?: { sourceUrl?: string; altText?: string | null } });
+  const base = {
+    headline: headline || undefined,
+    description: description || undefined,
+    beforeImageSrc,
+    logoImageSrc,
+  };
   try {
     const rawCards = fields.showcaseCards;
     const list = Array.isArray(rawCards) ? rawCards : [];
-    if (!list.length) return { headline: headline || undefined, beforeImageSrc, logoImageSrc };
+    if (!list.length) return base;
 
     const cards: SliderCard[] = list.map((c) => {
       const item = c as {
@@ -216,9 +226,9 @@ export function normalizeShowcase(fields: HomePageFields | null): HomeShowcasePr
         textColor: item.textColorClass?.trim(),
       };
     });
-    return { headline: headline || undefined, cards, beforeImageSrc, logoImageSrc };
+    return { ...base, cards };
   } catch {
-    return { headline: headline || undefined, beforeImageSrc, logoImageSrc };
+    return base;
   }
 }
 
@@ -311,9 +321,12 @@ function toHomeOurWorkItems(raw: unknown): HomeOurWorkItem[] {
     const title = (node?.title as string)?.trim() ?? "";
     const slug = (node?.slug as string)?.trim();
     const excerpt = (node?.excerpt as string)?.trim() ?? "";
-    const details = node?.portfolioDetails as Record<string, unknown> | null | undefined;
-    const imgNode = (details?.backgroundImage ?? details?.heroBackgroundImage) as { node?: { sourceUrl?: string } } | null | undefined;
-    const image = resolve(imgNode?.node?.sourceUrl) ?? "";
+    const details = extractPortfolioDetails(node);
+    const imgNode = (details?.backgroundImage ?? details?.heroBackgroundImage) as {
+      node?: { sourceUrl?: string; mediaItemUrl?: string };
+    } | null | undefined;
+    const image =
+      resolve(imgNode?.node?.sourceUrl ?? imgNode?.node?.mediaItemUrl) ?? "";
     const link = slug ? `/portfolio/${slug}` : undefined;
     return { title, description: excerpt || undefined, image, link };
   }).filter((item) => item.title || item.image);
@@ -537,12 +550,13 @@ export function normalizeOurWork(fields: HomePageFields | null): HomeOurWorkProp
     const baseSubtitle = portfolioListing?.portfolioListingSubtitle?.trim() || globalSubtitle || "";
     const baseTitle = portfolio.title?.trim() || "";
     const baseDescription = portfolio.excerpt?.trim() || "";
+    const portfolioDetails = extractPortfolioDetails(portfolio);
     const baseImage =
       resolve(
-        portfolio.portfolioDetails?.backgroundImage?.node?.sourceUrl ??
-        portfolio.portfolioDetails?.backgroundImage?.node?.mediaItemUrl ??
-        portfolio.portfolioDetails?.heroBackgroundImage?.node?.sourceUrl ??
-        portfolio.portfolioDetails?.heroBackgroundImage?.node?.mediaItemUrl ??
+        portfolioDetails?.backgroundImage?.node?.sourceUrl ??
+        portfolioDetails?.backgroundImage?.node?.mediaItemUrl ??
+        portfolioDetails?.heroBackgroundImage?.node?.sourceUrl ??
+        portfolioDetails?.heroBackgroundImage?.node?.mediaItemUrl ??
         undefined
       ) || "";
 

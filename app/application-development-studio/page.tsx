@@ -4,8 +4,8 @@ import DigitalExperienceBanner from "@/app/components/sections/DigitalExperience
 // import BackgroundImageSection from "../components/ui/BackgroundImageSection";
 // import ServiceDetailSection from "../components/sections/ServiceDetailSection";
 import StudioServiceCards, { StudioServiceCard } from "@/app/components/sections/StudioServiceCards";
+import FigmaHomeOurWork from "@/app/components/sections/FigmaHomeOurWork";
 import JsonLdScript from "@/app/components/seo/JsonLdScript";
-import OurWork, { WorkItem } from "../components/sections/OurWork";
 import Accordion from "../components/sections/Accordion";
 import OurClients from "../components/sections/OurClients";
 import {
@@ -14,6 +14,7 @@ import {
   getStudioOurWorkTitle,
   getStudioPageFields,
 } from "@/app/lib/studio-api";
+import { mapWorkItemsToHomeOurWork } from "@/app/lib/our-work-map";
 import { fetchSiteSettings } from "@/app/lib/site-settings-api";
 import { resolveImageUrl } from "@/app/lib/our-work-api";
 import { fetchSeoByUri } from "@/app/lib/home-seo-api";
@@ -151,8 +152,7 @@ export default async function ApplicationDevelopmentStudioPage() {
 
   // Our Work — dynamic content from CMS (matching the digital-experience-studio page).
   const ourWorkTitle = getStudioOurWorkTitle(fields) || "";
-  const cmsWorkItems = buildStudioOurWorkItems(fields) as WorkItem[];
-  const workItems = cmsWorkItems;
+  const ourWorkItems = mapWorkItemsToHomeOurWork(buildStudioOurWorkItems(fields));
 
   let clientsLogoSrc: string | undefined;
   if (showClients) {
@@ -170,13 +170,13 @@ export default async function ApplicationDevelopmentStudioPage() {
   // New design — design-only placeholder content (wire to CMS later).
   const studioDetailCards: StudioServiceCard[] = [
     {
-      yearLabel: "YEAR 2020",
-      title: "Mobile App Development",
+      // yearLabel: "YEAR 2020",
+      title: "Web Application Development",
       description:
-        "Mobile applications designed for real users and real business goals. We build apps that feel smooth, reliable, and easy to use across customer-facing and internal business needs.",
-      industryLabel: "INDUSTRY",
+        "We build custom web applications that automate processes, centralise information, and improve collaboration while remaining secure, scalable, and ready for future growth.",
+      // industryLabel: "INDUSTRY",
       industryValue: "Education",
-      ctaText: "Call To Action",
+      ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/application-card-1.png",
       contentMaxWidth: 665,
@@ -185,13 +185,13 @@ export default async function ApplicationDevelopmentStudioPage() {
       imagePosition: "right",
     },
     {
-      yearLabel: "YEAR 2020",
-      title: "E-commerce Solutions",
+      // yearLabel: "YEAR 2020",
+      title: "Mobile Application Development",
       description:
-        "Online shopping platforms built for performance, product discovery, secure payments, and scalable growth. We create e-commerce experiences that support both customer experience and business operations.",
-      industryLabel: "INDUSTRY",
+        "We create intuitive iOS and Android applications that connect businesses with customers and empower teams through seamless mobile experiences.",
+      // industryLabel: "INDUSTRY",
       industryValue: "Education",
-      ctaText: "Call To Action",
+      ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/application-card-2-new.png",
       imageHeight: 727,
@@ -201,13 +201,13 @@ export default async function ApplicationDevelopmentStudioPage() {
       imagePosition: "right",
     },
     {
-      yearLabel: "YEAR 2020",
-      title: "Web Applications, CRM, CMS",
+      // yearLabel: "YEAR 2020",
+      title: "Enterprise Platforms",
       description:
-        "Custom web applications, CRM systems, and CMS platforms tailored to your workflows, teams, and business processes. We build systems that simplify operations and improve control.",
-      industryLabel: "INDUSTRY",
+        "From internal business systems to customer portals, we develop enterprise platforms that improve productivity and support long-term digital transformation.",
+      // industryLabel: "INDUSTRY",
       industryValue: "Education",
-      ctaText: "Call To Action",
+      ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/application-card-3-new.png",
       imageHeight: 750,
@@ -217,13 +217,13 @@ export default async function ApplicationDevelopmentStudioPage() {
       imagePosition: "left",
     },
     {
-      yearLabel: "YEAR 2020",
-      title: "Cloud / Infrastructure",
+      // yearLabel: "YEAR 2020",
+      title: "API & System Integrations",
       description:
-        "Secure and reliable cloud infrastructure designed to support performance, uptime, scalability, and future development. We help businesses deploy, manage, and maintain digital platforms with confidence.",
-      industryLabel: "INDUSTRY",
+        "We connect CRMs, ERPs, payment gateways, cloud services, and third-party platforms to create seamless, intelligent business workflows.",
+      // industryLabel: "INDUSTRY",
       industryValue: "Education",
-      ctaText: "Call To Action",
+      ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/application-card-4-new.png",
       imageHeight: 750,
@@ -285,14 +285,8 @@ export default async function ApplicationDevelopmentStudioPage() {
         })}
       */}
       <StudioServiceCards cards={studioDetailCards} />
-      {workItems.length > 0 && (
-        <OurWork
-          title={ourWorkTitle}
-          workItems={workItems}
-          ctaVariant="outline"
-          className="bg-black"
-          showCTA={false}
-        />
+      {ourWorkItems.length > 0 && (
+        <FigmaHomeOurWork titleOverride={ourWorkTitle} items={ourWorkItems} />
       )}
       {showClients && clientsLogoSrc ? <OurClients logoSrc={clientsLogoSrc} /> : null}
       {accordionItems && accordionItems.length > 0 && (
