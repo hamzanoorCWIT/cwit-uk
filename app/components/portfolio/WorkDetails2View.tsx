@@ -1,10 +1,10 @@
 import Image from "next/image";
-import WorkDetails2ContactForm from "@/app/work-details-2/WorkDetails2ContactForm";
-import WorkDetails2Metrics from "@/app/work-details-2/WorkDetails2Metrics";
-import WorkDetails2Showcase from "@/app/work-details-2/WorkDetails2Showcase";
-import WorkDetails2MoreWork from "@/app/work-details-2/WorkDetails2MoreWork";
+import WorkDetails2ContactForm from "./work-details-2/WorkDetails2ContactForm";
+import WorkDetails2Metrics from "./work-details-2/WorkDetails2Metrics";
+import WorkDetails2Showcase from "./work-details-2/WorkDetails2Showcase";
+import WorkDetails2MoreWork from "./work-details-2/WorkDetails2MoreWork";
 import type { WorkDetailsV2ViewModel } from "@/app/lib/portfolio-work-details-v2";
-import styles from "@/app/work-details-2/work-details-2.module.css";
+import styles from "./work-details-2/work-details-2.module.css";
 
 type WorkDetails2ViewProps = {
   data: WorkDetailsV2ViewModel;
