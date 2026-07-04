@@ -8,7 +8,24 @@
 }
 
 .title {
+  margin: 0;
+}
+
+.header {
   margin: 0 24px 88px;
+  text-align: center;
+}
+
+.header .title {
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  margin: 0;
+  color: #000;
+  font-family: var(--font-inter);
+  font-size: clamp(17px, 1.35vw, 24px);
+  line-height: 1.4;
 }
 
 .carousel {
@@ -247,7 +264,6 @@
   font-size: 15px;
   font-weight: 500;
   line-height: 1;
-  text-transform: uppercase;
   transition:
     background-color 180ms ease,
     transform 180ms ease;
@@ -282,7 +298,7 @@
     padding-block: 90px 104px;
   }
 
-  .title {
+  .header {
     margin-bottom: 64px;
   }
 }
@@ -306,8 +322,8 @@
     padding: 68px 0 76px;
   }
 
-  .title {
-    margin-bottom: 40px;
+  .header {
+    margin: 0 16px 40px;
   }
 
   .card {

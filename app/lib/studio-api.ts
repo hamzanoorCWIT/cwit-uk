@@ -3,7 +3,7 @@
  * Fetches ACF data for Digital Experience, Growth & Branding, and Application Development studio pages.
  */
 
-import { resolveImageUrl } from "@/app/lib/our-work-api";
+import { extractPortfolioDetails, resolveImageUrl } from "@/app/lib/our-work-api";
 
 const GRAPHQL_ENDPOINT =
   process.env.NEXT_PUBLIC_WP_GRAPHQL_URL || "http://cwitmain.local/graphql";
@@ -114,9 +114,11 @@ const STUDIO_PAGE_FIELDS_FRAGMENT = `
           }
         }
         portfolioDetails {
-          backgroundImage {
-            node {
-              sourceUrl
+          portfolioDetails {
+            backgroundImage {
+              node {
+                sourceUrl
+              }
             }
           }
         }
@@ -205,9 +207,11 @@ const STUDIO_PAGE_FIELDS_FRAGMENT_LEGACY = `
           }
         }
         portfolioDetails {
-          backgroundImage {
-            node {
-              sourceUrl
+          portfolioDetails {
+            backgroundImage {
+              node {
+                sourceUrl
+              }
             }
           }
         }
@@ -287,9 +291,7 @@ export type StudioFeaturedPortfolio = {
   title?: string | null;
   slug?: string | null;
   featuredImage?: { node?: { sourceUrl?: string } } | null;
-  portfolioDetails?: {
-    backgroundImage?: { node?: { sourceUrl?: string } } | null;
-  } | null;
+  portfolioDetails?: unknown;
 };
 
 export type StudioPortfolioListingCard = {
@@ -465,7 +467,7 @@ export function buildStudioOurWorkItems(fields: StudioPageFields | null): Studio
 
     const baseTitle = portfolio.title?.trim() || "";
     const baseImage =
-      resolveImageUrl(portfolio.portfolioDetails?.backgroundImage?.node?.sourceUrl) ||
+      resolveImageUrl(extractPortfolioDetails(portfolio)?.backgroundImage?.node?.sourceUrl) ||
       resolveImageUrl(portfolio.featuredImage?.node?.sourceUrl) ||
       "";
     const link = portfolio.slug?.trim() ? `/portfolio/${portfolio.slug.trim()}` : undefined;

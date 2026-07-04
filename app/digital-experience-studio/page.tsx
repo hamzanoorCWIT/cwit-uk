@@ -4,8 +4,8 @@ import DigitalExperienceBanner from "@/app/components/sections/DigitalExperience
 // import BackgroundImageSection from "../components/ui/BackgroundImageSection";
 // import ServiceDetailSection from "../components/sections/ServiceDetailSection";
 import StudioServiceCards, { StudioServiceCard } from "@/app/components/sections/StudioServiceCards";
+import FigmaHomeOurWork from "@/app/components/sections/FigmaHomeOurWork";
 import JsonLdScript from "@/app/components/seo/JsonLdScript";
-import OurWork, { WorkItem } from "../components/sections/OurWork";
 import Accordion from "../components/sections/Accordion";
 import {
   buildStudioOurWorkItems,
@@ -13,6 +13,7 @@ import {
   getStudioOurWorkTitle,
   getStudioPageFields,
 } from "@/app/lib/studio-api";
+import { mapWorkItemsToHomeOurWork } from "@/app/lib/our-work-map";
 import { resolveImageUrl } from "@/app/lib/our-work-api";
 import { fetchSeoByUri } from "@/app/lib/home-seo-api";
 import { getJsonLdScriptContent, yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
@@ -146,8 +147,7 @@ export default async function DigitalExperienceStudioPages() {
     : undefined;
 
   const ourWorkTitle = getStudioOurWorkTitle(fields) || "";
-  const cmsWorkItems = buildStudioOurWorkItems(fields) as WorkItem[];
-  const workItems = cmsWorkItems;
+  const ourWorkItems = mapWorkItemsToHomeOurWork(buildStudioOurWorkItems(fields));
 
   const resolvedBannerBg = bannerBgUrl ? resolveImageUrl(bannerBgUrl) : undefined;
   const resolvedFullBg = fullBgUrl ? resolveImageUrl(fullBgUrl) : undefined;
@@ -155,13 +155,13 @@ export default async function DigitalExperienceStudioPages() {
   // New design — design-only placeholder content (wire to CMS later).
   const studioDetailCards: StudioServiceCard[] = [
     {
-      yearLabel: "YEAR 2020",
+      // yearLabel: "YEAR 2020",
       title: "Website Design & Development",
       description:
-        "A premium website experience designed to communicate the brand clearly, improve user trust, and convert visitors into leads through clean visuals, strong content structure, and responsive development.",
-      industryLabel: "INDUSTRY",
+        "We design and develop custom websites that balance beautiful design with performance, usability, and scalability. Every website is built around your business objectives, helping visitors become customers while creating a strong foundation for future growth.",
+      // industryLabel: "INDUSTRY",
       industryValue: "Education",
-      ctaText: "Call To Action",
+      ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/digital-card-1-new.png",
       imageWidth: 820.45,
@@ -171,13 +171,13 @@ export default async function DigitalExperienceStudioPages() {
       imagePosition: "right",
     },
     {
-      yearLabel: "YEAR 2020",
-      title: "Landing Page Design",
+      // yearLabel: "YEAR 2020",
+      title: "Ecommerce Solutions",
       description:
-        "Focused landing pages built to turn attention into action. We create clear, conversion-led pages for campaigns, launches, products, lead generation, and performance marketing.",
-      industryLabel: "INDUSTRY",
+        "From boutique online stores to enterprise ecommerce platforms, we build secure, scalable shopping experiences that increase conversions while making day-to-day management simple for your team.",
+      // industryLabel: "INDUSTRY",
       industryValue: "Education",
-      ctaText: "Call To Action",
+      ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/digital-card-2-new.png",
       imageWidth: 987,
@@ -188,13 +188,13 @@ export default async function DigitalExperienceStudioPages() {
       imagePosition: "left",
     },
     {
-      yearLabel: "YEAR 2020",
-      title: "UI/UX, Design System",
+      // yearLabel: "YEAR 2020",
+      title: "CMS & Integrations",
       description:
-        "Intuitive interfaces and scalable design systems that create consistency across your digital platforms. We design experiences that are easy to use, easy to manage, and built for growth.",
-      industryLabel: "INDUSTRY",
+        "Whether it's WordPress, a headless CMS, or a custom content platform, we build flexible systems and integrate the tools your business relies on to keep everything connected.",
+      // industryLabel: "INDUSTRY",
       industryValue: "Education",
-      ctaText: "Call To Action",
+      ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/digital-card-3-new.png",
       imageWidth: 1290,
@@ -205,14 +205,14 @@ export default async function DigitalExperienceStudioPages() {
       imagePosition: "left",
     },
     {
-      yearLabel: "YEAR 2020",
-      title: "Prototyping / User Testing",
+      // yearLabel: "YEAR 2020",
+      title: "UI/UX, Design System",
       description:
-        "We validate ideas before full development through prototypes, user flows, testing, and feedback. This helps reduce risk, improve usability, and create better digital products from the start.",
+        "Thoughtful user experience and interface design transform complex interactions into intuitive journeys. We create interfaces that are accessible, engaging, and designed around the way people naturally browse, interact, and make decisions.",
       contentMaxWidth: 665,
-      industryLabel: "INDUSTRY",
+      // industryLabel: "INDUSTRY",
       industryValue: "Education",
-      ctaText: "Call To Action",
+      ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/digital-card-4-new.png",
       imageWidth: 1239,
@@ -277,14 +277,8 @@ export default async function DigitalExperienceStudioPages() {
         })}
       */}
       <StudioServiceCards cards={studioDetailCards} contentOverlapMaxWidth={1620} />
-      {workItems.length > 0 && (
-        <OurWork
-          title={ourWorkTitle}
-          workItems={workItems}
-          ctaVariant="outline"
-          className="bg-black"
-          showCTA={false}
-        />
+      {ourWorkItems.length > 0 && (
+        <FigmaHomeOurWork titleOverride={ourWorkTitle} items={ourWorkItems} />
       )}
       {accordionItems && accordionItems.length > 0 && (
         <Accordion title={accordionTitle} items={accordionItems} />

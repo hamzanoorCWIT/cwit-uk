@@ -9,20 +9,79 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CallToActionButton from "./CallToActionButton";
 import OfficeLocations from "../sections/OfficeLocations";
 import type { HeaderMenuItem, HeaderSettings } from "@/app/lib/site-settings-api";
+import cwitLogoBlack from "@/app/assets/imgs/cwit_logo_black.png";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
+}
+
+function parseRgb(color: string): [number, number, number, number] | null {
+  const match = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+  if (!match) return null;
+  return [Number(match[1]), Number(match[2]), Number(match[3]), match[4] ? Number(match[4]) : 1];
+}
+
+function isElementOverLightSection(
+  element: HTMLElement,
+  passThrough: HTMLElement[] = [],
+  samplePoint: "center" | "below" = "center"
+): boolean {
+  const rect = element.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = samplePoint === "below" ? Math.min(rect.bottom + 8, window.innerHeight - 1) : rect.top + rect.height / 2;
+
+  const passThroughEls = [...new Set([element, ...passThrough])];
+  const restoredPointerEvents = passThroughEls.map((el) => ({
+    el,
+    pointerEvents: el.style.pointerEvents,
+  }));
+
+  passThroughEls.forEach((el) => {
+    el.style.pointerEvents = "none";
+  });
+
+  const target = document.elementFromPoint(x, y);
+
+  restoredPointerEvents.forEach(({ el, pointerEvents }) => {
+    el.style.pointerEvents = pointerEvents;
+  });
+
+  if (!target) return false;
+
+  let node: Element | null = target;
+  while (node && node !== document.documentElement) {
+    if (node instanceof HTMLElement && node.dataset.sectionTheme === "light") {
+      return true;
+    }
+
+    const { backgroundColor } = window.getComputedStyle(node);
+    const rgb = parseRgb(backgroundColor);
+
+    if (!rgb || rgb[3] < 0.12) {
+      node = node.parentElement;
+      continue;
+    }
+
+    const [r, g, b] = rgb;
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance > 0.72;
+  }
+
+  return false;
 }
 
 export default function Header({ settings }: { settings?: HeaderSettings }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [activeButtonType, setActiveButtonType] = useState<"header" | "center" | null>(null);
+  const [menuBtnOnLightBg, setMenuBtnOnLightBg] = useState(false);
+  const [logoOnLightBg, setLogoOnLightBg] = useState(false);
   const [hoveredServiceIndex, setHoveredServiceIndex] = useState<number | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuContentRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
+  const logoLinkRef = useRef<HTMLAnchorElement>(null);
   const menuInnerRef = useRef<HTMLDivElement>(null);
   const centerButtonRef = useRef<HTMLButtonElement>(null);
   const centerButtonIconRef = useRef<HTMLDivElement>(null);
@@ -36,6 +95,8 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
   const menuItems: HeaderMenuItem[] = settings?.menuItems?.length ? settings.menuItems : [];
   const logoSrc = settings?.logoSrc?.trim() ?? "";
   const logoAlt = settings?.logoAlt?.trim() ?? "";
+  const activeLogoSrc = logoOnLightBg ? cwitLogoBlack : logoSrc;
+  const showLogo = logoOnLightBg || !!logoSrc;
   const headerCtaText = settings?.ctaText?.trim() ?? "";
   const headerCtaLink = settings?.ctaLink?.trim() ?? "";
   const officeLocations = settings?.officeLocations;
@@ -97,6 +158,31 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  /* ================= MENU BUTTON + LOGO — adapt on light sections ================= */
+  useEffect(() => {
+    const button = centerButtonRef.current;
+    const logoLink = logoLinkRef.current;
+
+    const updateLightSectionState = () => {
+      if (isMenuOpen) return;
+      if (button) setMenuBtnOnLightBg(isElementOverLightSection(button));
+      if (logoLink) {
+        const passThrough = headerRef.current ? [headerRef.current] : [];
+        setLogoOnLightBg(isElementOverLightSection(logoLink, passThrough, "below"));
+      }
+    };
+
+    updateLightSectionState();
+
+    window.addEventListener("scroll", updateLightSectionState, { passive: true });
+    window.addEventListener("resize", updateLightSectionState);
+
+    return () => {
+      window.removeEventListener("scroll", updateLightSectionState);
+      window.removeEventListener("resize", updateLightSectionState);
+    };
+  }, [isMenuOpen, pathname]);
 
   /* ================= MENU ANIMATION ================= */
   useEffect(() => {
@@ -370,23 +456,24 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
           <div className="flex h-16 items-center justify-between">
             {/* Logo */}
             <div className="flex items-center">
-              {logoSrc ? (
-                <Link href="/" className="relative h-12 w-auto">
+              {showLogo ? (
+                <Link ref={logoLinkRef} href="/" className="relative h-12 w-auto">
                   <Image
-                    src={logoSrc}
-                    alt={logoAlt?.trim() || ""}
+                    src={activeLogoSrc}
+                    alt={logoAlt?.trim() || "CWIT"}
                     width={100}
                     height={100}
-                    className="h-[32px] md:h-[56px] min-w-[74px] md:min-w-[112px] w-auto object-contain"
+                    className="h-[32px] md:h-[56px] min-w-[74px] md:min-w-[112px] w-auto object-contain transition-opacity duration-300"
                     priority
                     unoptimized={
-                      typeof logoSrc === "string" &&
-                      (logoSrc.startsWith("http") || /\.svg(\?|$)/i.test(logoSrc))
+                      !logoOnLightBg &&
+                      typeof activeLogoSrc === "string" &&
+                      (activeLogoSrc.startsWith("http") || /\.svg(\?|$)/i.test(activeLogoSrc))
                     }
                   />
                 </Link>
               ) : (
-                <Link href="/" className="relative h-12 min-w-[74px] md:min-w-[112px]" aria-label="Home" />
+                <Link ref={logoLinkRef} href="/" className="relative h-12 min-w-[74px] md:min-w-[112px]" aria-label="Home" />
               )}
             </div>
 
@@ -715,10 +802,10 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
         ref={centerButtonRef}
         onClick={() => toggleMenu("center")}
         data-menu-open={isMenuOpen}
-        className={`fixed left-1/2 -translate-x-1/2 flex justify-center items-center gap-2 rounded-full bg-[#FFFFFF] hover:bg-[#ffffff] group menu-toggle-btn hover:cursor-pointer ${isMenuOpen && activeButtonType === 'center'
+        className={`fixed left-1/2 -translate-x-1/2 flex justify-center items-center gap-2 rounded-full bg-[#FFFFFF] hover:bg-[#ffffff] group menu-toggle-btn hover:cursor-pointer transition-[border-color,box-shadow] duration-300 ${menuBtnOnLightBg && !isMenuOpen ? "border border-black" : "border border-transparent"} ${isMenuOpen && activeButtonType === 'center'
           ? 'ps-3 pe-2 py-0.5 gap-1.5 z-[55]'
           : 'ps-4 pe-2.5 py-1 gap-2 z-30'
-          } ${isMenuOpen && activeButtonType === 'header' ? 'opacity-0 pointer-events-none' : 'opacity-100 pointer-events-auto'} bottom-[70px] md:bottom-[70px]`}
+          } ${isMenuOpen && activeButtonType === 'header' ? 'opacity-0 pointer-events-none' : 'opacity-100 pointer-events-auto'} bottom-[28px] md:bottom-[36px]`}
         aria-label="Toggle menu"
       >
         {/* Text Container with Slide Animation */}

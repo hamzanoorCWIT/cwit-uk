@@ -80,6 +80,9 @@ function getCarouselPosition(
 
 export default function FigmaHomeOurWork({
   titleOverride,
+  sectionSubtitle,
+  ctaLabel = "View All Projects",
+  ctaHref = "/our-work",
   items = [],
 }: HomeOurWorkProps) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -157,12 +160,18 @@ export default function FigmaHomeOurWork({
   if (!workItems.length) return null;
 
   const currentItem = workItems[activeIndex];
+  const sectionTitle = toTitleCase(titleOverride?.trim() || "Featured Work");
+  const sectionSubtitleText =
+    sectionSubtitle === undefined ? "Ideas Brought to Life." : sectionSubtitle.trim();
 
   return (
-    <section className={styles.section} aria-labelledby="figma-home-our-work-title">
-      <h2 id="figma-home-our-work-title" className={`${styles.title} ${headingStyles.heading} ${headingStyles.headingCenter}`}>
-        {toTitleCase(titleOverride?.trim() || "Our Work")}
-      </h2>
+    <section className={styles.section} aria-labelledby="figma-home-our-work-title" data-section-theme="light">
+      <div className={styles.header}>
+        <h2 id="figma-home-our-work-title" className={`${styles.title} ${headingStyles.heading} ${headingStyles.headingCenter}`}>
+          {sectionTitle}
+        </h2>
+        {sectionSubtitleText ? <p className={styles.subtitle}>{sectionSubtitleText}</p> : null}
+      </div>
 
       <div ref={carouselRef} className={styles.carousel} aria-label="Featured projects" aria-live="polite">
         <div
@@ -292,8 +301,8 @@ export default function FigmaHomeOurWork({
         ) : null}
       </div>
 
-      <Link href="/our-work" className={styles.cta}>
-        Complete Portfolio
+      <Link href={ctaHref} className={styles.cta}>
+        {ctaLabel}
       </Link>
     </section>
   );

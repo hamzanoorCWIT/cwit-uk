@@ -35,7 +35,7 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
   const navigationLinks = settings?.navigationLinks ?? [];
   const serviceLinks = settings?.serviceLinks ?? [];
   const addressLines = settings?.addressLines ?? [];
-  const footerPhone = settings?.phone?.trim() ?? "";
+  const footerPhone = settings?.phone?.trim() || "971588279426";
   const linkedinUrl = settings?.linkedinUrl?.trim() ?? "";
   const instagramUrl = settings?.instagramUrl?.trim() ?? "";
   const twitterUrl = settings?.twitterUrl?.trim() ?? "";
@@ -284,12 +284,12 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
                         {item.href?.trim() ? (
                           <a
                             href={item.href.trim()}
-                            className="text-white text-[10px] sm:text-[12px] md:text-[14px] lg:text-[18px] xl:text-[20px] 2xl:text-[25px] hover:text-[#0DFCC1] transition-colors footer-link"
+                            className="text-white hover:text-[#0DFCC1] transition-colors footer-link"
                           >
                             {item.label}
                           </a>
                         ) : (
-                          <span className="text-white text-[10px] sm:text-[12px] md:text-[14px] lg:text-[18px] xl:text-[20px] 2xl:text-[25px] footer-link">
+                          <span className="text-white footer-link">
                             {item.label}
                           </span>
                         )}
@@ -307,12 +307,12 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
                         {item.href?.trim() ? (
                           <a
                             href={item.href.trim()}
-                            className="text-white text-[10px] sm:text-[12px] md:text-[14px] lg:text-[18px] xl:text-[20px] 2xl:text-[25px] hover:text-[#0DFCC1] transition-colors footer-link"
+                            className="text-white hover:text-[#0DFCC1] transition-colors footer-link"
                           >
                             {item.label}
                           </a>
                         ) : (
-                          <span className="text-white text-[10px] sm:text-[12px] md:text-[14px] lg:text-[18px] xl:text-[20px] 2xl:text-[25px] footer-link">
+                          <span className="text-white footer-link">
                             {item.label}
                           </span>
                         )}
@@ -332,32 +332,34 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
                   {addressLines.map((line, index) => (
                     <li
                       key={`${line}-${index}`}
-                      className={`text-white text-[10px] sm:text-[12px] md:text-[14px] lg:text-[18px] xl:text-[20px] 2xl:text-[25px] footer-text ${index === addressLines.length - 1 ? "mb-3 sm:mb-3.5 md:mb-4 lg:mb-4.5 xl:mb-5" : ""}`}
+                      className={`text-white footer-text ${index === addressLines.length - 1 ? "mb-3 sm:mb-3.5 md:mb-4 lg:mb-4.5 xl:mb-5" : ""}`}
                     >
                       {line}
                     </li>
                   ))}
                   {footerPhone ? (
-                    <li className="flex items-center gap-1.5 sm:gap-2 md:gap-2.5 text-white text-[10px] sm:text-[12px] md:text-[14px] lg:text-[18px] xl:text-[20px] 2xl:text-[25px] footer-text">
+                    <li className="flex items-center gap-1.5 sm:gap-2 md:gap-2.5 text-white">
                       <Image
                         src={phoneIcon}
                         alt="Phone"
                         width={16.66}
                         height={16.66}
-                        className="w-[10px] h-[10px] sm:w-[12px] sm:h-[12px] md:w-[13px] md:h-[13px] lg:w-[15px] lg:h-[15px] xl:w-[17px] xl:h-[17px] 2xl:w-[20px] 2xl:h-[20px] footer-phone-icon"
+                        className="footer-phone-icon shrink-0"
                       />
-                      {footerPhone}
+                      <a href={`tel:${footerPhone.replace(/\s/g, "")}`} className="footer-phone-text hover:text-[#0DFCC1] transition-colors">
+                        {footerPhone}
+                      </a>
                     </li>
                   ) : null}
                 </ul>
 
                 {(isHttp(linkedinUrl) || isHttp(instagramUrl) || isHttp(twitterUrl)) ? (
-                  <div className="mt-4 sm:mt-5 md:mt-6 lg:mt-7 xl:mt-8">
-                    <div className="flex justify-start items-start gap-1.5 sm:gap-2 md:gap-2.5 lg:gap-3">
+                  <div className="footer-social-wrap">
+                    <div className="flex justify-start items-start footer-social-list">
                       {isHttp(linkedinUrl) ? (
                         <a
                           href={linkedinUrl}
-                          className="w-[24px] h-[24px] sm:w-[28px] sm:h-[28px] md:w-[32px] md:h-[32px] lg:w-[40px] lg:h-[40px] xl:w-[46px] xl:h-[46px] 2xl:w-[50px] 2xl:h-[50px] rounded-full border border-white flex items-center justify-center text-white hover:bg-[#0DFCC1] hover:border-[#0DFCC1] transition-colors footer-social-icon"
+                          className="rounded-full border border-white flex items-center justify-center text-white hover:bg-[#0DFCC1] hover:border-[#0DFCC1] transition-colors footer-social-icon"
                           aria-label="LinkedIn"
                         >
                           <Image
@@ -365,14 +367,14 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
                             alt="LinkedIn"
                             width={17}
                             height={15}
-                            className="w-[8px] h-[8px] sm:w-[10px] sm:h-[10px] md:w-[11px] md:h-[11px] lg:w-[13px] lg:h-[13px] xl:w-[15px] xl:h-[15px] 2xl:w-[17px] 2xl:h-[15px] footer-social-icon-img"
+                            className="footer-social-icon-img"
                           />
                         </a>
                       ) : null}
                       {isHttp(instagramUrl) ? (
                         <a
                           href={instagramUrl}
-                          className="w-[24px] h-[24px] sm:w-[28px] sm:h-[28px] md:w-[32px] md:h-[32px] lg:w-[40px] lg:h-[40px] xl:w-[46px] xl:h-[46px] 2xl:w-[50px] 2xl:h-[50px] rounded-full border border-white flex items-center justify-center text-white hover:bg-[#0DFCC1] hover:border-[#0DFCC1] transition-colors footer-social-icon"
+                          className="rounded-full border border-white flex items-center justify-center text-white hover:bg-[#0DFCC1] hover:border-[#0DFCC1] transition-colors footer-social-icon"
                           aria-label="Instagram"
                         >
                           <Image
@@ -380,14 +382,14 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
                             alt="Instagram"
                             width={17}
                             height={15}
-                            className="w-[8px] h-[8px] sm:w-[10px] sm:h-[10px] md:w-[11px] md:h-[11px] lg:w-[13px] lg:h-[13px] xl:w-[15px] xl:h-[15px] 2xl:w-[17px] 2xl:h-[15px] footer-social-icon-img"
+                            className="footer-social-icon-img"
                           />
                         </a>
                       ) : null}
                       {isHttp(twitterUrl) ? (
                         <a
                           href={twitterUrl}
-                          className="w-[24px] h-[24px] sm:w-[28px] sm:h-[28px] md:w-[32px] md:h-[32px] lg:w-[40px] lg:h-[40px] xl:w-[46px] xl:h-[46px] 2xl:w-[50px] 2xl:h-[50px] rounded-full border border-white flex items-center justify-center text-white hover:bg-[#0DFCC1] hover:border-[#0DFCC1] transition-colors footer-social-icon"
+                          className="rounded-full border border-white flex items-center justify-center text-white hover:bg-[#0DFCC1] hover:border-[#0DFCC1] transition-colors footer-social-icon"
                           aria-label="Twitter"
                         >
                           <Image
@@ -395,7 +397,7 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
                             alt="Twitter"
                             width={17}
                             height={15}
-                            className="w-[8px] h-[8px] sm:w-[10px] sm:h-[10px] md:w-[11px] md:h-[11px] lg:w-[13px] lg:h-[13px] xl:w-[15px] xl:h-[15px] 2xl:w-[17px] 2xl:h-[15px] footer-social-icon-img"
+                            className="footer-social-icon-img"
                           />
                         </a>
                       ) : null}
@@ -412,25 +414,25 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
                 <div className="footer-column footer-column-copyright flex flex-col justify-start md:justify-start lg:justify-center items-start md:items-start lg:items-end footer-copyright mt-4 sm:mt-0">
                   <ul className="space-y-2 sm:space-y-2.5 md:space-y-3 lg:space-y-3.5 xl:space-y-4 font-graphik-light-weight-300">
                     {copyrightLineOne ? (
-                      <li className="text-white text-[10px] sm:text-[12px] md:text-[14px] lg:text-[18px] xl:text-[20px] 2xl:text-[25px] footer-text">
+                      <li className="text-white footer-text">
                         {copyrightLineOne}
                       </li>
                     ) : null}
                     {copyrightLineTwo ? (
-                      <li className="text-white text-[10px] sm:text-[12px] md:text-[14px] lg:text-[18px] xl:text-[20px] 2xl:text-[25px] footer-text">
+                      <li className="text-white footer-text">
                         {copyrightLineTwo}
                       </li>
                     ) : null}
                     {privacyLabel && privacyLink ? (
                       <li>
-                        <a href={privacyLink} className="text-white text-[10px] sm:text-[12px] md:text-[14px] lg:text-[18px] xl:text-[20px] 2xl:text-[25px] hover:text-[#0DFCC1] transition-colors footer-link">
+                        <a href={privacyLink} className="text-white hover:text-[#0DFCC1] transition-colors footer-link">
                           {privacyLabel}
                         </a>
                       </li>
                     ) : null}
                     {termsLabel && termsLink ? (
                       <li>
-                        <a href={termsLink} className="text-white text-[10px] sm:text-[12px] md:text-[14px] lg:text-[18px] xl:text-[20px] 2xl:text-[25px] hover:text-[#0DFCC1] transition-colors footer-link">
+                        <a href={termsLink} className="text-white hover:text-[#0DFCC1] transition-colors footer-link">
                           {termsLabel}
                         </a>
                       </li>
