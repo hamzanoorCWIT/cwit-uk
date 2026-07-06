@@ -1,16 +1,21 @@
 import Image from "next/image";
+import WorkDetails2HeroMedia from "./work-details-2/WorkDetails2HeroMedia";
+import WorkDetails2MediaSection from "./work-details-2/WorkDetails2MediaSection";
 import WorkDetails2ContactForm from "./work-details-2/WorkDetails2ContactForm";
 import WorkDetails2Metrics from "./work-details-2/WorkDetails2Metrics";
 import WorkDetails2Showcase from "./work-details-2/WorkDetails2Showcase";
 import WorkDetails2MoreWork from "./work-details-2/WorkDetails2MoreWork";
+import WorkDetails2Testimonials from "./work-details-2/WorkDetails2Testimonials";
 import type { WorkDetailsV2ViewModel } from "@/app/lib/portfolio-work-details-v2";
+import type { ResolvedContactFormProps } from "@/app/lib/contact-form-config";
 import styles from "./work-details-2/work-details-2.module.css";
 
 type WorkDetails2ViewProps = {
   data: WorkDetailsV2ViewModel;
+  contactForm: ResolvedContactFormProps;
 };
 
-export default function WorkDetails2View({ data }: WorkDetails2ViewProps) {
+export default function WorkDetails2View({ data, contactForm }: WorkDetails2ViewProps) {
   const {
     overviewHtml,
     brandName,
@@ -19,15 +24,21 @@ export default function WorkDetails2View({ data }: WorkDetails2ViewProps) {
     deliverablesText,
     platformsText,
     heroImage,
+    heroVideoSrc,
+    heroImageMobile,
+    heroVideoSrcMobile,
     heroAlt,
     storyTitle,
     storyHtml,
     chips,
     metrics,
     featureImage,
+    featureVideoSrc,
+    featureImageMobile,
+    featureVideoSrcMobile,
     featureAlt,
     showcaseCards,
-    testimonial,
+    testimonials,
     contactHeadingSub,
     contactHeadingMain,
     relatedWork,
@@ -86,18 +97,13 @@ export default function WorkDetails2View({ data }: WorkDetails2ViewProps) {
         </div>
       </section>
 
-      {heroImage ? (
-        <section className={styles.heroMedia}>
-          <Image
-            src={heroImage}
-            alt={heroAlt}
-            fill
-            priority
-            sizes="100vw"
-            unoptimized
-          />
-        </section>
-      ) : null}
+      <WorkDetails2HeroMedia
+        videoSrc={heroVideoSrc}
+        imageSrc={heroImage}
+        videoSrcMobile={heroVideoSrcMobile}
+        imageSrcMobile={heroImageMobile}
+        alt={heroAlt}
+      />
 
       {(storyTitle || storyHtml || chips.length > 0) && (
         <section className={styles.story}>
@@ -123,29 +129,25 @@ export default function WorkDetails2View({ data }: WorkDetails2ViewProps) {
 
       <WorkDetails2Metrics metrics={metrics} />
 
-      {featureImage ? (
-        <section className={styles.featureImage}>
-          <Image src={featureImage} alt={featureAlt} fill sizes="100vw" unoptimized />
-        </section>
-      ) : null}
+      <WorkDetails2MediaSection
+        videoSrc={featureVideoSrc}
+        imageSrc={featureImage}
+        videoSrcMobile={featureVideoSrcMobile}
+        imageSrcMobile={featureImageMobile}
+        alt={featureAlt}
+        sectionClassName={styles.featureImage}
+        videoClassName={styles.featureVideo}
+        ariaLabel="Project feature media"
+      />
 
       <WorkDetails2Showcase cards={showcaseCards} />
 
-      {testimonial ? (
-        <section className={styles.testimonial}>
-          <blockquote className={styles.quote}>
-            <span dangerouslySetInnerHTML={{ __html: testimonial.quoteHtml }} />
-          </blockquote>
-          <div className={styles.quoteFooter}>
-            <strong>{testimonial.author}</strong>
-            {testimonial.role ? <span>{testimonial.role}</span> : null}
-          </div>
-        </section>
-      ) : null}
+      <WorkDetails2Testimonials testimonials={testimonials} />
 
       <WorkDetails2ContactForm
         headingSub={contactHeadingSub}
         headingMain={contactHeadingMain}
+        contactForm={contactForm}
       />
 
       <WorkDetails2MoreWork items={relatedWork} ctaLabel={relatedWorkCtaLabel} />

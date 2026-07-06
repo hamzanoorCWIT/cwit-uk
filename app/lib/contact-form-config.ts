@@ -111,6 +111,37 @@ export const DEFAULT_CONTACT_FORM_FIELDS: ContactFormFieldConfig[] =
     required: field.defaultRequired,
   }));
 
+export type ResolvedContactFormProps = {
+  fields: ContactFormFieldConfig[];
+  submitButtonText: string;
+  successMessage: string;
+};
+
+export function resolveContactFormProps(
+  settings: Record<string, unknown> | undefined,
+  options: { useDefaultFields?: boolean } = {}
+): ResolvedContactFormProps {
+  const built = buildContactFormFields(settings);
+  const fields =
+    built.length > 0
+      ? built
+      : options.useDefaultFields
+        ? DEFAULT_CONTACT_FORM_FIELDS
+        : [];
+
+  return {
+    fields,
+    submitButtonText:
+      trimString(settings?.submitButtonText) ||
+      DEFAULT_CONTACT_SUBMIT_BUTTON_TEXT ||
+      "SEND MESSAGE",
+    successMessage:
+      trimString(settings?.successMessage) ||
+      DEFAULT_CONTACT_SUCCESS_MESSAGE ||
+      "Thank you! We'll be in touch soon.",
+  };
+}
+
 export function buildContactFormFields(
   settings: Record<string, unknown> | undefined
 ): ContactFormFieldConfig[] {

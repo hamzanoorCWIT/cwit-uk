@@ -10,6 +10,8 @@ import {
   normalizeWorkDetailsV2,
   type WorkDetailsV2RelatedItem,
 } from "@/app/lib/portfolio-work-details-v2";
+import { fetchDefaultContactPage, getContactPageFields } from "@/app/lib/contact-api";
+import { resolveContactFormProps } from "@/app/lib/contact-form-config";
 
 export async function renderPortfolioDetailPage(slug: string) {
   const slugNorm = slug?.replace(/^\/+|\/+$/g, "").trim();
@@ -40,5 +42,17 @@ export async function renderPortfolioDetailPage(slug: string) {
     notFound();
   }
 
-  return <WorkDetails2View data={viewModel} />;
+  let contactForm = resolveContactFormProps(undefined, { useDefaultFields: true });
+  try {
+    const contactRes = await fetchDefaultContactPage();
+    const contactFields = getContactPageFields(contactRes.data);
+    contactForm = resolveContactFormProps(
+      (contactFields?.contactFormSettings ?? undefined) as Record<string, unknown> | undefined,
+      { useDefaultFields: true }
+    );
+  } catch {
+    contactForm = resolveContactFormProps(undefined, { useDefaultFields: true });
+  }
+
+  return <WorkDetails2View data={viewModel} contactForm={contactForm} />;
 }
