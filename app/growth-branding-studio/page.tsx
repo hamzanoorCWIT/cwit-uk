@@ -160,7 +160,7 @@ export default async function GrowthBrandingStudioPage() {
       description:
         "Our SEO strategies improve visibility through technical optimisation, quality content, and sustainable organic growth, helping your business get found when it matters most.",
       // industryLabel: "INDUSTRY",
-      industryValue: "Education",
+      // industryValue: "Education",
       ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/growth-card-1-new.png",
@@ -175,7 +175,7 @@ export default async function GrowthBrandingStudioPage() {
       description:
         "We create strategic content that supports SEO, strengthens your brand, and communicates naturally with both people and AI-powered search.",
       // industryLabel: "INDUSTRY",
-      industryValue: "Education",
+      // industryValue: "Education",
       ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/digital-card-3.png",
@@ -191,7 +191,7 @@ export default async function GrowthBrandingStudioPage() {
       description:
         "We create brand identities and strategies that communicate clearly, build trust, and leave lasting impressions across every customer touchpoint.",
       // industryLabel: "INDUSTRY",
-      industryValue: "Education",
+      // industryValue: "Education",
       ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/growth-card-2-new.png",
@@ -207,7 +207,7 @@ export default async function GrowthBrandingStudioPage() {
       description:
         "We combine creativity, analytics, and continuous optimisation to attract qualified audiences and improve marketing performance.",
       // industryLabel: "INDUSTRY",
-      industryValue: "Education",
+      // industryValue: "Education",
       ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       // image: "/imgs/growth-card-3.png",

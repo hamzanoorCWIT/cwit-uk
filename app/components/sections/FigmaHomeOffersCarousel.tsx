@@ -88,9 +88,9 @@ export default function FigmaHomeOffersCarousel({ columns }: FigmaHomeOffersCaro
         <div ref={trackRef} className={styles.offerTrack}>
           {columns.map((column, columnIndex) => (
             <div key={columnIndex} className={styles.offerColumn}>
-              {column.map((card) => (
+              {column.map((card, cardIndex) => (
                 <article
-                  key={card.kind}
+                  key={`${card.kind}-${card.title}-${cardIndex}`}
                   className={`${styles.offerCard} ${card.mini ? styles.offerCardMini : ""}`}
                   data-kind={card.kind}
                   role="button"

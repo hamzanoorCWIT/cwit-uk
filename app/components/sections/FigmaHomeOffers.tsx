@@ -5,8 +5,14 @@ import FigmaHomeTestimonials from "./FigmaHomeTestimonials";
 import { offerColumns } from "./figma-home-offers-data";
 import headingStyles from "./FigmaHomeSectionTitle.module.css";
 import styles from "./FigmaHomeOffers.module.css";
+import type { HomeClientLogo, HomeTestimonialItem } from "@/app/lib/home-normalize";
 
-export default function FigmaHomeOffers() {
+type FigmaHomeOffersProps = {
+  clientLogos?: HomeClientLogo[];
+  testimonials?: HomeTestimonialItem[];
+};
+
+export default function FigmaHomeOffers({ clientLogos, testimonials }: FigmaHomeOffersProps) {
   return (
     <section className={styles.offers} aria-labelledby="new-home-offers-title" data-section-theme="light">
       <div className={styles.offerHeader}>
@@ -27,9 +33,9 @@ export default function FigmaHomeOffers() {
 
       <FigmaHomeOffersCarousel columns={offerColumns} />
 
-      <FigmaHomeTestimonials />
+      <FigmaHomeTestimonials testimonials={testimonials} />
 
-      <FigmaHomeClientLogos />
+      <FigmaHomeClientLogos logos={clientLogos} />
     </section>
   );
 }

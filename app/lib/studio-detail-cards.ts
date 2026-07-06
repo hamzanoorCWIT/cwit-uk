@@ -7,7 +7,7 @@ export const digitalExperienceStudioCards: StudioServiceCard[] = [
     description:
       "A premium website experience designed to communicate the brand clearly, improve user trust, and convert visitors into leads through clean visuals, strong content structure, and responsive development.",
     industryLabel: "INDUSTRY",
-    industryValue: "Education",
+    // industryValue: "Education",
     ctaText: "Call To Action",
     ctaLink: "/contact-us",
     image: "/imgs/digital-card-1-new.png",
@@ -23,7 +23,7 @@ export const digitalExperienceStudioCards: StudioServiceCard[] = [
     description:
       "Focused landing pages built to turn attention into action. We create clear, conversion-led pages for campaigns, launches, products, lead generation, and performance marketing.",
     industryLabel: "INDUSTRY",
-    industryValue: "Education",
+    // industryValue: "Education",
     ctaText: "Call To Action",
     ctaLink: "/contact-us",
     image: "/imgs/digital-card-2-new.png",
@@ -40,7 +40,7 @@ export const digitalExperienceStudioCards: StudioServiceCard[] = [
     description:
       "Intuitive interfaces and scalable design systems that create consistency across your digital platforms. We design experiences that are easy to use, easy to manage, and built for growth.",
     industryLabel: "INDUSTRY",
-    industryValue: "Education",
+    // industryValue: "Education",
     ctaText: "Call To Action",
     ctaLink: "/contact-us",
     image: "/imgs/digital-card-3-new.png",
@@ -58,7 +58,7 @@ export const digitalExperienceStudioCards: StudioServiceCard[] = [
       "We validate ideas before full development through prototypes, user flows, testing, and feedback. This helps reduce risk, improve usability, and create better digital products from the start.",
     contentMaxWidth: 665,
     industryLabel: "INDUSTRY",
-    industryValue: "Education",
+    // industryValue: "Education",
     ctaText: "Call To Action",
     ctaLink: "/contact-us",
     image: "/imgs/digital-card-4-new.png",
@@ -79,7 +79,7 @@ export const aiAndThingsStudioCards: StudioServiceCard[] = [
     description:
       "AI integrated into websites, apps, workflows, dashboards, and internal systems. We connect AI capabilities where they can improve speed, response quality, decision-making, or operational efficiency.",
     industryLabel: "INDUSTRY",
-    industryValue: "Education",
+    // industryValue: "Education",
     ctaText: "Call To Action",
     ctaLink: "/contact-us",
     image: "/imgs/ai-card-1-new.png",
@@ -93,7 +93,7 @@ export const aiAndThingsStudioCards: StudioServiceCard[] = [
     description:
       "AI assistants built for customer support, lead generation, internal operations, and guided user journeys. We design assistants that are practical, controlled, and aligned with business needs.",
     industryLabel: "INDUSTRY",
-    industryValue: "Education",
+    // industryValue: "Education",
     ctaText: "Call To Action",
     ctaLink: "/contact-us",
     image: "/imgs/ai-card-2.png",
@@ -109,7 +109,7 @@ export const aiAndThingsStudioCards: StudioServiceCard[] = [
     description:
       "Tailored AI tools built around specific business challenges. From data processing to reporting, recommendations, content workflows, and intelligent interfaces, we build AI solutions with a clear use case.",
     industryLabel: "INDUSTRY",
-    industryValue: "Education",
+    // industryValue: "Education",
     ctaText: "Call To Action",
     ctaLink: "/contact-us",
     image: "/imgs/digital-card-3-new.png",
@@ -146,7 +146,7 @@ export const applicationDevelopmentStudioCards: StudioServiceCard[] = [
     description:
       "Mobile applications designed for real users and real business goals. We build apps that feel smooth, reliable, and easy to use across customer-facing and internal business needs.",
     industryLabel: "INDUSTRY",
-    industryValue: "Education",
+    // industryValue: "Education",
     ctaText: "Call To Action",
     ctaLink: "/contact-us",
     image: "/imgs/application-card-1.png",
@@ -160,7 +160,7 @@ export const applicationDevelopmentStudioCards: StudioServiceCard[] = [
     description:
       "Online shopping platforms built for performance, product discovery, secure payments, and scalable growth. We create e-commerce experiences that support both customer experience and business operations.",
     industryLabel: "INDUSTRY",
-    industryValue: "Education",
+    // industryValue: "Education",
     ctaText: "Call To Action",
     ctaLink: "/contact-us",
     image: "/imgs/application-card-2-new.png",
@@ -175,7 +175,7 @@ export const applicationDevelopmentStudioCards: StudioServiceCard[] = [
     description:
       "Custom web applications, CRM systems, and CMS platforms tailored to your workflows, teams, and business processes. We build systems that simplify operations and improve control.",
     industryLabel: "INDUSTRY",
-    industryValue: "Education",
+    // industryValue: "Education",
     ctaText: "Call To Action",
     ctaLink: "/contact-us",
     image: "/imgs/application-card-3-new.png",
@@ -191,7 +191,7 @@ export const applicationDevelopmentStudioCards: StudioServiceCard[] = [
     description:
       "Secure and reliable cloud infrastructure designed to support performance, uptime, scalability, and future development. We help businesses deploy, manage, and maintain digital platforms with confidence.",
     industryLabel: "INDUSTRY",
-    industryValue: "Education",
+    // industryValue: "Education",
     ctaText: "Call To Action",
     ctaLink: "/contact-us",
     image: "/imgs/application-card-4-new.png",
@@ -210,7 +210,7 @@ export const growthBrandingStudioCards: StudioServiceCard[] = [
     description:
       "Search visibility built for the way people discover businesses today. We support organic search, paid search, and AI-powered discovery through structured content, technical optimisation, and performance-led strategy.",
     industryLabel: "INDUSTRY",
-    industryValue: "Education",
+    // industryValue: "Education",
     ctaText: "Call To Action",
     ctaLink: "/contact-us",
     image: "/imgs/growth-card-1-new.png",
@@ -225,7 +225,7 @@ export const growthBrandingStudioCards: StudioServiceCard[] = [
     description:
       "Brands built with clarity, consistency, and purpose. We help define positioning, identity, messaging, visual direction, and strategic foundations that make businesses easier to recognise and remember.",
     industryLabel: "INDUSTRY",
-    industryValue: "Education",
+    // industryValue: "Education",
     ctaText: "Call To Action",
     ctaLink: "/contact-us",
     image: "/imgs/digital-card-3.png",
@@ -241,7 +241,7 @@ export const growthBrandingStudioCards: StudioServiceCard[] = [
     description:
       "Campaigns designed around measurable business growth. We plan, launch, monitor, and optimise digital campaigns focused on qualified traffic, stronger leads, and better conversion.",
     industryLabel: "INDUSTRY",
-    industryValue: "Education",
+    // industryValue: "Education",
     ctaText: "Call To Action",
     ctaLink: "/contact-us",
     image: "/imgs/growth-card-2-new.png",
@@ -256,7 +256,7 @@ export const growthBrandingStudioCards: StudioServiceCard[] = [
     description:
       "Clear reporting that turns performance data into useful decisions. We help track what matters, understand user behaviour, and improve marketing, content, and platform performance over time.",
     industryLabel: "INDUSTRY",
-    industryValue: "Education",
+    // industryValue: "Education",
     ctaText: "Call To Action",
     ctaLink: "/contact-us",
     contentMaxWidth: 665,

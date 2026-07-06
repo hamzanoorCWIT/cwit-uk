@@ -38,7 +38,7 @@ export default async function AiAndThingsPage() {
       description:
         "We develop custom AI agents that support customers, automate tasks, access business knowledge, and improve day-to-day operations.",
       // industryLabel: "INDUSTRY",
-      industryValue: "Education",
+      // industryValue: "Education",
       ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/ai-card-1-new.png",
@@ -52,7 +52,7 @@ export default async function AiAndThingsPage() {
       description:
         "We build AI assistants that communicate naturally across websites, messaging platforms, and internal systems while delivering consistent customer experiences.",
       // industryLabel: "INDUSTRY",
-      industryValue: "Education",
+      // industryValue: "Education",
       ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/ai-card-2.png",
@@ -68,7 +68,7 @@ export default async function AiAndThingsPage() {
       description:
         "We help businesses identify AI opportunities, define practical implementation strategies, and introduce intelligent systems that deliver measurable outcomes.",
       // industryLabel: "INDUSTRY",
-      industryValue: "Education",
+      // industryValue: "Education",
       ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/digital-card-3-new.png",
@@ -85,7 +85,7 @@ export default async function AiAndThingsPage() {
       description:
         "We automate manual processes, approvals, reporting, and operational workflows using intelligent automation tailored to your business.",
       // industryLabel: "INDUSTRY",
-      industryValue: "Education",
+      // industryValue: "Education",
       ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/ai-card-3.png",

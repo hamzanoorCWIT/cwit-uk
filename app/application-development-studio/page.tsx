@@ -175,7 +175,7 @@ export default async function ApplicationDevelopmentStudioPage() {
       description:
         "We build custom web applications that automate processes, centralise information, and improve collaboration while remaining secure, scalable, and ready for future growth.",
       // industryLabel: "INDUSTRY",
-      industryValue: "Education",
+      // industryValue: "Education",
       ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/application-card-1.png",
@@ -190,7 +190,7 @@ export default async function ApplicationDevelopmentStudioPage() {
       description:
         "We create intuitive iOS and Android applications that connect businesses with customers and empower teams through seamless mobile experiences.",
       // industryLabel: "INDUSTRY",
-      industryValue: "Education",
+      // industryValue: "Education",
       ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/application-card-2-new.png",
@@ -206,7 +206,7 @@ export default async function ApplicationDevelopmentStudioPage() {
       description:
         "From internal business systems to customer portals, we develop enterprise platforms that improve productivity and support long-term digital transformation.",
       // industryLabel: "INDUSTRY",
-      industryValue: "Education",
+      // industryValue: "Education",
       ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/application-card-3-new.png",
@@ -222,7 +222,7 @@ export default async function ApplicationDevelopmentStudioPage() {
       description:
         "We connect CRMs, ERPs, payment gateways, cloud services, and third-party platforms to create seamless, intelligent business workflows.",
       // industryLabel: "INDUSTRY",
-      industryValue: "Education",
+      // industryValue: "Education",
       ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/application-card-4-new.png",
