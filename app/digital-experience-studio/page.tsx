@@ -160,7 +160,7 @@ export default async function DigitalExperienceStudioPages() {
       description:
         "We design and develop custom websites that balance beautiful design with performance, usability, and scalability. Every website is built around your business objectives, helping visitors become customers while creating a strong foundation for future growth.",
       // industryLabel: "INDUSTRY",
-      industryValue: "Education",
+      // industryValue: "Education",
       ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/digital-card-1-new.png",
@@ -176,7 +176,7 @@ export default async function DigitalExperienceStudioPages() {
       description:
         "From boutique online stores to enterprise ecommerce platforms, we build secure, scalable shopping experiences that increase conversions while making day-to-day management simple for your team.",
       // industryLabel: "INDUSTRY",
-      industryValue: "Education",
+      // industryValue: "Education",
       ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/digital-card-2-new.png",
@@ -193,7 +193,7 @@ export default async function DigitalExperienceStudioPages() {
       description:
         "Whether it's WordPress, a headless CMS, or a custom content platform, we build flexible systems and integrate the tools your business relies on to keep everything connected.",
       // industryLabel: "INDUSTRY",
-      industryValue: "Education",
+      // industryValue: "Education",
       ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/digital-card-3-new.png",
@@ -211,7 +211,7 @@ export default async function DigitalExperienceStudioPages() {
         "Thoughtful user experience and interface design transform complex interactions into intuitive journeys. We create interfaces that are accessible, engaging, and designed around the way people naturally browse, interact, and make decisions.",
       contentMaxWidth: 665,
       // industryLabel: "INDUSTRY",
-      industryValue: "Education",
+      // industryValue: "Education",
       ctaText: "Get In Touch",
       ctaLink: "/contact-us",
       image: "/imgs/digital-card-4-new.png",

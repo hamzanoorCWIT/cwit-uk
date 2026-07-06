@@ -1,28 +1,19 @@
 "use client";
 
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import type { HomeClientLogo } from "@/app/lib/home-normalize";
 import styles from "./FigmaHomeOffers.module.css";
 
-const clientLogos = [
-  { src: "/figma-home/clients/marriott-new.png", alt: "Marriott" },
-  { src: "/figma-home/clients/joyalukkas-new.png", alt: "Joyalukkas" },
-  { src: "/figma-home/clients/synthite-new.png", alt: "Synthite" },
-  { src: "/figma-home/clients/alyasra-fashion-new.png", alt: "Alyasra Fashion" },
-  { src: "/figma-home/clients/geojit-new.png", alt: "Geojit" },
-  { src: "/figma-home/clients/middlesex-university-dubai-new.png", alt: "Middlesex University Dubai" },
-  { src: "/figma-home/clients/al-qatami-group-new.png", alt: "Al-Qatami Group" },
-  { src: "/figma-home/clients/etihad-rail-new.png", alt: "Etihad Rail" },
-  { src: "/figma-home/clients/agappe-new.png", alt: "Agappe" },
-  { src: "/figma-home/clients/landmark-group-new.png", alt: "Landmark Group" },
-] as const;
+type Logo = HomeClientLogo;
 
-const rowSplitIndex = Math.ceil(clientLogos.length / 2);
-const topRowLogos = clientLogos.slice(0, rowSplitIndex);
-const bottomRowLogos = clientLogos.slice(rowSplitIndex);
+function splitLogoRows(logos: Logo[]) {
+  const rowSplitIndex = Math.ceil(logos.length / 2);
+  return {
+    topRowLogos: logos.slice(0, rowSplitIndex),
+    bottomRowLogos: logos.slice(rowSplitIndex),
+  };
+}
 
-type Logo = (typeof clientLogos)[number];
-
-/** Same px/s for every row — keeps motion slow and consistent. */
 const MARQUEE_SPEED_PX_PER_SEC = 90;
 
 function repeatLogos(logos: readonly Logo[], times: number) {
@@ -115,7 +106,15 @@ function ClientLogoRow({ logos }: { logos: readonly Logo[] }) {
   );
 }
 
-export default function FigmaHomeClientLogos() {
+type FigmaHomeClientLogosProps = {
+  logos?: HomeClientLogo[];
+};
+
+export default function FigmaHomeClientLogos({ logos = [] }: FigmaHomeClientLogosProps) {
+  if (!logos.length) return null;
+
+  const { topRowLogos, bottomRowLogos } = splitLogoRows(logos);
+
   return (
     <div className={styles.clientLogos} aria-label="Client logos">
       <div className={styles.clientLogosRows}>
