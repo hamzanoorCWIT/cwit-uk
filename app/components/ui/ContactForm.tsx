@@ -18,6 +18,7 @@ interface ContactFormProps {
   submitButtonText?: string;
   successMessage?: string;
   fields?: ContactFormFieldConfig[];
+  theme?: "banner" | "light";
 }
 
 type ContactFieldName = "fullName" | "email" | "phone" | "company" | "message";
@@ -42,6 +43,7 @@ export default function ContactForm({
   submitButtonText = DEFAULT_CONTACT_SUBMIT_BUTTON_TEXT,
   successMessage = DEFAULT_CONTACT_SUCCESS_MESSAGE,
   fields,
+  theme = "banner",
 }: ContactFormProps) {
   const formRef = useRef<HTMLFormElement>(null);
   const inputRefs = useRef<(HTMLInputElement | HTMLTextAreaElement | HTMLDivElement | null)[]>([]);
@@ -210,26 +212,55 @@ export default function ContactForm({
     return null;
   }
 
+  const isLight = theme === "light";
+  const inputClass = isLight
+    ? "w-full min-h-[61px] px-[30px] py-5 rounded-[10px] bg-white text-[#374151] placeholder:text-[#374151] border-0 text-[20px] focus:outline-none focus:shadow-[0_0_0_2px_#1e3a8a] transition-shadow"
+    : "w-full h-[42px] md:h-[62px] px-4 py-4 md:px-6 md:py-4 rounded-full bg-[#1a1a1a52] text-white placeholder:text-white placeholder:text-[16px] md:placeholder:text-[20px] border focus:outline-none transition-colors text-sm md:text-base";
+  const inputBorderClass = isLight
+    ? ""
+    : "border-[#4E4E4E] focus:border-[#00d4aa]";
+  const inputErrorClass = isLight ? "shadow-[0_0_0_2px_#ef4444]" : "border-red-500";
+  const textareaClass = isLight
+    ? "w-full min-h-[190px] px-[30px] py-5 rounded-[10px] bg-white text-[#374151] placeholder:text-[#374151] border-0 text-[20px] focus:outline-none focus:shadow-[0_0_0_2px_#1e3a8a] transition-shadow resize-y"
+    : "w-full h-[130px] md:h-[190px] px-4 py-4 md:px-6 md:py-4 rounded-[30px] bg-[#1a1a1a52] text-white placeholder:text-white placeholder:text-[16px] md:placeholder:text-[20px] border focus:outline-none transition-colors resize-none text-sm md:text-base";
+  const statusSuccessClass = isLight
+    ? "bg-[#00d4aa]/15 text-[#047857] border border-[#00d4aa]/30"
+    : "bg-[#00d4aa]/20 text-[#00d4aa] border border-[#00d4aa]/30";
+  const statusErrorClass = isLight
+    ? "bg-red-50 text-red-600 border border-red-200"
+    : "bg-red-500/20 text-red-400 border border-red-500/30";
+  const gridClass = isLight
+    ? "grid grid-cols-1 gap-4"
+    : "grid grid-cols-1 gap-5 md:gap-6 lg:grid-cols-2 xl:grid-cols-1";
+
   return (
     <form
       ref={formRef}
       onSubmit={handleSubmit}
-      className={`grid grid-cols-1 gap-5 md:gap-6 lg:grid-cols-2 xl:grid-cols-1 ${className}`}
+      className={`${gridClass} ${className}`}
     >
       {visibleFields.map((field, index) => {
         const placeholderText = withRequiredIndicator(field.placeholder, field.required) || "";
 
         if (field.name === "message") {
           return (
-            <div key={field.name} className="lg:col-span-2 xl:col-span-1">
+            <div key={field.name} className={isLight ? "" : "lg:col-span-2 xl:col-span-1"}>
               <textarea
                 ref={(el) => { inputRefs.current[index] = el; }}
                 name="message"
                 value={formData.message}
                 onChange={handleInputChange}
                 placeholder={placeholderText}
-                rows={4}
-                className={`w-full h-[130px] md:h-[190px] px-4 py-4 md:px-6 md:py-4 rounded-[30px] bg-[#1a1a1a52] text-white placeholder:text-white placeholder:text-[16px] md:placeholder:text-[20px] border focus:outline-none transition-colors resize-none text-sm md:text-base ${errors.message ? "border-red-500" : "border-[#4E4E4E] focus:border-[#00d4aa]"}`}
+                rows={isLight ? undefined : 4}
+                className={`${textareaClass} ${
+                  errors.message
+                    ? isLight
+                      ? inputErrorClass
+                      : "border-red-500"
+                    : isLight
+                      ? ""
+                      : "border-[#4E4E4E] focus:border-[#00d4aa]"
+                }`}
                 disabled={isSubmitting}
               />
               {errors.message && <p className="text-red-500 text-xs mt-1 ml-4">{errors.message}</p>}
@@ -258,12 +289,12 @@ export default function ContactForm({
               value={value}
               onChange={handleInputChange}
               placeholder={placeholderText}
-              className={`w-full h-[42px] md:h-[62px] px-4 py-4 md:px-6 md:py-4 rounded-full bg-[#1a1a1a52] text-white placeholder:text-white placeholder:text-[16px] md:placeholder:text-[20px] border focus:outline-none transition-colors text-sm md:text-base ${
+              className={`${inputClass} ${
                 needsValidationStyle
                   ? error
-                    ? "border-red-500"
-                    : "border-[#4E4E4E] focus:border-[#00d4aa]"
-                  : "border-[#4E4E4E] focus:border-[#00d4aa]"
+                    ? inputErrorClass
+                    : inputBorderClass
+                  : inputBorderClass
               }`}
               disabled={isSubmitting}
             />
@@ -306,10 +337,8 @@ export default function ContactForm({
       {/* Status Message */}
       {submitStatus.type && (
         <div
-          className={`px-4 py-3 rounded-lg text-sm lg:col-span-2 xl:col-span-1 ${
-            submitStatus.type === "success"
-              ? "bg-[#00d4aa]/20 text-[#00d4aa] border border-[#00d4aa]/30"
-              : "bg-red-500/20 text-red-400 border border-red-500/30"
+          className={`px-4 py-3 rounded-lg text-sm ${isLight ? "" : "lg:col-span-2 xl:col-span-1"} ${
+            submitStatus.type === "success" ? statusSuccessClass : statusErrorClass
           }`}
         >
           {submitStatus.message}
@@ -317,9 +346,12 @@ export default function ContactForm({
       )}
 
       {/* Submit Button */}
-      <div ref={(el) => { inputRefs.current[visibleFields.length] = el; }} className="mt-2 md:mt-4 lg:col-span-2 xl:col-span-1">
+      <div
+        ref={(el) => { inputRefs.current[visibleFields.length] = el; }}
+        className={isLight ? "mt-2" : "mt-2 md:mt-4 lg:col-span-2 xl:col-span-1"}
+      >
         <CallToActionButton type="submit" variant="shiny" disabled={isSubmitting}>
-          {isSubmitting ? "SENDING..." : submitButtonText}
+          {isSubmitting ? "SENDING..." : submitButtonText || "SEND MESSAGE"}
         </CallToActionButton>
       </div>
     </form>
