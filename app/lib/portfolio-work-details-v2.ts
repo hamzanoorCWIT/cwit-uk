@@ -1,9 +1,15 @@
 import { normalizeDescriptionHtml } from "@/app/lib/cms-description-html";
 import type { SliderCard } from "@/app/components/ui/HorizontalScrollSlider";
 import type { PortfolioBySlug, PortfolioDetailsFields } from "@/app/lib/our-work-api";
-import { resolveImageUrl, extractPortfolioDetails } from "@/app/lib/our-work-api";
+import { resolveImageUrl, extractPortfolioDetails, resolveMediaVideoUrl } from "@/app/lib/our-work-api";
 
 export type WorkDetailsV2Metric = { title: string; value: string };
+
+export type WorkDetailsV2Testimonial = {
+  quoteHtml: string;
+  author: string;
+  role: string;
+};
 
 export type WorkDetailsV2RelatedItem = {
   title: string;
@@ -20,15 +26,21 @@ export type WorkDetailsV2ViewModel = {
   deliverablesText: string;
   platformsText: string;
   heroImage?: string;
+  heroVideoSrc?: string;
+  heroImageMobile?: string;
+  heroVideoSrcMobile?: string;
   heroAlt: string;
   storyTitle: string;
   storyHtml: string;
   chips: string[];
   metrics: WorkDetailsV2Metric[];
   featureImage?: string;
+  featureVideoSrc?: string;
+  featureImageMobile?: string;
+  featureVideoSrcMobile?: string;
   featureAlt: string;
   showcaseCards: SliderCard[];
-  testimonial?: { quoteHtml: string; author: string; role: string };
+  testimonials: WorkDetailsV2Testimonial[];
   contactHeadingSub: string;
   contactHeadingMain: string;
   relatedWork: WorkDetailsV2RelatedItem[];
@@ -244,11 +256,36 @@ export function normalizeWorkDetailsV2(
 
   const heroImage =
     resolveImageUrl(pd?.backgroundImage?.node?.sourceUrl) ??
-    resolveImageUrl(pd?.heroBackgroundImage?.node?.sourceUrl);
+    resolveImageUrl(pd?.backgroundImage?.node?.mediaItemUrl) ??
+    resolveImageUrl(pd?.heroBackgroundImage?.node?.sourceUrl) ??
+    resolveImageUrl(pd?.heroBackgroundImage?.node?.mediaItemUrl);
+
+  const heroVideoSrc =
+    resolveMediaVideoUrl(pd?.heroVideoUrl) ?? resolveMediaVideoUrl(pd?.heroVideo);
+
+  const heroImageMobile =
+    resolveImageUrl(pd?.heroImageMobile?.node?.sourceUrl) ??
+    resolveImageUrl(pd?.heroImageMobile?.node?.mediaItemUrl);
+
+  const heroVideoSrcMobile =
+    resolveMediaVideoUrl(pd?.heroVideoMobileUrl) ??
+    resolveMediaVideoUrl(pd?.heroVideoMobile);
 
   const featureImage =
     resolveImageUrl(pd?.fullWidthBackgroundImage?.node?.sourceUrl) ??
+    resolveImageUrl(pd?.fullWidthBackgroundImage?.node?.mediaItemUrl) ??
     resolveImageUrl(pd?.stayImage?.node?.sourceUrl ?? pd?.stayImage?.node?.mediaItemUrl);
+
+  const featureVideoSrc =
+    resolveMediaVideoUrl(pd?.featureVideoUrl) ?? resolveMediaVideoUrl(pd?.featureVideo);
+
+  const featureImageMobile =
+    resolveImageUrl(pd?.featureImageMobile?.node?.sourceUrl) ??
+    resolveImageUrl(pd?.featureImageMobile?.node?.mediaItemUrl);
+
+  const featureVideoSrcMobile =
+    resolveMediaVideoUrl(pd?.featureVideoMobileUrl) ??
+    resolveMediaVideoUrl(pd?.featureVideoMobile);
 
   const metrics = (pd?.performanceMetrics ?? [])
     .filter(Boolean)
@@ -263,7 +300,13 @@ export function normalizeWorkDetailsV2(
     .filter(Boolean) as string[];
 
   const testimonials = (pd?.testimonials ?? []) as ExtendedTestimonial[];
-  const firstTestimonial = testimonials.find((item) => item?.testimonialText?.trim());
+  const mappedTestimonials: WorkDetailsV2Testimonial[] = testimonials
+    .filter((item) => item?.testimonialText?.trim())
+    .map((item) => ({
+      quoteHtml: asHtml(item.testimonialText!),
+      author: item.testimonialAuthor?.trim() || "Client",
+      role: item.testimonialRole?.trim() || "",
+    }));
 
   const relatedFromCms = mapRelatedWorkItems(pd);
 
@@ -286,28 +329,30 @@ export function normalizeWorkDetailsV2(
       joinNames(pd?.servicesList, "serviceName") ||
       "",
     heroImage,
+    heroVideoSrc,
+    heroImageMobile,
+    heroVideoSrcMobile,
     heroAlt:
       pd?.backgroundImage?.node?.altText?.trim() ||
       pd?.heroBackgroundImage?.node?.altText?.trim() ||
+      pd?.heroImageMobile?.node?.altText?.trim() ||
       portfolioTitle,
     storyTitle: pd?.industryTitle?.trim() || pd?.deliveredTitle?.trim() || "Project Story",
     storyHtml,
     chips,
     metrics,
     featureImage,
+    featureVideoSrc,
+    featureImageMobile,
+    featureVideoSrcMobile,
     featureAlt:
       pd?.fullWidthBackgroundImageAlt?.trim() ||
       pd?.fullWidthBackgroundImage?.node?.altText?.trim() ||
+      pd?.featureImageMobile?.node?.altText?.trim() ||
       pd?.stayImage?.node?.altText?.trim() ||
       portfolioTitle,
     showcaseCards: mapShowcaseCards(pd),
-    testimonial: firstTestimonial?.testimonialText?.trim()
-      ? {
-          quoteHtml: asHtml(firstTestimonial.testimonialText),
-          author: firstTestimonial.testimonialAuthor?.trim() || "Client",
-          role: firstTestimonial.testimonialRole?.trim() || "",
-        }
-      : undefined,
+    testimonials: mappedTestimonials,
     contactHeadingSub:
       pd?.contactHeadingSub?.trim() || "Efficient, Scalable, Reliable",
     contactHeadingMain: pd?.contactHeadingMain?.trim() || "Let's talk!",
