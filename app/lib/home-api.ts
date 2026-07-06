@@ -168,10 +168,26 @@ const HOME_PAGE_FIELDS_FRAGMENT = `
       }
     }
   }
-  clientsLogo {
-    node {
-      sourceUrl
-      altText
+  clientLogos {
+    logoName
+    logoImage {
+      node {
+        sourceUrl
+        altText
+      }
+    }
+  }
+  homeTestimonials {
+    testimonialQuote
+    testimonialAuthor
+    testimonialRole
+    testimonialCompany
+    highlightCompany
+    testimonialImage {
+      node {
+        sourceUrl
+        altText
+      }
     }
   }
   blogsSectionTitle
@@ -252,6 +268,7 @@ const HOME_PAGE_FIELDS_FRAGMENT_LEGACY = `
     }
   }
   showcaseHeadline
+  showcaseDescription
   showcaseCards {
     cardType
     title
@@ -332,10 +349,26 @@ const HOME_PAGE_FIELDS_FRAGMENT_LEGACY = `
       }
     }
   }
-  clientsLogo {
-    node {
-      sourceUrl
-      altText
+  clientLogos {
+    logoName
+    logoImage {
+      node {
+        sourceUrl
+        altText
+      }
+    }
+  }
+  homeTestimonials {
+    testimonialQuote
+    testimonialAuthor
+    testimonialRole
+    testimonialCompany
+    highlightCompany
+    testimonialImage {
+      node {
+        sourceUrl
+        altText
+      }
     }
   }
   blogsSectionTitle
@@ -606,10 +639,26 @@ export const GET_HOME_PAGE_BY_URI = `
             }
           }
         }
-        clientsLogo {
-          node {
-            sourceUrl
-            altText
+        clientLogos {
+          logoName
+          logoImage {
+            node {
+              sourceUrl
+              altText
+            }
+          }
+        }
+        homeTestimonials {
+          testimonialQuote
+          testimonialAuthor
+          testimonialRole
+          testimonialCompany
+          highlightCompany
+          testimonialImage {
+            node {
+              sourceUrl
+              altText
+            }
           }
         }
         blogsSectionTitle
@@ -760,6 +809,7 @@ const GET_HOME_PAGE_BY_URI_LEGACY = `
         showcaseBeforeImage { node { sourceUrl altText } }
         showcaseLogoImage { node { sourceUrl altText } }
         showcaseHeadline
+        showcaseDescription
         showcaseCards { cardType title subtitle description image { node { sourceUrl altText } } backgroundClass textColorClass }
         homeStudios { title description video { node { sourceUrl mediaItemUrl } } videoUrl link buttonText }
         homeGenaiSection { heading paragraph video { node { sourceUrl mediaItemUrl } } genaiVideoUrl ctaText ctaLink }
@@ -803,7 +853,8 @@ const GET_HOME_PAGE_BY_URI_LEGACY = `
             }
           }
         }
-        clientsLogo { node { sourceUrl altText } }
+        clientLogos { logoName logoImage { node { sourceUrl altText } } }
+        homeTestimonials { testimonialQuote testimonialAuthor testimonialRole testimonialCompany highlightCompany testimonialImage { node { sourceUrl altText } } }
         blogsSectionTitle
         homeBlogs { category title description image { node { sourceUrl altText } } link buttonText buttonLink }
         accordionTitle accordionItems { faqTitle faqContent }
@@ -961,6 +1012,7 @@ const GET_HOME_PAGE_BY_URI_WITH_SELECTED_BLOGS = `
           }
         }
         showcaseHeadline
+        showcaseDescription
         showcaseCards {
           cardType
           title
@@ -1041,10 +1093,26 @@ const GET_HOME_PAGE_BY_URI_WITH_SELECTED_BLOGS = `
             }
           }
         }
-        clientsLogo {
-          node {
-            sourceUrl
-            altText
+        clientLogos {
+          logoName
+          logoImage {
+            node {
+              sourceUrl
+              altText
+            }
+          }
+        }
+        homeTestimonials {
+          testimonialQuote
+          testimonialAuthor
+          testimonialRole
+          testimonialCompany
+          highlightCompany
+          testimonialImage {
+            node {
+              sourceUrl
+              altText
+            }
           }
         }
         blogsSectionTitle
@@ -1894,7 +1962,20 @@ export type HomePageFields = {
   } | null;
   homeFeaturedPortfolios?: { nodes?: (HomeFeaturedPortfolio | null)[] } | null;
   featurePortfolioHome?: { nodes?: (HomeFeaturedPortfolio | null)[] } | null;
+  clientLogos?: Array<{
+    logoName?: string | null;
+    logoImage?: { node?: { sourceUrl?: string; altText?: string | null } } | null;
+  } | null> | null;
+  /** @deprecated Legacy single composite clients image */
   clientsLogo?: { node?: { sourceUrl?: string; altText?: string | null } } | null;
+  homeTestimonials?: Array<{
+    testimonialQuote?: string | null;
+    testimonialAuthor?: string | null;
+    testimonialRole?: string | null;
+    testimonialCompany?: string | null;
+    highlightCompany?: boolean | null;
+    testimonialImage?: { node?: { sourceUrl?: string; altText?: string | null } } | null;
+  } | null> | null;
   blogsSectionTitle?: string | null;
   /** Selected blogs from Home Page ACF > Blogs Section (when not using separate Home Blogs Section Fields group). */
   homeBlogsSelectedPosts?: {
@@ -2458,6 +2539,8 @@ export async function fetchHomePageByUri(
           m.includes('showcaseBeforeImage') ||
           m.includes('showcaseLogoImage') ||
           m.includes('showcaseDescription') ||
+          m.includes('clientLogos') ||
+          m.includes('homeTestimonials') ||
           m.includes('featuredImage') ||
           m.includes('categories')
         );

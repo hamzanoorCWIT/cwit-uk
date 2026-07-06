@@ -110,8 +110,29 @@ export type HomeOurWorkProps = {
   items?: HomeOurWorkItem[];
 };
 
+export type HomeClientLogo = {
+  src: string;
+  alt: string;
+};
+
 export type HomeOurClientsProps = {
+  logos: HomeClientLogo[];
+  /** Legacy single composite image (old home layout). */
   logoSrc?: string;
+};
+
+export type HomeTestimonialItem = {
+  image: string;
+  imageAlt: string;
+  quote: string;
+  author: string;
+  role: string;
+  company?: string;
+  companyEm?: boolean;
+};
+
+export type HomeTestimonialsProps = {
+  testimonials: HomeTestimonialItem[];
 };
 
 export type HomeBlogItem = {
@@ -642,8 +663,52 @@ export function normalizeOurWork(fields: HomePageFields | null): HomeOurWorkProp
 }
 
 export function normalizeOurClients(fields: HomePageFields | null): HomeOurClientsProps {
-  const url = getImageUrl(fields?.clientsLogo as { node?: { sourceUrl?: string; altText?: string | null } });
-  return { logoSrc: url };
+  const logos: HomeClientLogo[] = (fields?.clientLogos ?? [])
+    .filter(Boolean)
+    .map((item) => {
+      const src = getImageUrl(item?.logoImage as { node?: { sourceUrl?: string; altText?: string | null } });
+      if (!src?.trim()) return null;
+      const alt =
+        item?.logoName?.trim() ||
+        (item?.logoImage as { node?: { altText?: string | null } } | undefined)?.node?.altText?.trim() ||
+        "Client logo";
+      return { src, alt };
+    })
+    .filter((item): item is HomeClientLogo => Boolean(item));
+
+  return { logos };
+}
+
+export function normalizeHomeTestimonials(fields: HomePageFields | null): HomeTestimonialsProps {
+  const testimonials = (fields?.homeTestimonials ?? [])
+    .filter(Boolean)
+    .map((item): HomeTestimonialItem | null => {
+      const quote = item?.testimonialQuote?.trim();
+      const author = item?.testimonialAuthor?.trim();
+      const image = getImageUrl(
+        item?.testimonialImage as { node?: { sourceUrl?: string; altText?: string | null } }
+      );
+      if (!quote || !author || !image?.trim()) return null;
+
+      const imageAlt =
+        (item?.testimonialImage as { node?: { altText?: string | null } } | undefined)?.node?.altText?.trim() ||
+        `${author} testimonial photo`;
+
+      const entry: HomeTestimonialItem = {
+        image,
+        imageAlt,
+        quote,
+        author,
+        role: item?.testimonialRole?.trim() || "",
+        companyEm: Boolean(item?.highlightCompany),
+      };
+      const company = item?.testimonialCompany?.trim();
+      if (company) entry.company = company;
+      return entry;
+    })
+    .filter((item): item is HomeTestimonialItem => item != null);
+
+  return { testimonials };
 }
 
 // No default blogs – CMS-only content
