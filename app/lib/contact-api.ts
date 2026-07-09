@@ -3,8 +3,7 @@
  * Fetches ACF data for the Contact Us page.
  */
 
-const GRAPHQL_ENDPOINT =
-  process.env.NEXT_PUBLIC_WP_GRAPHQL_URL || "http://cwitmain.local/graphql";
+import { getWordPressGraphqlEndpoint } from "@/app/lib/wordpress-graphql";
 
 export const CONTACT_PAGE_URI =
   process.env.NEXT_PUBLIC_CONTACT_PAGE_URI || "/contact-us/";
@@ -94,7 +93,7 @@ async function fetchContactFormSettingsFields(): Promise<string[]> {
         }
       `;
 
-      const res = await fetch(GRAPHQL_ENDPOINT, {
+      const res = await fetch(getWordPressGraphqlEndpoint(), {
         method: "POST",
         cache: "no-store",
         headers: { "Content-Type": "application/json" },
@@ -190,7 +189,7 @@ export async function fetchContactPage(
 ): Promise<GraphQLContactResponse> {
   const contactFormSettingsFields = await fetchContactFormSettingsFields();
   const query = buildContactPageQuery(contactFormSettingsFields);
-  const res = await fetch(GRAPHQL_ENDPOINT, {
+  const res = await fetch(getWordPressGraphqlEndpoint(), {
     method: "POST",
     cache: "no-store",
     headers: { "Content-Type": "application/json" },

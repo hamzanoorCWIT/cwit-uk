@@ -1,12 +1,14 @@
 /**
  * WordPress WPGraphQL API for Studio pages.
  * Fetches ACF data for Digital Experience, Growth & Branding, and Application Development studio pages.
+ *
+ * Optional ACF **URL** field on `studioBanner` (direct video file URLs — CDN or Cloudflare Stream):
+ * - `bannerVideoUrl` — preferred over Media `bannerVideo` when set
  */
 
-import { extractPortfolioDetails, resolveImageUrl } from "@/app/lib/our-work-api";
-
-const GRAPHQL_ENDPOINT =
-  process.env.NEXT_PUBLIC_WP_GRAPHQL_URL || "http://cwitmain.local/graphql";
+import { extractPortfolioDetails, resolveImageUrl, resolveMediaVideoUrl } from "@/app/lib/our-work-api";
+import { portfolioDetailPath } from "@/app/lib/portfolio-url";
+import { getWordPressGraphqlEndpoint } from "@/app/lib/wordpress-graphql";
 
 // -----------------------------------------------------------------------------
 // GraphQL Query
@@ -18,10 +20,14 @@ const STUDIO_PAGE_FIELDS_FRAGMENT = `
     bannerDescription
     bannerVideo {
       node {
-        mediaItemUrl
-        sourceUrl
+        ... on MediaItem {
+          mediaItemUrl
+          sourceUrl
+          link
+        }
       }
     }
+    bannerVideoUrl
     bannerBackgroundImage {
       node {
         sourceUrl
@@ -145,10 +151,14 @@ const STUDIO_PAGE_FIELDS_FRAGMENT_LEGACY = `
     bannerDescription
     bannerVideo {
       node {
-        mediaItemUrl
-        sourceUrl
+        ... on MediaItem {
+          mediaItemUrl
+          sourceUrl
+          link
+        }
       }
     }
+    bannerVideoUrl
     bannerBackgroundImage {
       node {
         sourceUrl
@@ -263,9 +273,24 @@ export const GET_STUDIO_PAGE_LEGACY = `
 export type StudioBanner = {
   bannerTitle?: string | null;
   bannerDescription?: string | null;
-  bannerVideo?: { node?: { mediaItemUrl?: string; sourceUrl?: string } } | null;
+  /** Media library upload (MediaItem) or plain URL string when ACF return format is URL. */
+  bannerVideo?:
+    | string
+    | { node?: { mediaItemUrl?: string; sourceUrl?: string; link?: string } }
+    | null;
+  /** Direct MP4/WebM URL (CDN / Cloudflare Stream). Preferred over `bannerVideo` when set. */
+  bannerVideoUrl?: string | null;
   bannerBackgroundImage?: { node?: { sourceUrl?: string; altText?: string | null } } | null;
 };
+
+/** Resolve studio banner video — URL field takes priority over media library upload. */
+export function resolveStudioBannerVideoUrl(
+  banner: StudioBanner | null | undefined
+): string | undefined {
+  return (
+    resolveMediaVideoUrl(banner?.bannerVideoUrl) ?? resolveMediaVideoUrl(banner?.bannerVideo)
+  );
+}
 
 export type StudioCarouselCard = {
   title?: string | null;
@@ -367,7 +392,7 @@ export type GraphQLStudioResponse = {
 // -----------------------------------------------------------------------------
 
 export async function fetchStudioPage(id: number | string): Promise<GraphQLStudioResponse> {
-  const res = await fetch(GRAPHQL_ENDPOINT, {
+  const res = await fetch(getWordPressGraphqlEndpoint(), {
     method: "POST",
     cache: "no-store",
     headers: { "Content-Type": "application/json" },
@@ -384,7 +409,7 @@ export async function fetchStudioPage(id: number | string): Promise<GraphQLStudi
     return json;
   }
 
-  const legacyRes = await fetch(GRAPHQL_ENDPOINT, {
+  const legacyRes = await fetch(getWordPressGraphqlEndpoint(), {
     method: "POST",
     cache: "no-store",
     headers: { "Content-Type": "application/json" },
@@ -470,7 +495,7 @@ export function buildStudioOurWorkItems(fields: StudioPageFields | null): Studio
       resolveImageUrl(extractPortfolioDetails(portfolio)?.backgroundImage?.node?.sourceUrl) ||
       resolveImageUrl(portfolio.featuredImage?.node?.sourceUrl) ||
       "";
-    const link = portfolio.slug?.trim() ? `/portfolio/${portfolio.slug.trim()}` : undefined;
+    const link = portfolioDetailPath(portfolio.slug);
 
     const mainCategory = matchedOverride?.portfolioSubtitle?.trim() || undefined;
     const mainTitle = matchedOverride?.portfolioTitle?.trim() || baseTitle;

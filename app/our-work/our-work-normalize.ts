@@ -1,5 +1,6 @@
 import type { OurWorkListingPage } from "@/app/lib/our-work-api";
-import { resolveImageUrl, resolveVideoUrl, extractPortfolioDetails } from "@/app/lib/our-work-api";
+import { resolveImageUrl, resolveMediaVideoUrl, extractPortfolioDetails } from "@/app/lib/our-work-api";
+import { portfolioDetailPath } from "@/app/lib/portfolio-url";
 import type { OurWorkPageItem } from "@/app/our-work/our-work-types";
 import type { AccordionItem } from "@/app/components/sections/Accordion";
 
@@ -115,13 +116,9 @@ export function normalizeOurWorkPageData(
         alt: bgNode?.altText?.trim() || "Background",
       }
     : { src: "", alt: "" };
-  const rawBannerVideo =
-    bannerSection?.bannerVideo?.node?.sourceUrl?.trim() ||
-    bannerSection?.bannerVideo?.node?.mediaItemUrl?.trim() ||
-    "";
-  const bannerVideo = rawBannerVideo
-    ? resolveVideoUrl(rawBannerVideo) ?? rawBannerVideo
-    : undefined;
+  const bannerVideo =
+    resolveMediaVideoUrl(bannerSection?.bannerVideoUrl) ??
+    resolveMediaVideoUrl(bannerSection?.bannerVideo);
 
   const rawWorkItems = getRawWorkItems(workSection?.workItems);
 
@@ -141,7 +138,7 @@ export function normalizeOurWorkPageData(
             const baseImgUrl = bgImg?.node?.sourceUrl?.trim() ?? bgImg?.node?.mediaItemUrl?.trim();
             const industryTitle = portfolioDetails?.industryTitle?.trim();
             const industryCategory = industryTitle ? industryTitle.replace(/\s*,\s*/g, "\n") : undefined;
-            const link = slug ? "/portfolio/" + slug : "";
+            const link = portfolioDetailPath(slug) ?? "";
 
             const listing = node?.homePortfolioListing as Record<string, unknown> | null | undefined;
             const listingSubtitle = (listing?.portfolioListingSubtitle as string)?.trim();

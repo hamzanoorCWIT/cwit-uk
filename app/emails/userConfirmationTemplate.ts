@@ -1,3 +1,5 @@
+import { escapeHtml } from "@/app/lib/sanitize-cms-html";
+
 type UserConfirmationParams = {
   fullName: string;
 };
@@ -26,7 +28,7 @@ export function userConfirmationTemplate({
                   <tr>
                     <td style="padding:32px;">
                       <p style="font-size:15px; line-height:1.6;">
-                        Dear <strong>${fullName}</strong>,
+                        Dear <strong>${escapeHtml(fullName)}</strong>,
                       </p>
                       <p style="font-size:15px; line-height:1.6;">
                         Thank you for reaching out to us. We have received your message and our team will get back to you as soon as possible.

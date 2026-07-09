@@ -59,19 +59,22 @@ interface StudioServiceCardsProps {
   className?: string;
   /** From lg (1024px) up to this width (px), text overlaps the card image. */
   contentOverlapMaxWidth?: number;
+  /** When true, section uses a transparent background (e.g. home offer modal). */
+  transparentBackground?: boolean;
 }
 
 export default function StudioServiceCards({
   cards,
   className = "",
   contentOverlapMaxWidth,
+  transparentBackground = false,
 }: StudioServiceCardsProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const router = useRouter();
 
   useGSAP(
     () => {
-      if (!sectionRef.current) return;
+      if (transparentBackground || !sectionRef.current) return;
       const items = sectionRef.current.querySelectorAll(".studio-service-card");
       if (items.length) {
         gsap.fromTo(
@@ -93,7 +96,7 @@ export default function StudioServiceCards({
       }
     },
     sectionRef,
-    [cards]
+    [cards, transparentBackground]
   );
 
   if (!cards?.length) return null;
@@ -101,7 +104,9 @@ export default function StudioServiceCards({
   return (
     <section
       ref={sectionRef}
-      className={`relative bg-black overflow-hidden py-12 md:py-16 lg:py-20 ${className}`}
+      className={`relative overflow-hidden py-12 md:py-16 lg:py-20 ${
+        transparentBackground ? "bg-transparent" : "bg-black"
+      } ${className}`}
     >
       <div className="mx-auto flex w-full max-w-[1761px] flex-col gap-6 md:gap-12 px-6 sm:px-8 md:px-10 lg:px-12">
         {cards.map((card, i) => {

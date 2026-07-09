@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CallToActionButton from "../ui/CallToActionButton";
 import { SECTION_HEADING_CENTER_CLASS } from "./section-heading";
+import { CONTACT_FORM_FIELD_LIMITS } from "@/app/lib/contact-form-config";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -32,6 +33,7 @@ export default function ProjectContactForm({
     company: "",
     message: "",
   });
+  const [honeypot, setHoneypot] = useState("");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<{
@@ -147,7 +149,10 @@ export default function ProjectContactForm({
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          website: honeypot,
+        }),
       });
 
       const data = await response.json();
@@ -164,6 +169,7 @@ export default function ProjectContactForm({
           company: "",
           message: "",
         });
+        setHoneypot("");
         // Auto-hide success message after 5 seconds
         setTimeout(() => {
           setSubmitStatus({ type: null, message: "" });
@@ -220,6 +226,16 @@ export default function ProjectContactForm({
             onSubmit={handleSubmit}
             className="flex flex-col gap-6 md:gap-8"
           >
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+              className="absolute left-[-9999px] h-0 w-0 opacity-0 overflow-hidden"
+            />
             {/* Input Grid - 2x2 */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
               {/* Name Input */}
@@ -233,6 +249,7 @@ export default function ProjectContactForm({
                   value={formData.fullName}
                   onChange={handleInputChange}
                   placeholder="Name"
+                  maxLength={CONTACT_FORM_FIELD_LIMITS.fullName}
                   className={`w-full h-[50px] md:h-[60px] px-4 md:px-6 rounded-lg bg-[#1a1a1a] text-white placeholder:text-white placeholder:text-[14px] md:placeholder:text-[16px] border focus:outline-none transition-colors text-sm md:text-base ${errors.fullName
                       ? "border-red-500"
                       : "border-[#4E4E4E] focus:border-white"
@@ -257,6 +274,7 @@ export default function ProjectContactForm({
                   value={formData.email}
                   onChange={handleInputChange}
                   placeholder="Email"
+                  maxLength={CONTACT_FORM_FIELD_LIMITS.email}
                   className={`w-full h-[50px] md:h-[60px] px-4 md:px-6 rounded-lg bg-[#1a1a1a] text-white placeholder:text-white placeholder:text-[14px] md:placeholder:text-[16px] border focus:outline-none transition-colors text-sm md:text-base ${errors.email
                       ? "border-red-500"
                       : "border-[#4E4E4E] focus:border-white"
@@ -281,6 +299,7 @@ export default function ProjectContactForm({
                   value={formData.phone}
                   onChange={handleInputChange}
                   placeholder="Phone"
+                  maxLength={CONTACT_FORM_FIELD_LIMITS.phone}
                   className="w-full h-[50px] md:h-[60px] px-4 md:px-6 rounded-lg bg-[#1a1a1a] text-white placeholder:text-white placeholder:text-[14px] md:placeholder:text-[16px] border border-[#4E4E4E] focus:outline-none focus:border-white transition-colors text-sm md:text-base"
                   disabled={isSubmitting}
                 />
@@ -297,6 +316,7 @@ export default function ProjectContactForm({
                   value={formData.company}
                   onChange={handleInputChange}
                   placeholder="Company"
+                  maxLength={CONTACT_FORM_FIELD_LIMITS.company}
                   className={`w-full h-[50px] md:h-[60px] px-4 md:px-6 rounded-lg bg-[#1a1a1a] text-white placeholder:text-white placeholder:text-[14px] md:placeholder:text-[16px] border focus:outline-none transition-colors text-sm md:text-base ${errors.company
                       ? "border-red-500"
                       : "border-[#4E4E4E] focus:border-white"
@@ -322,6 +342,7 @@ export default function ProjectContactForm({
                 onChange={handleInputChange}
                 placeholder="Type your message here..."
                 rows={6}
+                maxLength={CONTACT_FORM_FIELD_LIMITS.message}
                 className={`w-full min-h-[150px] md:min-h-[180px] px-4 md:px-6 py-4 md:py-6 rounded-lg bg-[#1a1a1a] text-white placeholder:text-white placeholder:text-[14px] md:placeholder:text-[16px] border focus:outline-none transition-colors resize-none text-sm md:text-base ${errors.message
                     ? "border-red-500"
                     : "border-[#4E4E4E] focus:border-white"

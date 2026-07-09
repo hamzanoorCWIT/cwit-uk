@@ -42,6 +42,10 @@
   will-change: transform;
 }
 
+.carouselTrackNoTransition {
+  transition: none;
+}
+
 .card {
   position: relative;
   flex: 0 0 var(--card-width);
@@ -386,6 +390,7 @@
   .arrow,
   .indicator,
   .carouselTrack,
+  .carouselTrackNoTransition,
   .card {
     transition: none;
   }

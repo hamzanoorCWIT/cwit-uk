@@ -6,28 +6,28 @@ import DigitalExperienceBanner from "@/app/components/sections/DigitalExperience
 import StudioServiceCards, { StudioServiceCard } from "@/app/components/sections/StudioServiceCards";
 import FigmaHomeOurWork from "@/app/components/sections/FigmaHomeOurWork";
 import JsonLdScript from "@/app/components/seo/JsonLdScript";
-import Accordion from "../components/sections/Accordion";
+import Accordion from "@/app/components/sections/Accordion";
 import {
   buildStudioOurWorkItems,
   fetchStudioPage,
   getStudioOurWorkTitle,
   getStudioPageFields,
+  resolveStudioBannerVideoUrl,
 } from "@/app/lib/studio-api";
 import { mapWorkItemsToHomeOurWork } from "@/app/lib/our-work-map";
 import { resolveImageUrl } from "@/app/lib/our-work-api";
-import { fetchSeoByUri } from "@/app/lib/home-seo-api";
+import { fetchSeoByPageId } from "@/app/lib/home-seo-api";
 import { getJsonLdScriptContent, yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
 import type { CarouselCard } from "@/app/components/ui/Carousel";
 
 const PAGE_ID = 738;
-const GROWTH_BRANDING_STUDIO_URI = "/growth-branding-studio/";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
-    const seo = await fetchSeoByUri(GROWTH_BRANDING_STUDIO_URI);
+    const seo = await fetchSeoByPageId(PAGE_ID);
     return yoastSeoToMetadata(seo);
   } catch {
     return {};
@@ -88,7 +88,7 @@ function normalizeStudioParagraphs(html: string | null | undefined): string[] {
 export default async function GrowthBrandingStudioPage() {
   let jsonLd: string | null = null;
   try {
-    const seo = await fetchSeoByUri(GROWTH_BRANDING_STUDIO_URI);
+    const seo = await fetchSeoByPageId(PAGE_ID);
     jsonLd = getJsonLdScriptContent(seo);
   } catch {
     jsonLd = null;
@@ -104,9 +104,7 @@ export default async function GrowthBrandingStudioPage() {
 
   const bannerTitle = fields?.studioBanner?.bannerTitle || "";
   const bannerDescription = fields?.studioBanner?.bannerDescription || "";
-  const bannerVideoUrl =
-    fields?.studioBanner?.bannerVideo?.node?.mediaItemUrl ||
-    fields?.studioBanner?.bannerVideo?.node?.sourceUrl;
+  const bannerVideoSrc = resolveStudioBannerVideoUrl(fields?.studioBanner);
   const bannerBgUrl = fields?.studioBanner?.bannerBackgroundImage?.node?.sourceUrl;
   const fullBgUrl = fields?.studioFullBackgroundImage?.node?.sourceUrl;
   const carouselCards: CarouselCard[] = fields?.studioCarouselCards?.length
@@ -226,7 +224,8 @@ export default async function GrowthBrandingStudioPage() {
         title={renderBannerTitle(bannerTitle)}
         subtitle="Building Brands That Grow Digitally"
         description="We help businesses build stronger brands, improve visibility, and turn digital activity into measurable growth. From SEO and campaigns to identity, analytics, and reporting, our work connects brand clarity with performance."
-        videoSrc={bannerVideoUrl ? resolveImageUrl(bannerVideoUrl) : undefined}
+        videoSrc={bannerVideoSrc}
+        videoPosition="top-right"
         backgroundImage={
           resolvedBannerBg
             ? { src: resolvedBannerBg, alt: "Background" }

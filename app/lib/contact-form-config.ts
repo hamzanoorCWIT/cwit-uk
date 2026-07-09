@@ -3,6 +3,14 @@ import type { ContactFormFieldConfig } from "@/app/components/ui/ContactForm";
 export const DEFAULT_CONTACT_SUBMIT_BUTTON_TEXT = "";
 export const DEFAULT_CONTACT_SUCCESS_MESSAGE = "";
 
+export const CONTACT_FORM_FIELD_LIMITS = {
+  fullName: 120,
+  email: 254,
+  phone: 40,
+  company: 120,
+  message: 5000,
+} as const;
+
 export function trimString(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }

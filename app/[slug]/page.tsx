@@ -1,20 +1,15 @@
-import { renderPortfolioDetailPage } from "@/app/portfolio/renderPortfolioDetailPage";
+import { redirect } from "next/navigation";
 
-export default async function PortfolioPage({
+/** Legacy URL: /[slug] → /our-work/[slug] */
+export default async function LegacyRootPortfolioPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  return renderPortfolioDetailPage(slug);
+  const slugNorm = slug?.replace(/^\/+|\/+$/g, "").trim();
+  if (!slugNorm) {
+    redirect("/our-work");
+  }
+  redirect(`/our-work/${slugNorm}`);
 }
-
-/*
-  Legacy design (commented out — see PortfolioDetailLegacy.tsx):
-
-  import PortfolioDetailLegacy from "@/app/components/portfolio/PortfolioDetailLegacy";
-  import { fetchPortfolioBySlug } from "@/app/lib/our-work-api";
-
-  const res = await fetchPortfolioBySlug(slugNorm);
-  return <PortfolioDetailLegacy portfolio={res.data.portfolio} />;
-*/

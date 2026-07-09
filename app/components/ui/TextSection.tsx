@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { normalizeDescriptionHtml } from "@/app/lib/cms-description-html";
+import { sanitizeCmsHtml } from "@/app/lib/sanitize-cms-html";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -78,7 +79,9 @@ export default function TextSection({
           // For rich HTML blocks (lists, etc.) render raw HTML directly.
           // For plain text paragraphs, use normalizeDescriptionHtml to handle line-breaks.
           const htmlContent = isString
-            ? (hasBlockContent ? paragraph : normalizeDescriptionHtml(paragraph))
+            ? (hasBlockContent
+                ? sanitizeCmsHtml(paragraph, { rich: true })
+                : normalizeDescriptionHtml(paragraph))
             : undefined;
 
           return (

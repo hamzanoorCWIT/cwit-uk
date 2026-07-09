@@ -6,30 +6,28 @@ import DigitalExperienceBanner from "@/app/components/sections/DigitalExperience
 import StudioServiceCards, { StudioServiceCard } from "@/app/components/sections/StudioServiceCards";
 import FigmaHomeOurWork from "@/app/components/sections/FigmaHomeOurWork";
 import JsonLdScript from "@/app/components/seo/JsonLdScript";
-import Accordion from "../components/sections/Accordion";
-import OurClients from "../components/sections/OurClients";
+import Accordion from "@/app/components/sections/Accordion";
 import {
   buildStudioOurWorkItems,
   fetchStudioPage,
   getStudioOurWorkTitle,
   getStudioPageFields,
+  resolveStudioBannerVideoUrl,
 } from "@/app/lib/studio-api";
 import { mapWorkItemsToHomeOurWork } from "@/app/lib/our-work-map";
-import { fetchSiteSettings } from "@/app/lib/site-settings-api";
 import { resolveImageUrl } from "@/app/lib/our-work-api";
-import { fetchSeoByUri } from "@/app/lib/home-seo-api";
+import { fetchSeoByPageId } from "@/app/lib/home-seo-api";
 import { getJsonLdScriptContent, yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
 import type { CarouselCard } from "@/app/components/ui/Carousel";
 
-const PAGE_ID = 736;
-const APPLICATION_DEVELOPMENT_STUDIO_URI = "/application-development-studio/";
+const PAGE_ID = 734;
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
-    const seo = await fetchSeoByUri(APPLICATION_DEVELOPMENT_STUDIO_URI);
+    const seo = await fetchSeoByPageId(PAGE_ID);
     return yoastSeoToMetadata(seo);
   } catch {
     return {};
@@ -46,11 +44,11 @@ function renderBannerTitle(title: string) {
     explicitParts.length > 1
       ? explicitParts
       : (() => {
-          const words = title.trim().replace(/\s+/g, " ").split(" ").filter(Boolean);
-          if (words.length < 3) return explicitParts;
-          const splitIndex = words[1]?.toLowerCase() === "and" || words[1] === "&" ? 2 : 1;
-          return [words.slice(0, splitIndex).join(" "), words.slice(splitIndex).join(" ")];
-        })();
+        const words = title.trim().replace(/\s+/g, " ").split(" ").filter(Boolean);
+        if (words.length < 3) return explicitParts;
+        const splitIndex = words[1]?.toLowerCase() === "and" || words[1] === "&" ? 2 : 1;
+        return [words.slice(0, splitIndex).join(" "), words.slice(splitIndex).join(" ")];
+      })();
 
   if (parts.length <= 1) return <>{title}</>;
 
@@ -87,10 +85,10 @@ function normalizeStudioParagraphs(html: string | null | undefined): string[] {
     .filter(Boolean);
 }
 
-export default async function ApplicationDevelopmentStudioPage() {
+export default async function DigitalExperienceStudioPages() {
   let jsonLd: string | null = null;
   try {
-    const seo = await fetchSeoByUri(APPLICATION_DEVELOPMENT_STUDIO_URI);
+    const seo = await fetchSeoByPageId(PAGE_ID);
     jsonLd = getJsonLdScriptContent(seo);
   } catch {
     jsonLd = null;
@@ -106,63 +104,48 @@ export default async function ApplicationDevelopmentStudioPage() {
 
   const bannerTitle = fields?.studioBanner?.bannerTitle || "";
   const bannerDescription = fields?.studioBanner?.bannerDescription || "";
-  const bannerVideoUrl =
-    fields?.studioBanner?.bannerVideo?.node?.mediaItemUrl ||
-    fields?.studioBanner?.bannerVideo?.node?.sourceUrl;
+  const bannerVideoSrc = resolveStudioBannerVideoUrl(fields?.studioBanner);
   const bannerBgUrl = fields?.studioBanner?.bannerBackgroundImage?.node?.sourceUrl;
   const fullBgUrl = fields?.studioFullBackgroundImage?.node?.sourceUrl;
   const carouselCards: CarouselCard[] = fields?.studioCarouselCards?.length
     ? fields.studioCarouselCards
-        .filter(Boolean)
-        .map((card) => ({
-          type: "text" as const,
-          title: card?.title?.trim() || "",
-          subtitle: card?.subtitle?.trim() || undefined,
-          description: card?.description?.trim() || undefined,
-          marketInfo: card?.marketInfo?.trim() || undefined,
-          backgroundColor: card?.backgroundColor?.trim() || undefined,
-          textColor: card?.textColor?.trim() || undefined,
-        }))
-        .filter((card) => card.title || card.subtitle || card.description || card.marketInfo)
+      .filter(Boolean)
+      .map((card) => ({
+        type: "text" as const,
+        title: card?.title?.trim() || "",
+        subtitle: card?.subtitle?.trim() || undefined,
+        description: card?.description?.trim() || undefined,
+        marketInfo: card?.marketInfo?.trim() || undefined,
+        backgroundColor: card?.backgroundColor?.trim() || undefined,
+        textColor: card?.textColor?.trim() || undefined,
+      }))
+      .filter((card) => card.title || card.subtitle || card.description || card.marketInfo)
     : [];
   const introParagraphs = fields?.studioIntroParagraphs?.length
     ? fields.studioIntroParagraphs
-        .flatMap((item) => normalizeStudioParagraphs(item?.paragraph))
-        .filter((paragraph): paragraph is string => Boolean(paragraph))
+      .flatMap((item) => normalizeStudioParagraphs(item?.paragraph))
+      .filter((paragraph): paragraph is string => Boolean(paragraph))
     : [];
 
   const services = fields?.studioServiceDetails?.length
     ? fields.studioServiceDetails.map((s) => ({
-        title: s.title || "",
-        description: s.description || "",
-        services: s.bulletPoints?.filter(Boolean).map((bp) => bp?.text || "") || [],
-      }))
+      title: s.title || "",
+      description: s.description || "",
+      services: s.bulletPoints?.filter(Boolean).map((bp) => bp?.text || "") || [],
+    }))
     : [];
 
   const accordionTitle = fields?.studioAccordionTitle || "";
   const accordionItems = fields?.studioAccordionItems?.length
     ? fields.studioAccordionItems.map((item, i) => ({
-        id: i + 1,
-        title: item.faqTitle || "",
-        content: item.faqContent || "",
-      }))
+      id: i + 1,
+      title: item.faqTitle || "",
+      content: item.faqContent || "",
+    }))
     : undefined;
 
-  const showClients = fields?.studioShowClients !== false;
-
-  // Our Work — dynamic content from CMS (matching the digital-experience-studio page).
   const ourWorkTitle = getStudioOurWorkTitle(fields) || "";
   const ourWorkItems = mapWorkItemsToHomeOurWork(buildStudioOurWorkItems(fields));
-
-  let clientsLogoSrc: string | undefined;
-  if (showClients) {
-    try {
-      const site = await fetchSiteSettings();
-      clientsLogoSrc = site.header.logoSrc?.trim() || undefined;
-    } catch {
-      clientsLogoSrc = undefined;
-    }
-  }
 
   const resolvedBannerBg = bannerBgUrl ? resolveImageUrl(bannerBgUrl) : undefined;
   const resolvedFullBg = fullBgUrl ? resolveImageUrl(fullBgUrl) : undefined;
@@ -171,66 +154,73 @@ export default async function ApplicationDevelopmentStudioPage() {
   const studioDetailCards: StudioServiceCard[] = [
     {
       // yearLabel: "YEAR 2020",
-      title: "Web Application Development",
+      title: "Website Design & Development",
       description:
-        "We build custom web applications that automate processes, centralise information, and improve collaboration while remaining secure, scalable, and ready for future growth.",
+        "We design and develop custom websites that balance beautiful design with performance, usability, and scalability. Every website is built around your business objectives, helping visitors become customers while creating a strong foundation for future growth.",
       // industryLabel: "INDUSTRY",
       // industryValue: "Education",
       ctaText: "Get In Touch",
       ctaLink: "/contact-us",
-      image: "/imgs/application-card-1.png",
+      image: "/imgs/digital-card-1-new.png",
+      imageWidth: 820.45,
+      imageHeight: 549.69,
       contentMaxWidth: 665,
-      backgroundImage: "/imgs/application-card-bg.jpg",
-      // gradient: "linear-gradient(135deg, #1C1C20 0%, #0A0A0C 100%)",
+      backgroundImage: "/imgs/digital-card-bg.png",
       imagePosition: "right",
     },
     {
       // yearLabel: "YEAR 2020",
-      title: "Mobile Application Development",
+      title: "Ecommerce Solutions",
       description:
-        "We create intuitive iOS and Android applications that connect businesses with customers and empower teams through seamless mobile experiences.",
+        "From boutique online stores to enterprise ecommerce platforms, we build secure, scalable shopping experiences that increase conversions while making day-to-day management simple for your team.",
       // industryLabel: "INDUSTRY",
       // industryValue: "Education",
       ctaText: "Get In Touch",
       ctaLink: "/contact-us",
-      image: "/imgs/application-card-2-new.png",
-      imageHeight: 727,
+      image: "/imgs/digital-card-2-new.png",
+      imageWidth: 987,
+      imageHeight: 782,
       contentMaxWidth: 665,
-      backgroundImage: "/imgs/application-card-bg-2.jpg",
-      // gradient: "linear-gradient(135deg, #2F6BFF 0%, #1E4FD6 100%)",
+      backgroundImage: "/imgs/digital-card-2-bg.png",
+      gradient: "linear-gradient(135deg, #4F46E5 0%, #2E2A8F 100%)",
+      imagePosition: "left",
+    },
+    {
+      // yearLabel: "YEAR 2020",
+      title: "CMS & Integrations",
+      description:
+        "Whether it's WordPress, a headless CMS, or a custom content platform, we build flexible systems and integrate the tools your business relies on to keep everything connected.",
+      // industryLabel: "INDUSTRY",
+      // industryValue: "Education",
+      ctaText: "Get In Touch",
+      ctaLink: "/contact-us",
+      image: "/imgs/digital-card-3-new.png",
+      imageWidth: 1290,
+      imageHeight: 1090,
+      contentMaxWidth: 665,
+      imageVAlign: "center",
+      backgroundImage: "/imgs/digital-card-3-bg.png",
+      imagePosition: "left",
+    },
+    {
+      // yearLabel: "YEAR 2020",
+      title: "UI/UX, Design System",
+      description:
+        "Thoughtful user experience and interface design transform complex interactions into intuitive journeys. We create interfaces that are accessible, engaging, and designed around the way people naturally browse, interact, and make decisions.",
+      contentMaxWidth: 665,
+      // industryLabel: "INDUSTRY",
+      // industryValue: "Education",
+      ctaText: "Get In Touch",
+      ctaLink: "/contact-us",
+      image: "/imgs/digital-card-4-new.png",
+      imageWidth: 1239,
+      overlayImage: "/imgs/digtial-card-4-overlay.png",
+      overlayImageWidth: 1114.54,
+      overlayImageHeight: 927.1,
+      contentVAlign: "center",
+      backgroundImage: "/imgs/digital-card-4-bg.jpg",
+      // gradient: "linear-gradient(135deg, #2A2D3A 0%, #15171F 100%)",
       imagePosition: "right",
-    },
-    {
-      // yearLabel: "YEAR 2020",
-      title: "Enterprise Platforms",
-      description:
-        "From internal business systems to customer portals, we develop enterprise platforms that improve productivity and support long-term digital transformation.",
-      // industryLabel: "INDUSTRY",
-      // industryValue: "Education",
-      ctaText: "Get In Touch",
-      ctaLink: "/contact-us",
-      image: "/imgs/application-card-3-new.png",
-      imageHeight: 750,
-      imageFit: "cover",
-      contentMaxWidth: 665,
-      gradient: "#000000",
-      imagePosition: "left",
-    },
-    {
-      // yearLabel: "YEAR 2020",
-      title: "API & System Integrations",
-      description:
-        "We connect CRMs, ERPs, payment gateways, cloud services, and third-party platforms to create seamless, intelligent business workflows.",
-      // industryLabel: "INDUSTRY",
-      // industryValue: "Education",
-      ctaText: "Get In Touch",
-      ctaLink: "/contact-us",
-      image: "/imgs/application-card-4-new.png",
-      imageHeight: 750,
-      imageFit: "cover",
-      contentMaxWidth: 665,
-      gradient: "#000000",
-      imagePosition: "left",
     },
   ];
 
@@ -239,9 +229,10 @@ export default async function ApplicationDevelopmentStudioPage() {
       {jsonLd ? <JsonLdScript content={jsonLd} /> : null}
       <DigitalExperienceBanner
         title={renderBannerTitle(bannerTitle)}
-        subtitle="Building Digital Solutions for Growing Businesses"
-        description="We build scalable applications and systems that support real business operations. From mobile apps and e-commerce platforms to web applications, CRM, CMS, and cloud infrastructure, our work is focused on performance, reliability, and long-term usability."
-        videoSrc={bannerVideoUrl ? resolveImageUrl(bannerVideoUrl) : undefined}
+        subtitle="Digital Experiences That Inspire and Perform"
+        description="We design websites, interfaces, and digital journeys that feel clear, intuitive, and built around real user behaviour. From first impression to final interaction, every detail is shaped to support trust, usability, and long-term performance."
+        videoSrc={bannerVideoSrc}
+        videoPosition="top-right"
         backgroundImage={
           resolvedBannerBg
             ? { src: resolvedBannerBg, alt: "Background" }
@@ -258,7 +249,7 @@ export default async function ApplicationDevelopmentStudioPage() {
         <BackgroundImageSection
           backgroundImage={resolvedFullBg}
           alt="Background"
-          className="relative bg-black overflow-hidden h-[300px] md:min-h-[400px] lg:min-h-[500px] xl:min-h-[600px] 2xl:min-h-[700px] min-[1720px]:min-h-[500px]"
+          className="relative bg-black overflow-hidden h-[300px] md:h-[400px] lg:h-[500px] xl:h-[600px] 2xl:h-[700px]"
         />
       ) : null}
       {services.length > 0 &&
@@ -284,11 +275,10 @@ export default async function ApplicationDevelopmentStudioPage() {
           );
         })}
       */}
-      <StudioServiceCards cards={studioDetailCards} />
+      <StudioServiceCards cards={studioDetailCards} contentOverlapMaxWidth={1620} />
       {ourWorkItems.length > 0 && (
         <FigmaHomeOurWork titleOverride={ourWorkTitle} items={ourWorkItems} />
       )}
-      {showClients && clientsLogoSrc ? <OurClients logoSrc={clientsLogoSrc} /> : null}
       {accordionItems && accordionItems.length > 0 && (
         <Accordion title={accordionTitle} items={accordionItems} />
       )}

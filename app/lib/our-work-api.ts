@@ -1,39 +1,15 @@
 /**
  * WordPress WPGraphQL API for Our Work page and Portfolio (work details).
- * Set in .env.local: NEXT_PUBLIC_WP_GRAPHQL_URL=https://your-site.local/graphql
+ * GraphQL fetches use server-only WORDPRESS_GRAPHQL_URL when set.
+ *
+ * Optional ACF **URL** field on `ourWorkBannerSection`:
+ * - `bannerVideoUrl` — preferred over Media `bannerVideo` when set (CDN / Cloudflare Stream MP4)
  */
 
-const GRAPHQL_ENDPOINT =
-  process.env.NEXT_PUBLIC_WP_GRAPHQL_URL || "http://cwitmain.local/graphql";
+import { getWordPressGraphqlEndpoint } from "@/app/lib/wordpress-graphql";
+import { resolveImageUrl, toProxiedWordPressUploadUrl, pickDirectVideoFileUrl } from "@/app/lib/wp-media-url";
 
-             /** WordPress origin (e.g. http://cwitmain.local) for resolving relative image URLs */
-export function getWpOrigin(): string {
-  try {
-    const url = process.env.NEXT_PUBLIC_WP_GRAPHQL_URL || "http://cwitmain.local/graphql";
-    const u = new URL(url);
-    return u.origin;
-  } catch {
-    return "http://cwitmain.local";
-  }
-}
-
-/** Paths served from Next.js `public/` — keep site-relative, not WordPress origin. */
-const LOCAL_PUBLIC_PATH_PREFIXES = ["/imgs/", "/figma-home/", "/our-work-new/", "/images/"] as const;
-
-function isLocalPublicAssetPath(path: string): boolean {
-  return LOCAL_PUBLIC_PATH_PREFIXES.some((prefix) => path.startsWith(prefix));
-}
-
-/** Make image URL absolute; if it already has a protocol, return as-is */
-export function resolveImageUrl(url: string | undefined | null): string | undefined {
-  if (!url || typeof url !== "string") return undefined;
-  const trimmed = url.trim();
-  if (!trimmed) return undefined;
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  if (isLocalPublicAssetPath(trimmed)) return trimmed;
-  const origin = getWpOrigin();
-  return trimmed.startsWith("/") ? `${origin}${trimmed}` : `${origin}/${trimmed}`;
-}
+export { getWpOrigin, resolveImageUrl, toProxiedWordPressUploadUrl, pickDirectVideoFileUrl } from "@/app/lib/wp-media-url";
 
 /**
  * Multiple project type / year rows from the same ACF text fields: use one line per row in
@@ -142,7 +118,9 @@ export function getProjectInfoRowsForEducation(
  * YouTube/Vimeo page URLs are not supported here — those need an iframe embed.
  */
 export function resolveVideoUrl(url: string | undefined | null): string | undefined {
-  return resolveImageUrl(url);
+  const resolved = resolveImageUrl(url);
+  if (!resolved) return undefined;
+  return toProxiedWordPressUploadUrl(resolved) ?? resolved;
 }
 
 /** Resolve video URL from ACF MediaItem, plain URL string, or `{ node: { sourceUrl } }`. */
@@ -156,14 +134,31 @@ export function resolveMediaVideoUrl(raw: unknown): string | undefined {
 
   const value = raw as Record<string, unknown>;
   const node = value.node as Record<string, unknown> | undefined;
-  const url =
-    (node?.mediaItemUrl as string | undefined)?.trim() ||
-    (node?.sourceUrl as string | undefined)?.trim() ||
-    (value.mediaItemUrl as string | undefined)?.trim() ||
-    (value.sourceUrl as string | undefined)?.trim() ||
-    (value.url as string | undefined)?.trim();
+  const picked = pickDirectVideoFileUrl(
+    node?.mediaItemUrl as string | undefined,
+    node?.sourceUrl as string | undefined,
+    value.mediaItemUrl as string | undefined,
+    value.sourceUrl as string | undefined,
+    value.url as string | undefined,
+    node?.guid as string | undefined,
+    value.guid as string | undefined,
+    node?.link as string | undefined,
+    value.link as string | undefined
+  );
 
-  return url ? resolveVideoUrl(url) : undefined;
+  if (picked) return resolveVideoUrl(picked);
+
+  const file = value.file as Record<string, unknown> | undefined;
+  if (file) {
+    const fileUrl =
+      (file.mediaItemUrl as string | undefined)?.trim() ||
+      (file.sourceUrl as string | undefined)?.trim() ||
+      (file.url as string | undefined)?.trim() ||
+      (file.link as string | undefined)?.trim();
+    if (fileUrl) return resolveVideoUrl(fileUrl);
+  }
+
+  return undefined;
 }
 
 // -----------------------------------------------------------------------------
@@ -175,7 +170,6 @@ export const PORTFOLIO_DETAILS_INNER_FIELDS = `
   description
   overviewHeadline
   overviewHighlight
-  brandName
   brandLogo {
     node {
       sourceUrl
@@ -329,7 +323,6 @@ export type PortfolioDetailsFields = {
   description?: string | null;
   overviewHeadline?: string | null;
   overviewHighlight?: string | null;
-  brandName?: string | null;
   brandLogo?: { node?: { sourceUrl?: string | null; altText?: string | null } | null } | null;
   platforms?: string | null;
   backgroundImage?: {
@@ -504,10 +497,14 @@ export const GET_OUR_WORK_LISTING_PAGE = `
           }
           bannerVideo {
             node {
-              sourceUrl
-              mediaItemUrl
+              ... on MediaItem {
+                sourceUrl
+                mediaItemUrl
+                link
+              }
             }
           }
+          bannerVideoUrl
         }
         workItemsSection {
           workItems(first: 100) {
@@ -575,10 +572,14 @@ export const GET_OUR_WORK_LISTING_PAGE_LEGACY = `
           }
           bannerVideo {
             node {
-              sourceUrl
-              mediaItemUrl
+              ... on MediaItem {
+                sourceUrl
+                mediaItemUrl
+                link
+              }
             }
           }
+          bannerVideoUrl
         }
         workItemsSection {
           workItems(first: 100) {
@@ -814,7 +815,12 @@ export type OurWorkListingPage = {
         bannerBackgroundImage?: {
           node?: { sourceUrl?: string | null; mediaItemUrl?: string | null; altText?: string | null };
         } | null;
-        bannerVideo?: { node?: { sourceUrl?: string | null; mediaItemUrl?: string | null } } | null;
+        bannerVideo?:
+          | string
+          | { node?: { sourceUrl?: string | null; mediaItemUrl?: string | null; link?: string | null } }
+          | null;
+        /** Direct MP4/WebM URL (CDN / Cloudflare Stream). Preferred over `bannerVideo` when set. */
+        bannerVideoUrl?: string | null;
       } | null;
       workItemsSection?: {
         workItems?:
@@ -877,7 +883,7 @@ export async function fetchOurWorkListingPage(): Promise<
   const urisToTry = ["/our-work/", "our-work", "/our-work"];
   let lastRes: GraphQLResponse<OurWorkListingPage> = { data: undefined, errors: undefined };
   for (const uri of urisToTry) {
-    const res = await fetch(GRAPHQL_ENDPOINT, {
+    const res = await fetch(getWordPressGraphqlEndpoint(), {
       method: "POST",
       cache: "no-store",
       headers: { "Content-Type": "application/json" },
@@ -893,7 +899,7 @@ export async function fetchOurWorkListingPage(): Promise<
         String(e?.message || "").includes('Cannot query field "ourWorkPerPortfolioOverrides"')
       );
       if (hasUnknownOverridesField) {
-        const legacyRes = await fetch(GRAPHQL_ENDPOINT, {
+        const legacyRes = await fetch(getWordPressGraphqlEndpoint(), {
           method: "POST",
           cache: "no-store",
           headers: { "Content-Type": "application/json" },
@@ -916,7 +922,7 @@ export async function fetchOurWorkListingPage(): Promise<
 export async function fetchPortfoliosList(): Promise<
   GraphQLResponse<PortfoliosList>
 > {
-  const res = await fetch(GRAPHQL_ENDPOINT, {
+  const res = await fetch(getWordPressGraphqlEndpoint(), {
     method: "POST",
     cache: "no-store",
     headers: { "Content-Type": "application/json" },
@@ -942,7 +948,7 @@ export async function fetchFeaturedPortfoliosList(): Promise<
   GraphQLResponse<PortfoliosList>
 > {
   try {
-    const res = await fetch(GRAPHQL_ENDPOINT, {
+    const res = await fetch(getWordPressGraphqlEndpoint(), {
       method: "POST",
       cache: "no-store",
       headers: { "Content-Type": "application/json" },
@@ -974,7 +980,7 @@ export async function fetchPortfolioBySlug(
   slug: string
 ): Promise<GraphQLResponse<PortfolioBySlug>> {
   const normalizedSlug = slug.replace(/^\/+|\/+$/g, "") || slug;
-  const res = await fetch(GRAPHQL_ENDPOINT, {
+  const res = await fetch(getWordPressGraphqlEndpoint(), {
     method: "POST",
     cache: "no-store",
     headers: { "Content-Type": "application/json" },
@@ -984,6 +990,13 @@ export async function fetchPortfolioBySlug(
     }),
   });
   const json = (await res.json()) as GraphQLResponse<PortfolioBySlug>;
+
+  if (json.errors?.length && !json.data?.portfolio) {
+    console.error(
+      "[fetchPortfolioBySlug] GraphQL errors:",
+      json.errors.map((error) => error.message).join("; ")
+    );
+  }
 
   if (json.data?.portfolio) {
     json.data.portfolio = withFlattenedPortfolioDetails(json.data.portfolio);

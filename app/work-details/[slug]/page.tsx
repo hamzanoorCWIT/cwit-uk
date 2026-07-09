@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-/** Legacy URL: /work-details/[slug] → /portfolio/[slug] */
+/** Legacy URL: /work-details/[slug] → /our-work/[slug] */
 export default async function LegacyWorkDetailsSlugPage({
   params,
 }: {
@@ -11,5 +11,5 @@ export default async function LegacyWorkDetailsSlugPage({
   if (!slugNorm) {
     redirect("/our-work");
   }
-  redirect(`/portfolio/${slugNorm}`);
+  redirect(`/our-work/${slugNorm}`);
 }

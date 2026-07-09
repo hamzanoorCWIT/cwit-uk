@@ -4,6 +4,7 @@
  */
 
 import { extractPortfolioDetails, resolveImageUrl, resolveVideoUrl } from "@/app/lib/our-work-api";
+import { portfolioDetailPath } from "@/app/lib/portfolio-url";
 import { splitCmsTextToParagraphs } from "@/app/lib/split-cms-text-to-paragraphs";
 import type { HomePageFields } from "@/app/lib/home-api";
 import type { SliderCard } from "@/app/components/ui/HorizontalScrollSlider";
@@ -348,7 +349,7 @@ function toHomeOurWorkItems(raw: unknown): HomeOurWorkItem[] {
     } | null | undefined;
     const image =
       resolve(imgNode?.node?.sourceUrl ?? imgNode?.node?.mediaItemUrl) ?? "";
-    const link = slug ? `/portfolio/${slug}` : undefined;
+    const link = portfolioDetailPath(slug);
     return { title, description: excerpt || undefined, image, link };
   }).filter((item) => item.title || item.image);
 }
@@ -563,7 +564,7 @@ export function normalizeOurWork(fields: HomePageFields | null): HomeOurWorkProp
     }
 
     const portfolioSlug = portfolio.slug?.trim();
-    const link = portfolioSlug ? `/portfolio/${portfolioSlug}` : undefined;
+    const link = portfolioDetailPath(portfolioSlug);
 
     const portfolioListing = portfolio.homePortfolioListing;
     const ownCards = (portfolioListing?.portfolioListingCards ?? []).filter(Boolean);

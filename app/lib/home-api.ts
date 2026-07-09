@@ -1,6 +1,6 @@
 /**
  * WordPress WPGraphQL API for Home (Front) page.
- * Uses same GRAPHQL_ENDPOINT as our-work-api.
+ * Uses same getWordPressGraphqlEndpoint() as our-work-api.
  *
  * ACF groups (see wordpress/acf-json/README.md):
  * - homePage: Hero, Intro, Showcase, Studios, GenAI, featurePortfolioHome, Clients, Blogs Section (title + Selected Blogs + repeater), Accordion
@@ -13,9 +13,9 @@
  * Selected Blogs: Home Page > Blogs Section > "Selected Blogs" (relationship). Empty → blogs section shows no cards (no front-end latest-posts fallback).
  */
 
-const GRAPHQL_ENDPOINT =
-  process.env.NEXT_PUBLIC_WP_GRAPHQL_URL || "http://cwitmain.local/graphql";
-const DEBUG_HOME_DATA = process.env.NEXT_PUBLIC_DEBUG_HOME_DATA === "true";
+import { getWordPressGraphqlEndpoint } from "@/app/lib/wordpress-graphql";
+
+const DEBUG_HOME_DATA = process.env.WORDPRESS_DEBUG_HOME_DATA === "true";
 
 function logHomeDebug(message: string, meta?: Record<string, unknown>) {
   if (!DEBUG_HOME_DATA) return;
@@ -2408,7 +2408,7 @@ export async function fetchHomePageByUri(
   for (const u of urisToTry) {
     const normalizedUri = u === "/" ? "/" : (u.startsWith("/") ? u : `/${u}`).replace(/^\/+|\/+$/g, "") || u;
     logHomeDebug("Trying GetHomePageByUri (with homeBlogsSelectedPosts)", { requestedUri: u, normalizedUri });
-    const res = await fetch(GRAPHQL_ENDPOINT, {
+    const res = await fetch(getWordPressGraphqlEndpoint(), {
       method: "POST",
       cache: "no-store",
       headers: { "Content-Type": "application/json" },
@@ -2432,7 +2432,7 @@ export async function fetchHomePageByUri(
   for (const u of urisToTry) {
     const normalizedUri = u === "/" ? "/" : (u.startsWith("/") ? u : `/${u}`).replace(/^\/+|\/+$/g, "") || u;
     logHomeDebug("Trying GetHomePageByUri (legacy, no selected blogs field)", { requestedUri: u, normalizedUri });
-    const resLegacy = await fetch(GRAPHQL_ENDPOINT, {
+    const resLegacy = await fetch(getWordPressGraphqlEndpoint(), {
       method: "POST",
       cache: "no-store",
       headers: { "Content-Type": "application/json" },
@@ -2452,7 +2452,7 @@ export async function fetchHomePageByUri(
   for (const u of urisToTry) {
     const normalizedUri = u === "/" ? "/" : (u.startsWith("/") ? u : `/${u}`).replace(/^\/+|\/+$/g, "") || u;
     logHomeDebug("Trying GetHomePageByUri (with page-level homeBlogsSectionOverrides)", { requestedUri: u, normalizedUri });
-    const resWithBlogs = await fetch(GRAPHQL_ENDPOINT, {
+    const resWithBlogs = await fetch(getWordPressGraphqlEndpoint(), {
       method: "POST",
       cache: "no-store",
       headers: { "Content-Type": "application/json" },
@@ -2472,7 +2472,7 @@ export async function fetchHomePageByUri(
   for (const u of urisToTry) {
     const normalizedUri = u === "/" ? "/" : (u.startsWith("/") ? u : `/${u}`).replace(/^\/+|\/+$/g, "") || u;
     logHomeDebug("Trying CWIT home fetch by URI", { requestedUri: u, normalizedUri });
-    const cwitRes = await fetch(GRAPHQL_ENDPOINT, {
+    const cwitRes = await fetch(getWordPressGraphqlEndpoint(), {
       method: "POST",
       cache: "no-store",
       headers: { "Content-Type": "application/json" },
@@ -2518,7 +2518,7 @@ export async function fetchHomePageByUri(
       normalizedUri,
       useHomePageFields,
     });
-    const res = await fetch(GRAPHQL_ENDPOINT, {
+    const res = await fetch(getWordPressGraphqlEndpoint(), {
       method: "POST",
       cache: "no-store",
       headers: { "Content-Type": "application/json" },
@@ -2546,7 +2546,7 @@ export async function fetchHomePageByUri(
         );
       });
       if (shouldRetryLegacy) {
-        const legacyRes = await fetch(GRAPHQL_ENDPOINT, {
+        const legacyRes = await fetch(getWordPressGraphqlEndpoint(), {
           method: "POST",
           cache: "no-store",
           headers: { "Content-Type": "application/json" },
@@ -2585,7 +2585,7 @@ export async function fetchHomePageByUri(
  * Fetches home page by WordPress database ID (e.g. Settings → Reading → Homepage = 42).
  */
 export async function fetchHomePageById(id: number | string): Promise<GraphQLHomeResponse> {
-  const res = await fetch(GRAPHQL_ENDPOINT, {
+  const res = await fetch(getWordPressGraphqlEndpoint(), {
     method: "POST",
     cache: "no-store",
     headers: { "Content-Type": "application/json" },
@@ -2609,7 +2609,7 @@ export async function fetchHomePageById(id: number | string): Promise<GraphQLHom
       );
     });
     if (shouldRetryLegacy) {
-      const legacyRes = await fetch(GRAPHQL_ENDPOINT, {
+      const legacyRes = await fetch(getWordPressGraphqlEndpoint(), {
         method: "POST",
         cache: "no-store",
         headers: { "Content-Type": "application/json" },

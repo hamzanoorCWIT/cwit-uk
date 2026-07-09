@@ -41,23 +41,16 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-size: 22px;
-  font-weight: 700;
+  max-height: 48px;
 }
 
-.brandMark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
-  background: #9747ff;
-  color: #fff;
-  font-size: 14px;
-  overflow: hidden;
-  flex-shrink: 0;
+.brandLogo {
+  display: block;
+  width: auto;
+  height: auto;
+  max-height: 48px;
+  max-width: min(280px, 40vw);
+  object-fit: contain;
 }
 
 .metaDivider {
@@ -395,6 +388,8 @@
 }
 
 .contact {
+  position: relative;
+  z-index: 2;
   min-height: 966px;
   padding: 139px 24px 126px;
   background: rgba(0, 0, 0, 0.1);

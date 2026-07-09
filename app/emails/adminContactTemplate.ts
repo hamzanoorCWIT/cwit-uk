@@ -1,3 +1,5 @@
+import { escapeHtml } from "@/app/lib/sanitize-cms-html";
+
 type AdminContactParams = {
   fullName: string;
   email: string;
@@ -37,14 +39,14 @@ export function adminContactTemplate({
                       You have received a new message from your website contact form.
                       </p>
                       <table width="100%" cellpadding="8" cellspacing="0" style="margin-bottom:24px;">
-                        <tr><td style="font-weight:bold;">Full Name</td><td>${fullName}</td></tr>
-                        <tr><td style="font-weight:bold;">Email</td><td>${email}</td></tr>
-                        <tr><td style="font-weight:bold;">Phone</td><td>${phone || 'Not provided'}</td></tr>
-                        <tr><td style="font-weight:bold;">Company</td><td>${company || 'Not provided'}</td></tr>
+                        <tr><td style="font-weight:bold;">Full Name</td><td>${escapeHtml(fullName)}</td></tr>
+                        <tr><td style="font-weight:bold;">Email</td><td>${escapeHtml(email)}</td></tr>
+                        <tr><td style="font-weight:bold;">Phone</td><td>${escapeHtml(phone || "Not provided")}</td></tr>
+                        <tr><td style="font-weight:bold;">Company</td><td>${escapeHtml(company || "Not provided")}</td></tr>
                       </table>
                       <div style="background:#f7f9f9; border-left:4px solid #2e3620ff; padding:16px;">
                         <p style="font-weight:bold;">Message</p>
-                        <p>${message.replace(/\n/g, '<br />')}</p>
+                        <p>${escapeHtml(message).replace(/\n/g, "<br />")}</p>
                       </div>
                     </td>
                   </tr>
