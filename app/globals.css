@@ -609,9 +609,10 @@ body {
   position: absolute !important;
   top: 20% !important;
   right: 66px !important;
-  z-index: 30 !important;
+  z-index: 40 !important;
   width: 742px !important;
   max-width: 742px !important;
+  pointer-events: auto !important;
 }
 
 .mask-studio-image {
@@ -832,8 +833,17 @@ body {
     padding: 0 160px !important;
   }
 
-  .digital-experience-banner-video {
+  .digital-experience-video-container:not(.digital-experience-video-container--top-right)
+    .digital-experience-banner-video {
     width: 760px !important;
+  }
+
+  .digital-experience-banner-video-top-right {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 100%;
+    object-fit: contain;
   }
 
   .stay-section-image {
@@ -921,8 +931,17 @@ body {
     padding: 0 100px !important;
   }
 
-  .digital-experience-banner-video {
+  .digital-experience-video-container:not(.digital-experience-video-container--top-right)
+    .digital-experience-banner-video {
     width: 760px !important;
+  }
+
+  .digital-experience-banner-video-top-right {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 100%;
+    object-fit: contain;
   }
 
   .stay-section-image {
@@ -1038,8 +1057,17 @@ body {
     padding: 0 196px !important;
   }
 
-  .digital-experience-banner-video {
+  .digital-experience-video-container:not(.digital-experience-video-container--top-right)
+    .digital-experience-banner-video {
     width: 760px !important;
+  }
+
+  .digital-experience-banner-video-top-right {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 100%;
+    object-fit: contain;
   }
 
   .stay-section-image {
@@ -1384,8 +1412,17 @@ body {
     padding: 0 160px !important;
   }
 
-  .digital-experience-banner-video {
+  .digital-experience-video-container:not(.digital-experience-video-container--top-right)
+    .digital-experience-banner-video {
     width: 760px !important;
+  }
+
+  .digital-experience-banner-video-top-right {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 100%;
+    object-fit: contain;
   }
 
   .stay-section-image {

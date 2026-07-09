@@ -1,7 +1,9 @@
+import { sanitizeCmsHtml } from "@/app/lib/sanitize-cms-html";
+
 /**
  * Normalizes CMS/WP HTML for short description fields so line breaks match admin input:
  * paragraph boundaries and `<br>` become single `<br />`, duplicate breaks collapse, entities decoded.
- * Use with `dangerouslySetInnerHTML` on trusted CMS content only.
+ * Output is sanitized before rendering with dangerouslySetInnerHTML.
  */
 export function normalizeDescriptionHtml(description: string | undefined): string {
   if (!description?.trim()) return "";
@@ -22,5 +24,5 @@ export function normalizeDescriptionHtml(description: string | undefined): strin
     .replace(/\n{2,}/g, "\n")
     .trim();
 
-  return text.replace(/\n/g, "<br />");
+  return sanitizeCmsHtml(text.replace(/\n/g, "<br />"));
 }

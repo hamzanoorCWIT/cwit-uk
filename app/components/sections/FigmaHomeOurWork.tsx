@@ -21,12 +21,11 @@ function toTitleCase(value: string): string {
     .join(" ");
 }
 
-function getCardPosition(index: number, activeIndex: number, total: number): -1 | 0 | 1 | 2 {
-  if (total <= 1) return 0;
-  const current = activeIndex % total;
-  if (index === current) return 0;
-  if (index === (current - 1 + total) % total) return -1;
-  if (index === (current + 1) % total) return 1;
+function getCarouselPositionBySlideIndex(entryIndex: number, slideIndex: number): -1 | 0 | 1 | 2 {
+  const diff = entryIndex - slideIndex;
+  if (diff === 0) return 0;
+  if (diff === -1) return -1;
+  if (diff === 1) return 1;
   return 2;
 }
 
@@ -68,16 +67,6 @@ function buildCarouselItems(
   ];
 }
 
-function getCarouselPosition(
-  entry: WorkCarouselItem,
-  activeIndex: number,
-  total: number
-): -1 | 0 | 1 | 2 {
-  if (entry.variant === "lead-clone") return -1;
-  if (entry.variant === "trail-clone") return 1;
-  return getCardPosition(entry.logicalIndex, activeIndex, total);
-}
-
 export default function FigmaHomeOurWork({
   titleOverride,
   sectionSubtitle,
@@ -86,9 +75,12 @@ export default function FigmaHomeOurWork({
   items = [],
 }: HomeOurWorkProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [slideIndex, setSlideIndex] = useState(0);
+  const [transitionEnabled, setTransitionEnabled] = useState(true);
   const [trackOffset, setTrackOffset] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const pendingLoopRef = useRef<"next" | "prev" | null>(null);
 
   const workItems = useMemo(
     () =>
@@ -103,6 +95,30 @@ export default function FigmaHomeOurWork({
 
   const carouselItems = useMemo(() => buildCarouselItems(workItems), [workItems]);
   const leadCloneCount = workItems.length > 1 ? 1 : 0;
+  const lastIndex = Math.max(workItems.length - 1, 0);
+  const trailCloneIndex = workItems.length + leadCloneCount;
+
+  useEffect(() => {
+    setActiveIndex(0);
+    setSlideIndex(leadCloneCount);
+    pendingLoopRef.current = null;
+    setTransitionEnabled(true);
+  }, [leadCloneCount, workItems]);
+
+  const completeLoopReset = useCallback(
+    (index: number) => {
+      setTransitionEnabled(false);
+      requestAnimationFrame(() => {
+        setSlideIndex(index + leadCloneCount);
+        setActiveIndex(index);
+        requestAnimationFrame(() => {
+          setTransitionEnabled(true);
+          pendingLoopRef.current = null;
+        });
+      });
+    },
+    [leadCloneCount]
+  );
 
   const updateTrackOffset = useCallback(() => {
     const carousel = carouselRef.current;
@@ -116,11 +132,9 @@ export default function FigmaHomeOurWork({
     const styles = getComputedStyle(track);
     const gap = Number.parseFloat(styles.columnGap || styles.gap || "0") || 0;
     const carouselWidth = carousel.offsetWidth;
-    const currentIndex = activeIndex;
-    const domActiveIndex = currentIndex + leadCloneCount;
 
-    setTrackOffset(carouselWidth / 2 - cardWidth / 2 - domActiveIndex * (cardWidth + gap));
-  }, [activeIndex, leadCloneCount, workItems.length]);
+    setTrackOffset(carouselWidth / 2 - cardWidth / 2 - slideIndex * (cardWidth + gap));
+  }, [leadCloneCount, slideIndex, workItems.length]);
 
   useLayoutEffect(() => {
     updateTrackOffset();
@@ -143,18 +157,58 @@ export default function FigmaHomeOurWork({
     };
   }, [updateTrackOffset]);
 
-  const lastIndex = workItems.length - 1;
-  const isFirst = activeIndex === 0;
-  const isLast = activeIndex === lastIndex;
+  const goToSlide = (index: number) => {
+    if (pendingLoopRef.current) return;
+    setActiveIndex(index);
+    setSlideIndex(index + leadCloneCount);
+  };
+
+  const handleTrackTransitionEnd = (event: React.TransitionEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget || event.propertyName !== "transform") return;
+
+    const pending = pendingLoopRef.current;
+    if (!pending) return;
+
+    if (pending === "next") {
+      completeLoopReset(0);
+      return;
+    }
+
+    completeLoopReset(lastIndex);
+  };
 
   const showPrevious = () => {
-    if (isFirst) return;
-    setActiveIndex((current) => current - 1);
+    if (workItems.length <= 1 || pendingLoopRef.current) return;
+
+    if (activeIndex === 0) {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        goToSlide(lastIndex);
+        return;
+      }
+
+      pendingLoopRef.current = "prev";
+      setSlideIndex(0);
+      return;
+    }
+
+    goToSlide(activeIndex - 1);
   };
 
   const showNext = () => {
-    if (isLast) return;
-    setActiveIndex((current) => current + 1);
+    if (workItems.length <= 1 || pendingLoopRef.current) return;
+
+    if (activeIndex === lastIndex) {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        goToSlide(0);
+        return;
+      }
+
+      pendingLoopRef.current = "next";
+      setSlideIndex(trailCloneIndex);
+      return;
+    }
+
+    goToSlide(activeIndex + 1);
   };
 
   if (!workItems.length) return null;
@@ -176,12 +230,13 @@ export default function FigmaHomeOurWork({
       <div ref={carouselRef} className={styles.carousel} aria-label="Featured projects" aria-live="polite">
         <div
           ref={trackRef}
-          className={styles.carouselTrack}
+          className={`${styles.carouselTrack} ${transitionEnabled ? "" : styles.carouselTrackNoTransition}`}
           style={{ transform: `translateX(${trackOffset}px)` }}
+          onTransitionEnd={handleTrackTransitionEnd}
         >
-          {carouselItems.map((entry) => {
+          {carouselItems.map((entry, entryIndex) => {
             const { item, logicalIndex, variant } = entry;
-            const position = getCarouselPosition(entry, activeIndex, workItems.length);
+            const position = getCarouselPositionBySlideIndex(entryIndex, slideIndex);
             const isActive = position === 0;
             const isClone = variant !== "default";
 
@@ -201,11 +256,9 @@ export default function FigmaHomeOurWork({
                   aria-current={isActive ? "true" : undefined}
                   tabIndex={isClone ? -1 : undefined}
                   onClick={(event) => {
-                    if (isActive) return;
+                    if (isActive || pendingLoopRef.current) return;
                     event.preventDefault();
-                    if (variant === "lead-clone" && activeIndex === 0) return;
-                    if (variant === "trail-clone" && activeIndex === lastIndex) return;
-                    setActiveIndex(logicalIndex);
+                    goToSlide(logicalIndex);
                   }}
                 >
                   <Image
@@ -237,13 +290,7 @@ export default function FigmaHomeOurWork({
                       type="button"
                       className={styles.arrow}
                       onClick={showNext}
-                      disabled={isLast}
-                      aria-label={
-                        isLast
-                          ? "Next project unavailable"
-                          : `Next project: ${plainText(workItems[activeIndex + 1].title)}`
-                      }
-                      aria-disabled={isLast}
+                      aria-label={`Next project: ${plainText(workItems[(activeIndex + 1) % workItems.length].title)}`}
                     >
                       <svg viewBox="0 0 24 24" aria-hidden>
                         <path d="m9 5 7 7-7 7" />
@@ -253,13 +300,7 @@ export default function FigmaHomeOurWork({
                       type="button"
                       className={styles.arrow}
                       onClick={showPrevious}
-                      disabled={isFirst}
-                      aria-label={
-                        isFirst
-                          ? "Previous project unavailable"
-                          : `Previous project: ${plainText(workItems[activeIndex - 1].title)}`
-                      }
-                      aria-disabled={isFirst}
+                      aria-label={`Previous project: ${plainText(workItems[(activeIndex - 1 + workItems.length) % workItems.length].title)}`}
                     >
                       <svg viewBox="0 0 24 24" aria-hidden>
                         <path d="m15 5-7 7 7 7" />
@@ -288,7 +329,7 @@ export default function FigmaHomeOurWork({
                   aria-selected={isIndicatorActive}
                   aria-current={isIndicatorActive ? "true" : undefined}
                   data-active={isIndicatorActive ? "true" : "false"}
-                  onClick={() => setActiveIndex(index)}
+                  onClick={() => goToSlide(index)}
                 />
               );
               })}

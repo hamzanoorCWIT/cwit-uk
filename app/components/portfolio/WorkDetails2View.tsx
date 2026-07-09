@@ -18,8 +18,8 @@ type WorkDetails2ViewProps = {
 export default function WorkDetails2View({ data, contactForm }: WorkDetails2ViewProps) {
   const {
     overviewHtml,
-    brandName,
     brandLogoUrl,
+    brandLogoAlt,
     deliverablesLabel,
     deliverablesText,
     platformsText,
@@ -55,45 +55,42 @@ export default function WorkDetails2View({ data, contactForm }: WorkDetails2View
               dangerouslySetInnerHTML={{ __html: overviewHtml }}
             />
           ) : null}
-          <div className={styles.metaRow}>
-            <div className={styles.brand}>
+          {brandLogoUrl || deliverablesText || platformsText ? (
+            <div className={styles.metaRow}>
               {brandLogoUrl ? (
-                <span className={styles.brandMark}>
+                <div className={styles.brand}>
                   <Image
                     src={brandLogoUrl}
-                    alt=""
-                    width={34}
-                    height={34}
-                    className="h-full w-full object-contain"
+                    alt={brandLogoAlt || ""}
+                    width={280}
+                    height={48}
+                    className={styles.brandLogo}
                     unoptimized
                   />
-                </span>
-              ) : (
-                <span className={styles.brandMark} aria-hidden="true">
-                  ✦
-                </span>
-              )}
-              <span>{brandName}</span>
+                </div>
+              ) : null}
+              {deliverablesText ? (
+                <>
+                  {brandLogoUrl ? <span className={styles.metaDivider} aria-hidden="true" /> : null}
+                  <div className={styles.metaBlock}>
+                    {deliverablesLabel ? <span>{deliverablesLabel}:</span> : null}
+                    <strong>{deliverablesText}</strong>
+                  </div>
+                </>
+              ) : null}
+              {platformsText ? (
+                <>
+                  {brandLogoUrl || deliverablesText ? (
+                    <span className={styles.metaDivider} aria-hidden="true" />
+                  ) : null}
+                  <div className={styles.metaBlock}>
+                    <span>Platforms:</span>
+                    <strong>{platformsText}</strong>
+                  </div>
+                </>
+              ) : null}
             </div>
-            {deliverablesText ? (
-              <>
-                <span className={styles.metaDivider} aria-hidden="true" />
-                <div className={styles.metaBlock}>
-                  <span>{deliverablesLabel}:</span>
-                  <strong>{deliverablesText}</strong>
-                </div>
-              </>
-            ) : null}
-            {platformsText ? (
-              <>
-                <span className={styles.metaDivider} aria-hidden="true" />
-                <div className={styles.metaBlock}>
-                  <span>Platforms:</span>
-                  <strong>{platformsText}</strong>
-                </div>
-              </>
-            ) : null}
-          </div>
+          ) : null}
         </div>
       </section>
 

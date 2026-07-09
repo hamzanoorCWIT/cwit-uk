@@ -1,7 +1,5 @@
-import { resolveImageUrl } from "@/app/lib/our-work-api";
-
-const GRAPHQL_ENDPOINT =
-  process.env.NEXT_PUBLIC_WP_GRAPHQL_URL || "http://cwitmain.local/graphql";
+import { resolveImageUrl, toProxiedWordPressUploadUrl } from "@/app/lib/our-work-api";
+import { getWordPressGraphqlEndpoint } from "@/app/lib/wordpress-graphql";
 
 const SITE_SETTINGS_FIELDS_FRAGMENT = `
   headerLogo {
@@ -55,15 +53,56 @@ const SITE_SETTINGS_FIELDS_FRAGMENT = `
     text
   }
   footerPhone
-  footerLinkedinUrl
-  footerInstagramUrl
-  footerTwitterUrl
   footerCopyrightLineOne
   footerCopyrightLineTwo
   footerPrivacyLabel
   footerPrivacyLink
   footerTermsLabel
   footerTermsLink
+`;
+
+const GET_FOOTER_SOCIAL_LINKS_NESTED = `
+  query GetFooterSocialLinks {
+    headerFooterSettings {
+      headerFooterFields {
+        footerSocialLinks {
+          label
+          link
+          icon {
+            node {
+              ... on MediaItem {
+                sourceUrl
+                mediaItemUrl
+                altText
+              }
+            }
+          }
+          iconUrl
+        }
+      }
+    }
+  }
+`;
+
+const GET_FOOTER_SOCIAL_LINKS_FLAT = `
+  query GetFooterSocialLinksFlat {
+    headerFooterSettings {
+      footerSocialLinks {
+        label
+        link
+        icon {
+          node {
+            ... on MediaItem {
+              sourceUrl
+              mediaItemUrl
+              altText
+            }
+          }
+        }
+        iconUrl
+      }
+    }
+  }
 `;
 
 const GET_SITE_SETTINGS_NESTED = `
@@ -149,9 +188,18 @@ type SiteSettingsFields = {
     text?: string | null;
   } | null> | null;
   footerPhone?: string | null;
-  footerLinkedinUrl?: string | null;
-  footerInstagramUrl?: string | null;
-  footerTwitterUrl?: string | null;
+  footerSocialLinks?: Array<{
+    label?: string | null;
+    link?: string | null;
+    icon?: {
+      node?: {
+        sourceUrl?: string | null;
+        mediaItemUrl?: string | null;
+        altText?: string | null;
+      } | null;
+    } | null;
+    iconUrl?: string | null;
+  } | null> | null;
   footerCopyrightLineOne?: string | null;
   footerCopyrightLineTwo?: string | null;
   footerPrivacyLabel?: string | null;
@@ -185,6 +233,13 @@ export type HeaderSettings = {
   officeLocations?: OfficeLocationItem[];
 };
 
+export type FooterSocialLink = {
+  label: string;
+  href: string;
+  iconSrc: string;
+  iconAlt: string;
+};
+
 export type FooterSettings = {
   ctaHeading?: string;
   ctaParagraph?: string;
@@ -199,9 +254,7 @@ export type FooterSettings = {
   serviceLinks?: MenuLinkItem[];
   addressLines?: string[];
   phone?: string;
-  linkedinUrl?: string;
-  instagramUrl?: string;
-  twitterUrl?: string;
+  socialLinks?: FooterSocialLink[];
   copyrightLineOne?: string;
   copyrightLineTwo?: string;
   privacyLabel?: string;
@@ -238,9 +291,7 @@ export function createEmptySiteSettings(): SiteSettings {
       serviceLinks: [],
       addressLines: [],
       phone: "",
-      linkedinUrl: "",
-      instagramUrl: "",
-      twitterUrl: "",
+      socialLinks: [],
       copyrightLineOne: "",
       copyrightLineTwo: "",
       privacyLabel: "",
@@ -303,6 +354,91 @@ function toLinkItems(
       href: item?.link?.trim() || "",
     }))
     .filter((item) => item.label);
+}
+
+function resolveFooterSocialIcon(
+  image:
+    | {
+        node?: {
+          sourceUrl?: string | null;
+          mediaItemUrl?: string | null;
+          altText?: string | null;
+        } | null;
+      }
+    | null
+    | undefined,
+  iconUrl: string | null | undefined,
+  fallbackAlt: string
+): { src: string; alt: string } {
+  const fromUrl = iconUrl?.trim()
+    ? toProxiedWordPressUploadUrl(resolveImageUrl(iconUrl) ?? iconUrl.trim()) ??
+      resolveImageUrl(iconUrl) ??
+      iconUrl.trim()
+    : "";
+  const fromUpload =
+    toProxiedWordPressUploadUrl(
+      resolveImageUrl(image?.node?.mediaItemUrl ?? image?.node?.sourceUrl ?? undefined)
+    ) ??
+    resolveImageUrl(image?.node?.mediaItemUrl ?? image?.node?.sourceUrl ?? undefined) ??
+    "";
+  const src = fromUrl || fromUpload;
+  const alt = trimOrUndefined(image?.node?.altText) ?? (src ? fallbackAlt : "");
+  return { src, alt };
+}
+
+function isHttpUrl(url: string): boolean {
+  return /^https?:\/\//i.test(url.trim());
+}
+
+function normalizeFooterSocialLinks(
+  list: SiteSettingsFields["footerSocialLinks"]
+): FooterSocialLink[] {
+  return (list ?? [])
+    .filter(Boolean)
+    .map((item) => {
+      const label = item?.label?.trim() || "Social link";
+      const href = item?.link?.trim() || "";
+      const icon = resolveFooterSocialIcon(item?.icon, item?.iconUrl, label);
+      return {
+        label,
+        href,
+        iconSrc: icon.src,
+        iconAlt: icon.alt || label,
+      };
+    })
+    .filter((item) => isHttpUrl(item.href) && item.iconSrc);
+}
+
+function extractHeaderFooterFields(
+  raw: SiteSettingsResponse["data"]
+): SiteSettingsFields | null {
+  const settings = raw?.headerFooterSettings;
+  if (!settings) return null;
+  if ("headerFooterFields" in settings) {
+    return settings.headerFooterFields ?? null;
+  }
+  return settings as SiteSettingsFields;
+}
+
+async function fetchFooterSocialLinks(): Promise<FooterSocialLink[]> {
+  for (const query of [GET_FOOTER_SOCIAL_LINKS_NESTED, GET_FOOTER_SOCIAL_LINKS_FLAT]) {
+    try {
+      const res = await fetch(getWordPressGraphqlEndpoint(), {
+        method: "POST",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query }),
+      });
+      const json = (await res.json()) as SiteSettingsResponse;
+      if (json.errors?.length) continue;
+      const fields = extractHeaderFooterFields(json.data);
+      if (fields) return normalizeFooterSocialLinks(fields.footerSocialLinks);
+    } catch {
+      // optional CMS repeater — footer shows no social icons until imported
+    }
+  }
+
+  return [];
 }
 
 function normalizeSettings(fields: SiteSettingsFields | null | undefined): SiteSettings {
@@ -383,9 +519,7 @@ function normalizeSettings(fields: SiteSettingsFields | null | undefined): SiteS
       serviceLinks: toLinkItems(fields?.footerServiceLinks),
       addressLines,
       phone: trimOrUndefined(fields?.footerPhone) ?? "",
-      linkedinUrl: trimOrUndefined(fields?.footerLinkedinUrl) ?? "",
-      instagramUrl: trimOrUndefined(fields?.footerInstagramUrl) ?? "",
-      twitterUrl: trimOrUndefined(fields?.footerTwitterUrl) ?? "",
+      socialLinks: [],
       copyrightLineOne: trimOrUndefined(fields?.footerCopyrightLineOne) ?? "",
       copyrightLineTwo: trimOrUndefined(fields?.footerCopyrightLineTwo) ?? "",
       privacyLabel: trimOrUndefined(fields?.footerPrivacyLabel) ?? "",
@@ -398,9 +532,18 @@ function normalizeSettings(fields: SiteSettingsFields | null | undefined): SiteS
 
 export async function fetchSiteSettings(): Promise<SiteSettings> {
   const empty = createEmptySiteSettings();
+  const socialLinks = await fetchFooterSocialLinks();
+
+  const withSocialLinks = (settings: SiteSettings): SiteSettings => ({
+    ...settings,
+    footer: {
+      ...settings.footer,
+      socialLinks,
+    },
+  });
 
   try {
-    const nestedRes = await fetch(GRAPHQL_ENDPOINT, {
+    const nestedRes = await fetch(getWordPressGraphqlEndpoint(), {
       method: "POST",
       cache: "no-store",
       headers: { "Content-Type": "application/json" },
@@ -414,10 +557,10 @@ export async function fetchSiteSettings(): Promise<SiteSettings> {
         : null;
 
     if (!nestedJson.errors?.length && nestedFields) {
-      return normalizeSettings(nestedFields);
+      return withSocialLinks(normalizeSettings(nestedFields));
     }
 
-    const flatRes = await fetch(GRAPHQL_ENDPOINT, {
+    const flatRes = await fetch(getWordPressGraphqlEndpoint(), {
       method: "POST",
       cache: "no-store",
       headers: { "Content-Type": "application/json" },
@@ -431,11 +574,11 @@ export async function fetchSiteSettings(): Promise<SiteSettings> {
         : null;
 
     if (!flatJson.errors?.length && flatFields) {
-      return normalizeSettings(flatFields);
+      return withSocialLinks(normalizeSettings(flatFields));
     }
 
-    return empty;
+    return withSocialLinks(empty);
   } catch {
-    return empty;
+    return withSocialLinks(empty);
   }
 }

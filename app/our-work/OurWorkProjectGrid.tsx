@@ -6,9 +6,12 @@ import { forwardRef } from "react";
 import type { OurWorkPageItem } from "@/app/our-work/our-work-types";
 import { normalizeDescriptionHtml } from "@/app/lib/cms-description-html";
 import { tooltipFromHtml } from "@/app/lib/tooltip-from-html";
+import { normalizePortfolioDetailHref } from "@/app/lib/portfolio-url";
 import styles from "./our-work-project-grid.module.css";
 
-const PORTFOLIO_BASE = "/portfolio";
+function getPortfolioUrl(workItemLink: string | undefined): string {
+  return normalizePortfolioDetailHref(workItemLink);
+}
 
 function getCategoryLines(category: string | undefined): string[] {
   if (!category?.trim()) return [];
@@ -35,26 +38,6 @@ function getCategoryLines(category: string | undefined): string[] {
   }
 
   return lines;
-}
-
-function getPortfolioUrl(workItemLink: string | undefined): string {
-  const raw = workItemLink?.trim();
-  if (!raw) return "/our-work";
-  if (raw.startsWith("/portfolio/")) return raw;
-  if (raw.startsWith("/work-details/")) {
-    return PORTFOLIO_BASE + "/" + raw.slice("/work-details/".length);
-  }
-  if (raw.startsWith("/work/")) return PORTFOLIO_BASE + "/" + raw.replace(/^\/work\//, "");
-  const fromPortfolioPath = raw.match(/\/portfolio\/([^/]+)/)?.[1];
-  if (fromPortfolioPath) return PORTFOLIO_BASE + "/" + fromPortfolioPath;
-  const slugOnly = raw.replace(/^\/+|\/+$/g, "").replace(/^work\//, "");
-  if (raw.startsWith("http")) {
-    const s = raw.match(/\/portfolio\/([^/]+)/)?.[1];
-    return s ? PORTFOLIO_BASE + "/" + s : "/our-work";
-  }
-  if (slugOnly && !slugOnly.includes("/")) return PORTFOLIO_BASE + "/" + slugOnly;
-  if (raw.startsWith("/")) return slugOnly ? PORTFOLIO_BASE + "/" + slugOnly : "/our-work";
-  return PORTFOLIO_BASE + "/" + slugOnly;
 }
 
 type OurWorkProjectGridProps = {

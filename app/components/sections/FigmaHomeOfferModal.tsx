@@ -13,8 +13,19 @@ type FigmaHomeOfferModalProps = {
 
 export default function FigmaHomeOfferModal({ content, onClose }: FigmaHomeOfferModalProps) {
   useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const body = document.body;
+    const html = document.documentElement;
+    const scrollbarWidth = window.innerWidth - html.clientWidth;
+
+    const previousBodyOverflow = body.style.overflow;
+    const previousBodyPaddingRight = body.style.paddingRight;
+    const previousHtmlOverflow = html.style.overflow;
+
+    body.style.overflow = "hidden";
+    html.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      body.style.paddingRight = `${scrollbarWidth}px`;
+    }
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -22,16 +33,19 @@ export default function FigmaHomeOfferModal({ content, onClose }: FigmaHomeOffer
 
     window.addEventListener("keydown", onKeyDown);
 
-    const refreshTimer = window.setTimeout(() => {
-      void import("gsap/ScrollTrigger").then(({ ScrollTrigger }) => {
-        ScrollTrigger.refresh();
-      });
-    }, 150);
-
     return () => {
-      window.clearTimeout(refreshTimer);
-      document.body.style.overflow = previousOverflow;
+      body.style.overflow = previousBodyOverflow;
+      body.style.paddingRight = previousBodyPaddingRight;
+      html.style.overflow = previousHtmlOverflow;
       window.removeEventListener("keydown", onKeyDown);
+
+      window.scrollTo({ left: 0 });
+
+      requestAnimationFrame(() => {
+        void import("gsap/ScrollTrigger").then(({ ScrollTrigger }) => {
+          ScrollTrigger.refresh();
+        });
+      });
     };
   }, [onClose]);
 
@@ -49,6 +63,7 @@ export default function FigmaHomeOfferModal({ content, onClose }: FigmaHomeOffer
         <StudioServiceCards
           cards={content.detailCards}
           contentOverlapMaxWidth={1620}
+          transparentBackground
           className={styles.cards}
         />
       </div>

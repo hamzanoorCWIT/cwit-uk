@@ -3,9 +3,6 @@
 import Image from "next/image";
 import CallToActionButton from "../ui/CallToActionButton";
 import phoneIcon from "@/app/assets/imgs/phone.png";
-import linkedinIcon from "@/app/assets/imgs/linkedin.png";
-import instagramIcon from "@/app/assets/imgs/Instagram.png";
-import twitterIcon from "@/app/assets/imgs/twitter.png";
 import { useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { useRouter } from "next/navigation";
@@ -36,9 +33,7 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
   const serviceLinks = settings?.serviceLinks ?? [];
   const addressLines = settings?.addressLines ?? [];
   const footerPhone = settings?.phone?.trim() || "971588279426";
-  const linkedinUrl = settings?.linkedinUrl?.trim() ?? "";
-  const instagramUrl = settings?.instagramUrl?.trim() ?? "";
-  const twitterUrl = settings?.twitterUrl?.trim() ?? "";
+  const socialLinks = settings?.socialLinks ?? [];
   const copyrightLineOne = settings?.copyrightLineOne?.trim() ?? "";
   const copyrightLineTwo = settings?.copyrightLineTwo?.trim() ?? "";
   const privacyLabel = settings?.privacyLabel?.trim() ?? "";
@@ -54,7 +49,24 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
     USE_LEGACY_FOOTER &&
     !USE_COMPACT_FOOTER &&
     !!(footerCtaHeading || footerCtaParagraph || (footerCtaButtonText && footerCtaButtonLink));
-  const isHttp = (u: string) => /^https?:\/\//i.test(u.trim());
+
+  function renderSocialIcon(iconSrc: string, iconAlt: string) {
+    const unoptimized =
+      iconSrc.startsWith("http") ||
+      iconSrc.startsWith("/wp-content") ||
+      /\.svg(\?|$)/i.test(iconSrc);
+
+    return (
+      <Image
+        src={iconSrc}
+        alt={iconAlt}
+        width={17}
+        height={15}
+        className="footer-social-icon-img"
+        unoptimized={unoptimized}
+      />
+    );
+  }
 
   useEffect(() => {
     if (!footerRef.current || !ctaSectionRef.current) return;
@@ -324,9 +336,7 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
 
               {(addressLines.length > 0 ||
                 footerPhone ||
-                isHttp(linkedinUrl) ||
-                isHttp(instagramUrl) ||
-                isHttp(twitterUrl)) ? (
+                socialLinks.length > 0) ? (
               <div className="footer-column footer-column-contact flex flex-col justify-center items-start md:items-start lg:items-start footer-contact-info mt-4 sm:mt-0">
                 <ul className="font-graphik-light-weight-300 space-y-1.5 sm:space-y-2 md:space-y-2.5 lg:space-y-3">
                   {addressLines.map((line, index) => (
@@ -353,54 +363,21 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
                   ) : null}
                 </ul>
 
-                {(isHttp(linkedinUrl) || isHttp(instagramUrl) || isHttp(twitterUrl)) ? (
+                {socialLinks.length > 0 ? (
                   <div className="footer-social-wrap">
                     <div className="flex justify-start items-start footer-social-list">
-                      {isHttp(linkedinUrl) ? (
+                      {socialLinks.map((item, index) => (
                         <a
-                          href={linkedinUrl}
+                          key={`${item.label}-${index}`}
+                          href={item.href}
                           className="rounded-full border border-white flex items-center justify-center text-white hover:bg-[#0DFCC1] hover:border-[#0DFCC1] transition-colors footer-social-icon"
-                          aria-label="LinkedIn"
+                          aria-label={item.label}
+                          target="_blank"
+                          rel="noopener noreferrer"
                         >
-                          <Image
-                            src={linkedinIcon}
-                            alt="LinkedIn"
-                            width={17}
-                            height={15}
-                            className="footer-social-icon-img"
-                          />
+                          {renderSocialIcon(item.iconSrc, item.iconAlt)}
                         </a>
-                      ) : null}
-                      {isHttp(instagramUrl) ? (
-                        <a
-                          href={instagramUrl}
-                          className="rounded-full border border-white flex items-center justify-center text-white hover:bg-[#0DFCC1] hover:border-[#0DFCC1] transition-colors footer-social-icon"
-                          aria-label="Instagram"
-                        >
-                          <Image
-                            src={instagramIcon}
-                            alt="Instagram"
-                            width={17}
-                            height={15}
-                            className="footer-social-icon-img"
-                          />
-                        </a>
-                      ) : null}
-                      {isHttp(twitterUrl) ? (
-                        <a
-                          href={twitterUrl}
-                          className="rounded-full border border-white flex items-center justify-center text-white hover:bg-[#0DFCC1] hover:border-[#0DFCC1] transition-colors footer-social-icon"
-                          aria-label="Twitter"
-                        >
-                          <Image
-                            src={twitterIcon}
-                            alt="Twitter"
-                            width={17}
-                            height={15}
-                            className="footer-social-icon-img"
-                          />
-                        </a>
-                      ) : null}
+                      ))}
                     </div>
                   </div>
                 ) : null}

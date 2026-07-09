@@ -7,6 +7,7 @@ import { useRef, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { normalizeDescriptionHtml } from "@/app/lib/cms-description-html";
 import { tooltipFromHtml } from "@/app/lib/tooltip-from-html";
+import { normalizePortfolioDetailHref } from "@/app/lib/portfolio-url";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SECTION_HEADING_CENTER_CLASS, SECTION_HEADING_CLASS } from "./section-heading";
@@ -59,19 +60,8 @@ interface OurWorkProps {
   cardClickAction?: "navigate" | "modal";
 }
 
-/** Portfolio detail path: e.g. /portfolio/example */
-const PORTFOLIO_BASE = "/portfolio";
-
 function getPortfolioHref(link: string | undefined): string {
-  if (!link?.trim()) return "/our-work";
-  const raw = link.trim();
-  if (raw.startsWith("/portfolio/")) return raw;
-  if (raw.startsWith("/work-details/")) {
-    return `${PORTFOLIO_BASE}/${raw.slice("/work-details/".length)}`;
-  }
-  const slug = raw.replace(/^\/+|\/+$/g, "").replace(/^work\//, "").replace(/^work-details\//, "");
-  if (!slug) return "/our-work";
-  return `${PORTFOLIO_BASE}/${slug}`;
+  return normalizePortfolioDetailHref(link);
 }
 
 function getWorkItemNavigation(item: WorkItem): { type: "internal" | "external"; href: string } | null {

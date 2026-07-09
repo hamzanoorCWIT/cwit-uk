@@ -1,7 +1,5 @@
 import { resolveImageUrl } from "@/app/lib/our-work-api";
-
-const GRAPHQL_ENDPOINT =
-  process.env.NEXT_PUBLIC_WP_GRAPHQL_URL || "http://cwitmain.local/graphql";
+import { getWordPressGraphqlEndpoint } from "@/app/lib/wordpress-graphql";
 
 export const GET_BLOG_POSTS = `
   query GetBlogPosts {
@@ -63,7 +61,7 @@ function stripHtmlToText(value: string | undefined | null): string {
 }
 
 export async function fetchBlogPosts(): Promise<GraphQLBlogResponse> {
-  const res = await fetch(GRAPHQL_ENDPOINT, {
+  const res = await fetch(getWordPressGraphqlEndpoint(), {
     method: "POST",
     cache: "no-store",
     headers: { "Content-Type": "application/json" },
@@ -102,7 +100,7 @@ const GET_LATEST_BLOG_POSTS = `
 `;
 
 export async function fetchLatestBlogPosts(limit: number = 6): Promise<GraphQLBlogResponse> {
-  const res = await fetch(GRAPHQL_ENDPOINT, {
+  const res = await fetch(getWordPressGraphqlEndpoint(), {
     method: "POST",
     cache: "no-store",
     headers: { "Content-Type": "application/json" },
@@ -298,7 +296,7 @@ export async function fetchBlogDetailBySlug(slug: string): Promise<BlogDetailIte
   const slugNorm = slug?.replace(/^\/+|\/+$/g, "").trim();
   if (!slugNorm) return null;
 
-  const res = await fetch(GRAPHQL_ENDPOINT, {
+  const res = await fetch(getWordPressGraphqlEndpoint(), {
     method: "POST",
     cache: "no-store",
     headers: { "Content-Type": "application/json" },
@@ -471,7 +469,7 @@ export type BlogPageResponse = {
 /** Fetch Blog page: try by URI then by SLUG (Posts page often resolves only by SLUG in WPGraphQL). */
 export async function fetchBlogPage(uri: string): Promise<BlogPageResponse> {
   const normalized = uri.replace(/^\/+|\/+$/g, "") || "blogs";
-  const res = await fetch(GRAPHQL_ENDPOINT, {
+  const res = await fetch(getWordPressGraphqlEndpoint(), {
     method: "POST",
     cache: "no-store",
     headers: { "Content-Type": "application/json" },
@@ -493,7 +491,7 @@ export async function fetchBlogPage(uri: string): Promise<BlogPageResponse> {
 
 /** Fetch Blog page by database ID (fallback for Posts pages that WPGraphQL can't resolve by slug/uri). */
 export async function fetchBlogPageById(id: number): Promise<BlogPageResponse> {
-  const res = await fetch(GRAPHQL_ENDPOINT, {
+  const res = await fetch(getWordPressGraphqlEndpoint(), {
     method: "POST",
     cache: "no-store",
     headers: { "Content-Type": "application/json" },

@@ -11,19 +11,27 @@ type WorkDetails2ContactFormProps = {
 };
 
 export default function WorkDetails2ContactForm({
-  headingSub = "Efficient, Scalable, Reliable",
-  headingMain = "Let's talk!",
+  headingSub,
+  headingMain,
   contactForm,
 }: WorkDetails2ContactFormProps) {
   if (!contactForm.fields.length) return null;
 
+  const hasHeading = Boolean(headingSub?.trim() || headingMain?.trim());
+
   return (
-    <section className={styles.contact} aria-labelledby="work-details-contact-heading">
+    <section
+      className={styles.contact}
+      aria-label="Contact"
+      {...(hasHeading ? { "aria-labelledby": "work-details-contact-heading" } : {})}
+    >
       <div className={styles.contactInner}>
-        <div className={styles.contactHeading} id="work-details-contact-heading">
-          <span>{headingSub}</span>
-          <strong>{headingMain}</strong>
-        </div>
+        {hasHeading ? (
+          <div className={styles.contactHeading} id="work-details-contact-heading">
+            {headingSub?.trim() ? <span>{headingSub}</span> : null}
+            {headingMain?.trim() ? <strong>{headingMain}</strong> : null}
+          </div>
+        ) : null}
 
         <ContactForm
           theme="light"

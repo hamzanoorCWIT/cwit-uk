@@ -6,12 +6,17 @@
     "dev": "next dev --webpack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "audit": "npm audit",
+    "audit:fix": "npm audit fix",
+    "audit:production": "npm audit --omit=dev",
+    "security:check": "npm audit --audit-level=high"
   },
   "dependencies": {
     "gsap": "^3.13.0",
+    "isomorphic-dompurify": "^3.18.0",
     "lenis": "^1.3.17",
-    "next": "16.0.1",
+    "next": "^16.0.1",
     "nodemailer": "^7.0.12",
     "react": "19.2.0",
     "react-dom": "19.2.0"
@@ -23,7 +28,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.0.1",
+    "eslint-config-next": "^16.0.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

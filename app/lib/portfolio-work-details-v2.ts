@@ -1,4 +1,6 @@
 import { normalizeDescriptionHtml } from "@/app/lib/cms-description-html";
+import { sanitizeCmsHtml } from "@/app/lib/sanitize-cms-html";
+import { portfolioDetailPath, normalizePortfolioDetailHref } from "@/app/lib/portfolio-url";
 import type { SliderCard } from "@/app/components/ui/HorizontalScrollSlider";
 import type { PortfolioBySlug, PortfolioDetailsFields } from "@/app/lib/our-work-api";
 import { resolveImageUrl, extractPortfolioDetails, resolveMediaVideoUrl } from "@/app/lib/our-work-api";
@@ -20,8 +22,8 @@ export type WorkDetailsV2RelatedItem = {
 
 export type WorkDetailsV2ViewModel = {
   overviewHtml: string;
-  brandName: string;
   brandLogoUrl?: string;
+  brandLogoAlt?: string;
   deliverablesLabel: string;
   deliverablesText: string;
   platformsText: string;
@@ -50,7 +52,6 @@ export type WorkDetailsV2ViewModel = {
 type ExtendedPortfolioDetails = PortfolioDetailsFields & {
   overviewHeadline?: string | null;
   overviewHighlight?: string | null;
-  brandName?: string | null;
   brandLogo?: { node?: { sourceUrl?: string | null; altText?: string | null } | null } | null;
   platforms?: string | null;
   showcaseCards?: Array<{
@@ -84,7 +85,7 @@ function stripHtml(value: string): string {
 }
 
 function sanitizeStoryHtml(html: string): string {
-  return html
+  return sanitizeCmsHtml(html, { rich: true })
     .replace(/\sclass="[^"]*"/gi, "")
     .replace(/\sclass='[^']*'/gi, "")
     .trim();
@@ -99,7 +100,7 @@ function asStoryHtml(value: string | null | undefined): string {
 function asHtml(value: string | null | undefined, preserveRichText = false): string {
   if (!value?.trim()) return "";
   if (preserveRichText || /<[a-z][\s\S]*>/i.test(value)) {
-    return value.trim();
+    return sanitizeCmsHtml(value.trim(), { rich: true });
   }
   return normalizeDescriptionHtml(value);
 }
@@ -149,7 +150,7 @@ function buildOverviewHtml(
   }
 
   if (description) return asHtml(description);
-  return portfolioTitle.trim();
+  return "";
 }
 
 function joinNames(
@@ -192,16 +193,7 @@ function mapShowcaseCards(pd: ExtendedPortfolioDetails | null | undefined): Slid
     })
     .filter((card) => card.title || card.description || card.image);
 
-  if (fromCms.length) return fromCms;
-
-  return (pd?.capabilityCards ?? [])
-    .filter(Boolean)
-    .map((card) => ({
-      type: "text" as const,
-      title: card?.cardHeading?.trim() || "",
-      description: card?.cardSubtext?.trim() || undefined,
-    }))
-    .filter((card) => card.title || card.description);
+  return fromCms;
 }
 
 function normalizeRelatedHref(link: string | null | undefined): string | undefined {
@@ -220,11 +212,15 @@ function normalizeRelatedHref(link: string | null | undefined): string | undefin
     return trimmed;
   }
 
+  if (trimmed.startsWith("/portfolio/")) {
+    return normalizePortfolioDetailHref(trimmed);
+  }
+
   if (trimmed.startsWith("/")) {
     return trimmed.endsWith("/") && trimmed.length > 1 ? trimmed.slice(0, -1) : trimmed;
   }
 
-  return `/portfolio/${trimmed.replace(/^\/+|\/+$/g, "")}`;
+  return portfolioDetailPath(trimmed);
 }
 
 function mapRelatedWorkItems(
@@ -246,8 +242,7 @@ function mapRelatedWorkItems(
 }
 
 export function normalizeWorkDetailsV2(
-  portfolio: PortfolioBySlug["portfolio"],
-  relatedFallback: WorkDetailsV2RelatedItem[] = []
+  portfolio: PortfolioBySlug["portfolio"]
 ): WorkDetailsV2ViewModel | null {
   if (!portfolio) return null;
 
@@ -304,30 +299,21 @@ export function normalizeWorkDetailsV2(
     .filter((item) => item?.testimonialText?.trim())
     .map((item) => ({
       quoteHtml: asHtml(item.testimonialText!),
-      author: item.testimonialAuthor?.trim() || "Client",
+      author: item.testimonialAuthor?.trim() || "",
       role: item.testimonialRole?.trim() || "",
     }));
 
   const relatedFromCms = mapRelatedWorkItems(pd);
 
-  const storyHtml =
-    asStoryHtml(pd?.industryDescription) ||
-    (pd?.stayParagraphs ?? [])
-      .map((p) => p?.paragraphText?.trim())
-      .filter(Boolean)
-      .map((text) => asStoryHtml(text))
-      .join("");
+  const storyHtml = asStoryHtml(pd?.industryDescription);
 
   return {
     overviewHtml: buildOverviewHtml(pd, portfolioTitle),
-    brandName: pd?.brandName?.trim() || portfolioTitle,
     brandLogoUrl: resolveImageUrl(pd?.brandLogo?.node?.sourceUrl),
-    deliverablesLabel: pd?.deliveredTitle?.trim() || "Deliverables",
+    brandLogoAlt: pd?.brandLogo?.node?.altText?.trim() || undefined,
+    deliverablesLabel: pd?.deliveredTitle?.trim() || "",
     deliverablesText: joinNames(pd?.deliverables, "deliverableName"),
-    platformsText:
-      pd?.platforms?.trim() ||
-      joinNames(pd?.servicesList, "serviceName") ||
-      "",
+    platformsText: pd?.platforms?.trim() || "",
     heroImage,
     heroVideoSrc,
     heroImageMobile,
@@ -336,8 +322,8 @@ export function normalizeWorkDetailsV2(
       pd?.backgroundImage?.node?.altText?.trim() ||
       pd?.heroBackgroundImage?.node?.altText?.trim() ||
       pd?.heroImageMobile?.node?.altText?.trim() ||
-      portfolioTitle,
-    storyTitle: pd?.industryTitle?.trim() || pd?.deliveredTitle?.trim() || "Project Story",
+      "",
+    storyTitle: pd?.industryTitle?.trim() || "",
     storyHtml,
     chips,
     metrics,
@@ -350,13 +336,12 @@ export function normalizeWorkDetailsV2(
       pd?.fullWidthBackgroundImage?.node?.altText?.trim() ||
       pd?.featureImageMobile?.node?.altText?.trim() ||
       pd?.stayImage?.node?.altText?.trim() ||
-      portfolioTitle,
+      "",
     showcaseCards: mapShowcaseCards(pd),
     testimonials: mappedTestimonials,
-    contactHeadingSub:
-      pd?.contactHeadingSub?.trim() || "Efficient, Scalable, Reliable",
-    contactHeadingMain: pd?.contactHeadingMain?.trim() || "Let's talk!",
-    relatedWork: relatedFromCms.length ? relatedFromCms : relatedFallback,
+    contactHeadingSub: pd?.contactHeadingSub?.trim() || "",
+    contactHeadingMain: pd?.contactHeadingMain?.trim() || "",
+    relatedWork: relatedFromCms,
     relatedWorkCtaLabel: "Complete portfolio",
   };
 }
@@ -393,7 +378,7 @@ export function mapPortfoliosToRelatedFallback(
           node?.homePortfolioListing?.portfolioListingDescription?.trim() ||
           stripHtml(node?.excerpt || ""),
         image,
-        href: slug ? `/portfolio/${slug}` : undefined,
+        href: portfolioDetailPath(slug),
       };
     })
     .filter((item) => item.title || item.image);

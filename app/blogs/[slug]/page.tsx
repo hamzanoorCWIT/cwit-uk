@@ -9,6 +9,7 @@ import Accordion from "@/app/components/sections/Accordion";
 import defaultFullWidthImg from "@/app/assets/imgs/Frame 42.png";
 import { fetchBlogDetailBySlug } from "@/app/lib/blog-api";
 import { coalesceProjectInfoRows } from "@/app/lib/our-work-api";
+import { sanitizeCmsHtml } from "@/app/lib/sanitize-cms-html";
 
 export default async function BlogDetailPage({
   params,
@@ -67,7 +68,7 @@ export default async function BlogDetailPage({
         <section className="relative z-10 mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 max-w-[900px]">
           <div
             className="prose prose-invert prose-lg max-w-none text-white/90 [&_a]:text-[#0DFCC1] [&_a]:underline [&_img]:rounded-lg"
-            dangerouslySetInnerHTML={{ __html: post.content }}
+            dangerouslySetInnerHTML={{ __html: sanitizeCmsHtml(post.content, { rich: true }) }}
           />
         </section>
       )}

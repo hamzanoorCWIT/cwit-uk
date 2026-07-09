@@ -7,6 +7,7 @@ import CallToActionButton from "./CallToActionButton";
 import {
   DEFAULT_CONTACT_SUBMIT_BUTTON_TEXT,
   DEFAULT_CONTACT_SUCCESS_MESSAGE,
+  CONTACT_FORM_FIELD_LIMITS,
 } from "@/app/lib/contact-form-config";
 
 if (typeof window !== "undefined") {
@@ -56,6 +57,7 @@ export default function ContactForm({
     company: "",
     message: "",
   });
+  const [honeypot, setHoneypot] = useState("");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<{
@@ -82,22 +84,26 @@ export default function ContactForm({
         },
       });
 
-      // Animate each input field with stagger effect
+      // Animate field wrappers (not inputs) so transforms do not break click targets.
       inputRefs.current.forEach((el, index) => {
         if (el) {
           gsap.set(el, { opacity: 0, y: 30 });
-          tl.to(el, {
-            opacity: 1,
-            y: 0,
-            duration: 0.6,
-            ease: "power2.out",
-          }, index === 0 ? 0 : "<0.1");
+          tl.to(
+            el,
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.6,
+              ease: "power2.out",
+            },
+            index === 0 ? 0 : "<0.1"
+          );
         }
       });
     }, formRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [visibleFields.length]);
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -163,7 +169,10 @@ export default function ContactForm({
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          website: honeypot,
+        }),
       });
 
       const data = await response.json();
@@ -180,6 +189,7 @@ export default function ContactForm({
           company: "",
           message: "",
         });
+        setHoneypot("");
         // Auto-hide success message after 5 seconds
         setTimeout(() => {
           setSubmitStatus({ type: null, message: "" });
@@ -239,19 +249,35 @@ export default function ContactForm({
       onSubmit={handleSubmit}
       className={`${gridClass} ${className}`}
     >
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        value={honeypot}
+        onChange={(e) => setHoneypot(e.target.value)}
+        className="absolute left-[-9999px] h-0 w-0 opacity-0 overflow-hidden"
+      />
       {visibleFields.map((field, index) => {
         const placeholderText = withRequiredIndicator(field.placeholder, field.required) || "";
 
         if (field.name === "message") {
           return (
-            <div key={field.name} className={isLight ? "" : "lg:col-span-2 xl:col-span-1"}>
+            <div
+              key={field.name}
+              ref={(el) => {
+                inputRefs.current[index] = el;
+              }}
+              className={isLight ? "relative z-[1]" : "relative z-[1] lg:col-span-2 xl:col-span-1"}
+            >
               <textarea
-                ref={(el) => { inputRefs.current[index] = el; }}
                 name="message"
                 value={formData.message}
                 onChange={handleInputChange}
                 placeholder={placeholderText}
                 rows={isLight ? undefined : 4}
+                maxLength={CONTACT_FORM_FIELD_LIMITS.message}
                 className={`${textareaClass} ${
                   errors.message
                     ? isLight
@@ -281,14 +307,30 @@ export default function ContactForm({
           field.name === "company";
 
         return (
-          <div key={field.name}>
+          <div
+            key={field.name}
+            ref={(el) => {
+              inputRefs.current[index] = el;
+            }}
+            className="relative z-[1]"
+          >
             <input
-              ref={(el) => { inputRefs.current[index] = el; }}
               type={inputType}
               name={field.name}
               value={value}
               onChange={handleInputChange}
               placeholder={placeholderText}
+              maxLength={
+                field.name === "fullName"
+                  ? CONTACT_FORM_FIELD_LIMITS.fullName
+                  : field.name === "email"
+                    ? CONTACT_FORM_FIELD_LIMITS.email
+                    : field.name === "phone"
+                      ? CONTACT_FORM_FIELD_LIMITS.phone
+                      : field.name === "company"
+                        ? CONTACT_FORM_FIELD_LIMITS.company
+                        : undefined
+              }
               className={`${inputClass} ${
                 needsValidationStyle
                   ? error
@@ -346,10 +388,7 @@ export default function ContactForm({
       )}
 
       {/* Submit Button */}
-      <div
-        ref={(el) => { inputRefs.current[visibleFields.length] = el; }}
-        className={isLight ? "mt-2" : "mt-2 md:mt-4 lg:col-span-2 xl:col-span-1"}
-      >
+      <div className={isLight ? "relative z-[1] mt-2" : "relative z-[1] mt-2 md:mt-4 lg:col-span-2 xl:col-span-1"}>
         <CallToActionButton type="submit" variant="shiny" disabled={isSubmitting}>
           {isSubmitting ? "SENDING..." : submitButtonText || "SEND MESSAGE"}
         </CallToActionButton>

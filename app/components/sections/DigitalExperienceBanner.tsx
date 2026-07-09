@@ -30,6 +30,8 @@ interface DigitalExperienceBannerProps {
   };
   className?: string;
   minHeight?: string;
+  /** Desktop/tablet video placement. Default sits lower on the right; `top-right` aligns upper-right, moderately below the top (not flush to the edge). */
+  videoPosition?: "default" | "top-right";
 }
 
 export default function DigitalExperienceBanner({
@@ -44,6 +46,7 @@ export default function DigitalExperienceBanner({
   backgroundImage,
   className = "",
   minHeight,
+  videoPosition = "default",
 }: DigitalExperienceBannerProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -59,6 +62,31 @@ export default function DigitalExperienceBanner({
   const mobileVideoContainerRef = useRef<HTMLDivElement>(null);
   const mobileVideoRef = useRef<HTMLVideoElement>(null);
 
+  useEffect(() => {
+    const playVisibleVideos = () => {
+      const videos = [videoRef.current, mobileVideoRef.current].filter(Boolean) as HTMLVideoElement[];
+      for (const video of videos) {
+        try {
+          void video.play();
+        } catch {
+          // autoplay may be blocked until user interaction
+        }
+      }
+    };
+
+    const desktopVideo = videoRef.current;
+    const mobileVideo = mobileVideoRef.current;
+
+    playVisibleVideos();
+    desktopVideo?.addEventListener("loadeddata", playVisibleVideos);
+    mobileVideo?.addEventListener("loadeddata", playVisibleVideos);
+
+    return () => {
+      desktopVideo?.removeEventListener("loadeddata", playVisibleVideos);
+      mobileVideo?.removeEventListener("loadeddata", playVisibleVideos);
+    };
+  }, [videoSrc]);
+
   // Set responsive styles for video and contact form
   useEffect(() => {
     const updateResponsiveStyles = () => {
@@ -66,20 +94,40 @@ export default function DigitalExperienceBanner({
       
       // Update video container styles
       if (videoContainerRef.current && videoSrc) {
-        if (width >= 1280) {
+        if (videoPosition === "top-right") {
+          videoContainerRef.current.style.left = "auto";
+          videoContainerRef.current.style.height = "auto";
+          videoContainerRef.current.style.aspectRatio = "16 / 9";
+          if (width >= 1280) {
+            videoContainerRef.current.style.width = "clamp(460px, 40vw, 680px)";
+            videoContainerRef.current.style.top = "240px";
+            videoContainerRef.current.style.right = "80px";
+          } else if (width >= 1024) {
+            videoContainerRef.current.style.width = "clamp(400px, 44vw, 560px)";
+            videoContainerRef.current.style.top = "clamp(200px, 24vh, 300px)";
+            videoContainerRef.current.style.right = "clamp(30px, 4vw, 50px)";
+          } else if (width >= 768) {
+            videoContainerRef.current.style.width = "clamp(340px, 48vw, 460px)";
+            videoContainerRef.current.style.top = "clamp(180px, 22vh, 260px)";
+            videoContainerRef.current.style.right = "clamp(20px, 5vw, 40px)";
+          }
+        } else if (width >= 1280) {
           // xl (1280px+)
+          videoContainerRef.current.style.right = "auto";
           videoContainerRef.current.style.width = '1162px';
           videoContainerRef.current.style.height = '654px';
           videoContainerRef.current.style.top = '500px';
           videoContainerRef.current.style.left = '681px';
         } else if (width >= 1024) {
           // lg (1024px-1279px)
+          videoContainerRef.current.style.right = "auto";
           videoContainerRef.current.style.width = 'clamp(700px, 65vw, 900px)';
           videoContainerRef.current.style.height = 'clamp(394px, 36.5vw, 506px)';
           videoContainerRef.current.style.top = 'clamp(400px, 45vh, 500px)';
           videoContainerRef.current.style.left = 'clamp(400px, 40vw, 550px)';
         } else if (width >= 768) {
           // md (768px-1023px)
+          videoContainerRef.current.style.right = "auto";
           videoContainerRef.current.style.width = 'clamp(400px, 60vw, 800px)';
           videoContainerRef.current.style.height = 'clamp(225px, 33.75vw, 450px)';
           videoContainerRef.current.style.top = 'clamp(350px, 40vh, 450px)';
@@ -135,7 +183,23 @@ export default function DigitalExperienceBanner({
 
       // Update mobile video container and video styles
       if (mobileVideoContainerRef.current && videoSrc) {
-        if (width >= 768) {
+        if (videoPosition === "top-right") {
+          mobileVideoContainerRef.current.style.left = "auto";
+          mobileVideoContainerRef.current.style.right = "clamp(12px, 4vw, 24px)";
+          mobileVideoContainerRef.current.style.transform = "none";
+          mobileVideoContainerRef.current.style.justifyContent = "flex-end";
+          mobileVideoContainerRef.current.style.height = "auto";
+          if (width >= 640) {
+            mobileVideoContainerRef.current.style.maxWidth = "60%";
+            mobileVideoContainerRef.current.style.top = "180px";
+          } else if (width >= 480) {
+            mobileVideoContainerRef.current.style.maxWidth = "58%";
+            mobileVideoContainerRef.current.style.top = "165px";
+          } else {
+            mobileVideoContainerRef.current.style.maxWidth = "55%";
+            mobileVideoContainerRef.current.style.top = "150px";
+          }
+        } else if (width >= 768) {
           // Tablet (768px-1023px) - should not show, but just in case
           mobileVideoContainerRef.current.style.height = 'clamp(400px, 50vh, 500px)';
           mobileVideoContainerRef.current.style.maxWidth = '85%';
@@ -158,7 +222,13 @@ export default function DigitalExperienceBanner({
       }
 
       if (mobileVideoRef.current && videoSrc) {
-        if (width >= 768) {
+        if (videoPosition === "top-right") {
+          mobileVideoRef.current.style.maxHeight = "none";
+          mobileVideoRef.current.style.maxWidth = "100%";
+          mobileVideoRef.current.style.width = "100%";
+          mobileVideoRef.current.style.height = "auto";
+          mobileVideoRef.current.style.objectFit = "contain";
+        } else if (width >= 768) {
           mobileVideoRef.current.style.maxHeight = 'clamp(280px, 36vh, 360px)';
           mobileVideoRef.current.style.maxWidth = '80%';
         } else if (width >= 640) {
@@ -177,7 +247,7 @@ export default function DigitalExperienceBanner({
     updateResponsiveStyles();
     window.addEventListener('resize', updateResponsiveStyles);
     return () => window.removeEventListener('resize', updateResponsiveStyles);
-  }, [videoSrc, contactForm, backgroundImage?.src]);
+  }, [videoSrc, contactForm, backgroundImage?.src, videoPosition]);
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -403,14 +473,18 @@ export default function DigitalExperienceBanner({
       {videoSrc && (
         <div 
           ref={videoContainerRef}
-          className="absolute z-16 hidden md:block pointer-events-none digital-experience-video-container"
+          className={`absolute hidden md:block pointer-events-none digital-experience-video-container${videoPosition === "top-right" ? " digital-experience-video-container--top-right" : ""}`}
           style={{
-            zIndex: 16,
+            zIndex: 25,
             // Base styles for md (768px-1023px) - will be updated by useEffect
-            width: 'clamp(400px, 60vw, 800px)',
-            height: 'clamp(225px, 33.75vw, 450px)',
-            top: 'clamp(350px, 40vh, 450px)',
-            left: 'clamp(300px, 35vw, 500px)',
+            width: videoPosition === "top-right" ? 'clamp(340px, 48vw, 460px)' : 'clamp(400px, 60vw, 800px)',
+            ...(videoPosition === "top-right"
+              ? { height: 'auto', aspectRatio: '16 / 9', right: 'clamp(20px, 5vw, 40px)', left: 'auto' }
+              : {
+                  height: 'clamp(225px, 33.75vw, 450px)',
+                  left: 'clamp(300px, 35vw, 500px)',
+                }),
+            top: videoPosition === "top-right" ? 'clamp(180px, 22vh, 260px)' : 'clamp(350px, 40vh, 450px)',
           }}
         >
           <video
@@ -420,7 +494,12 @@ export default function DigitalExperienceBanner({
             loop
             muted
             playsInline
-            className="w-full h-full digital-experience-banner-video"
+            preload="auto"
+            className={`w-full h-full ${
+              videoPosition === "top-right"
+                ? "object-contain digital-experience-banner-video-top-right"
+                : "object-contain digital-experience-banner-video"
+            }`}
           />
         </div>
       )}
@@ -428,13 +507,20 @@ export default function DigitalExperienceBanner({
       {videoSrc && (
         <div 
           ref={mobileVideoContainerRef}
-          className="absolute z-16 md:hidden w-full left-1/2 transform -translate-x-1/2 pointer-events-none flex items-center justify-center"
+          className={`absolute md:hidden pointer-events-none flex items-center ${
+            videoPosition === "top-right"
+              ? "justify-end right-0"
+              : "w-full left-1/2 transform -translate-x-1/2 justify-center"
+          }`}
           style={{
-            zIndex: 16,
+            zIndex: 25,
             // Base styles for small mobile (375px) - will be updated by useEffect
-            height: 'clamp(300px, 40vh, 380px)',
-            maxWidth: '70%',
-            top: '170px',
+            height: videoPosition === "top-right" ? 'auto' : 'clamp(300px, 40vh, 380px)',
+            maxWidth: videoPosition === "top-right" ? '55%' : '70%',
+            top: videoPosition === "top-right" ? '150px' : '170px',
+            ...(videoPosition === "top-right"
+              ? { right: 'clamp(12px, 4vw, 24px)', left: 'auto', transform: 'none' }
+              : {}),
           }}
         >
           <video
@@ -444,11 +530,14 @@ export default function DigitalExperienceBanner({
             loop
             muted
             playsInline
-            className="h-auto rounded-lg"
+            preload="auto"
+            className={`w-full h-auto rounded-lg object-contain ${
+              videoPosition === "top-right" ? "digital-experience-banner-video-top-right" : ""
+            }`}
             style={{
               // Base styles for small mobile - will be updated by useEffect
-              maxHeight: 'clamp(210px, 30vh, 280px)',
-              maxWidth: '75%',
+              maxHeight: videoPosition === "top-right" ? undefined : 'clamp(210px, 30vh, 280px)',
+              maxWidth: videoPosition === "top-right" ? '100%' : '75%',
               objectFit: 'contain',
             }}
           />
@@ -458,7 +547,7 @@ export default function DigitalExperienceBanner({
       {contactForm && (
         <div
           ref={contactFormRef}
-          className="contact-form-container w-full hidden md:block absolute z-30 px-4 md:px-6 lg:px-8 xl:px-0"
+          className="contact-form-container w-full hidden md:block absolute z-40 px-4 md:px-6 lg:px-8 xl:px-0 pointer-events-auto"
           style={{
             // Base styles for md (768px-1023px) - will be updated by useEffect
             maxWidth: 'clamp(500px, 55vw, 650px)',
@@ -533,7 +622,7 @@ export default function DigitalExperienceBanner({
       ) : null}
 
       {/* Content - Positioned within the green curved section */}
-      <div ref={contentRef} className="relative z-20 h-full flex items-center pointer-events-none">
+      <div ref={contentRef} className="relative z-30 h-full flex items-center pointer-events-none">
         <div ref={contentWrapperRef} className="max-w-[1400px] w-full h-full min-h-[500px] sm:min-h-[550px] md:min-h-[700px] lg:min-h-[750px] xl:min-h-[724px] flex flex-col md:flex-row items-center justify-start ps-4 pe-4 sm:ps-5 sm:pe-5 md:ps-6 lg:ps-8 xl:ps-30">
           <div className="ps-2 md:ps-4 lg:ps-12 xl:ps-8 pt-26 sm:pt-20 md:pt-30 lg:pt-50 xl:pt-70 pointer-events-auto w-full max-w-full md:max-xl:mr-20 md:max-xl:pe-10 lg:max-xl:mr-32 lg:max-xl:pe-14 xl:mr-0 xl:pe-0 xl:max-w-[1264px]">
             <h1

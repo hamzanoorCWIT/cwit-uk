@@ -15,6 +15,7 @@ import {
 } from "@/app/lib/our-work-api";
 import { normalizeOurWorkPageData } from "@/app/our-work/our-work-normalize";
 import OurWorkProjectGrid from "@/app/our-work/OurWorkProjectGrid";
+import { portfolioDetailPath } from "@/app/lib/portfolio-url";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -151,7 +152,7 @@ function mapPortfolioNodesToCards(
             card.cardImage?.node?.mediaItemUrl?.trim()
         ) ??
           mainImage) as OurWorkPageItem["image"],
-        link: slug ? `/portfolio/${slug}` : undefined,
+        link: portfolioDetailPath(slug),
       }));
     }
 
@@ -165,7 +166,7 @@ function mapPortfolioNodesToCards(
             card.cardImage?.node?.mediaItemUrl?.trim()
         ) ??
           mainImage) as OurWorkPageItem["image"],
-        link: slug ? `/portfolio/${slug}` : undefined,
+        link: portfolioDetailPath(slug),
       }));
     }
 
@@ -174,7 +175,7 @@ function mapPortfolioNodesToCards(
       description: mainDescription,
       image: mainImage as OurWorkPageItem["image"],
       ...(mainSubtitle ? { category: mainSubtitle } : {}),
-      link: slug ? `/portfolio/${slug}` : undefined,
+      link: portfolioDetailPath(slug),
     }];
   }).filter(itemHasImage);
 }
@@ -202,7 +203,7 @@ export default function OurWorkPage() {
         const slug = portfoliosSlugs[portfolioIndex];
         if (slug) {
           portfolioIndex++;
-          return { ...item, link: "/portfolio/" + slug };
+          return { ...item, link: portfolioDetailPath(slug) };
         }
         return item;
       });
@@ -360,6 +361,7 @@ export default function OurWorkPage() {
             : undefined
         }
         videoSrc={bannerProps.videoSrc}
+        videoPosition="top-right"
       />
       <OurWorkProjectGrid ref={sectionRef} items={workItemsToShow} />
       {accordionProps?.items?.length ? (

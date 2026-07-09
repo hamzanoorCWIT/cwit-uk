@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { escapeHtml } from "@/app/lib/sanitize-cms-html";
 
 interface Location {
   name: string;
@@ -182,8 +183,8 @@ export default function GoogleMapSection({
         const infoWindow = new googleMaps.InfoWindow({
           content: `
             <div style="padding: 8px; color: #000;">
-              <h3 style="margin: 0 0 4px 0; font-weight: bold; font-size: 16px;">${location.name}</h3>
-              <p style="margin: 0; font-size: 14px; color: #666;">${location.address}</p>
+              <h3 style="margin: 0 0 4px 0; font-weight: bold; font-size: 16px;">${escapeHtml(location.name)}</h3>
+              <p style="margin: 0; font-size: 14px; color: #666;">${escapeHtml(location.address)}</p>
             </div>
           `,
         });

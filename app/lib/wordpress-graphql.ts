@@ -1,14 +1,12 @@
 /**
  * Server-side WordPress WPGraphQL fetcher.
- * Prefers WORDPRESS_GRAPHQL_URL; falls back to NEXT_PUBLIC_WP_GRAPHQL_URL.
+ * Prefers WORDPRESS_GRAPHQL_URL (server-only); falls back to NEXT_PUBLIC_WP_GRAPHQL_URL.
  */
-
-const DEFAULT_GRAPHQL_ENDPOINT = "http://cwitmain.local/graphql";
 
 export function getWordPressGraphqlEndpoint(): string {
   return (
-    process.env.NEXT_PUBLIC_WP_GRAPHQL_URL ||
-    DEFAULT_GRAPHQL_ENDPOINT
+    process.env.WORDPRESS_GRAPHQL_URL?.trim() ||
+    process.env.NEXT_PUBLIC_WP_GRAPHQL_URL?.trim() || ""
   );
 }
 
