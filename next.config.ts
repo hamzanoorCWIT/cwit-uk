@@ -78,6 +78,7 @@ const STUDIO_PAGE_REDIRECTS = [
 ] as const;
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["isomorphic-dompurify", "jsdom"],
   images: {
     remotePatterns: getImageRemotePatterns(),
   },

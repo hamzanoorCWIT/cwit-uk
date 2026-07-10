@@ -5,6 +5,9 @@ import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { resetPageScrollOnNavigation } from "@/app/lib/scroll-lock";
+import { registerLenisScrollReader, unregisterLenisScrollReader, notifyScrollUpdate } from "@/app/lib/lenis-scroll";
+import { refreshScrollTriggersAfterNavigation } from "@/app/lib/scroll-navigation";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -16,13 +19,13 @@ interface SmoothScrollProviderProps {
 
 export default function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
   const lenisRef = useRef<Lenis | null>(null);
+  const lenisRafRef = useRef<((time: number) => void) | null>(null);
   const pathname = usePathname();
 
   useEffect(() => {
-    // Initialize Lenis
     const lenis = new Lenis({
-      duration: 1.2, // Scroll duration
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Smooth easing
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
@@ -30,56 +33,87 @@ export default function SmoothScrollProvider({ children }: SmoothScrollProviderP
     });
 
     lenisRef.current = lenis;
+    registerLenisScrollReader(() => lenis.scroll);
 
-    // Integrate Lenis with GSAP ScrollTrigger
-    lenis.on("scroll", ScrollTrigger.update);
+    const handleScrollLock = (event: Event) => {
+      const detail = (event as CustomEvent<{ locked: boolean; scrollY?: number }>).detail;
+      if (!detail) return;
 
-    // Add Lenis's requestAnimationFrame to GSAP's ticker
-    gsap.ticker.add((time) => {
-      lenis.raf(time * 1000);
+      if (detail.locked) {
+        lenis.stop();
+        return;
+      }
+
+      lenis.start();
+      if (typeof detail.scrollY === "number") {
+        lenis.scrollTo(detail.scrollY, { immediate: true });
+      }
+    };
+
+    window.addEventListener("page-scroll-lock", handleScrollLock as EventListener);
+
+    ScrollTrigger.scrollerProxy(document.documentElement, {
+      scrollTop(value) {
+        if (arguments.length) {
+          lenis.scrollTo(value, { immediate: true });
+        }
+        return lenis.scroll;
+      },
+      getBoundingClientRect() {
+        return {
+          top: 0,
+          left: 0,
+          width: window.innerWidth,
+          height: window.innerHeight,
+        };
+      },
+      pinType: document.documentElement.style.transform ? "transform" : "fixed",
     });
 
-    // Disable GSAP's lag smoothing for better performance with Lenis
+    lenis.on("scroll", ScrollTrigger.update);
+    lenis.on("scroll", notifyScrollUpdate);
+
+    const lenisRaf = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    lenisRafRef.current = lenisRaf;
+    gsap.ticker.add(lenisRaf);
     gsap.ticker.lagSmoothing(0);
 
-    // Cleanup
     return () => {
+      unregisterLenisScrollReader();
+      window.removeEventListener("page-scroll-lock", handleScrollLock as EventListener);
+      ScrollTrigger.scrollerProxy(document.documentElement, {});
       lenis.destroy();
-      gsap.ticker.remove((time) => {
-        lenis.raf(time * 1000);
-      });
+      lenisRef.current = null;
+      if (lenisRafRef.current) {
+        gsap.ticker.remove(lenisRafRef.current);
+        lenisRafRef.current = null;
+      }
     };
   }, []);
 
-  // Scroll to top on pathname change (navigation)
   useEffect(() => {
-    // First, immediately reset scroll position using native scroll (instant)
-    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-    
-    // Also reset document.documentElement.scrollTop and document.body.scrollTop
-    if (typeof document !== "undefined") {
-      document.documentElement.scrollTop = 0;
-      document.body.scrollTop = 0;
+    resetPageScrollOnNavigation();
+
+    const lenis = lenisRef.current;
+    if (lenis) {
+      lenis.start();
+      lenis.scrollTo(0, { immediate: true });
     }
 
-    // Then use Lenis for smooth scroll if available
-    if (lenisRef.current) {
-      // Small delay to ensure DOM is ready, then scroll with Lenis
-      setTimeout(() => {
-        if (lenisRef.current) {
-          lenisRef.current.scrollTo(0, {
-            immediate: false,
-            duration: 0.3,
-            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-          });
-        }
-      }, 10);
-    }
+    const refresh = () => refreshScrollTriggersAfterNavigation();
 
-    // Refresh ScrollTrigger after a short delay to ensure DOM is ready
-    setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 150);
+    requestAnimationFrame(refresh);
+    const shortDelay = window.setTimeout(refresh, 120);
+    const longDelay = window.setTimeout(refresh, 400);
+    const notifyDelays = [0, 80, 200, 500].map((ms) => window.setTimeout(notifyScrollUpdate, ms));
+
+    return () => {
+      window.clearTimeout(shortDelay);
+      window.clearTimeout(longDelay);
+      notifyDelays.forEach((id) => window.clearTimeout(id));
+    };
   }, [pathname]);
 
   return <>{children}</>;

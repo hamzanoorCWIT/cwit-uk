@@ -777,6 +777,16 @@ body {
   min-width: 0;
 }
 
+.office-location-heading {
+  font-size: clamp(1.5rem, 2.5vw, 2.75rem);
+  line-height: 1.2;
+}
+
+.office-location-text {
+  font-size: clamp(0.875rem, 1.2vw, 1.25rem);
+  line-height: 1.35;
+}
+
 /* @media (min-width: 575px) {
   .office-location-card {
     text-align: left;
@@ -3484,6 +3494,291 @@ body {
 
   .service-detail-section-grid {
     gap: 2rem !important;
+  }
+}
+
+/* Menu modal navigation — font scales with screen size */
+.menu-modal-nav {
+  gap: clamp(0.75rem, 1.5vw, 1.5rem);
+}
+
+.menu-modal-nav-item {
+  display: block;
+  font-family: var(--font-graphik);
+  font-weight: 300;
+  font-size: clamp(1.375rem, 0.85rem + 2.8vw, 2.875rem);
+  line-height: 1.2;
+  transition: color 0.2s ease;
+}
+
+.menu-modal-submenu {
+  gap: clamp(0.5rem, 1vw, 1rem);
+}
+
+.menu-modal-submenu-item {
+  display: block;
+  font-family: var(--font-graphik);
+  font-weight: 300;
+  font-size: clamp(0.8125rem, 0.45rem + 1.35vw, 1.625rem);
+  line-height: 1.35;
+  transition: color 0.2s ease;
+}
+
+@media (max-width: 480px) {
+  .menu-modal-nav-item {
+    font-size: clamp(1.5rem, 5.5vw, 2rem);
+  }
+
+  .menu-modal-submenu-item {
+    font-size: clamp(0.875rem, 3.2vw, 1.125rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .menu-modal-nav-item {
+    font-size: clamp(2rem, 1.1rem + 1.45vw, 2.875rem);
+  }
+
+  .menu-modal-submenu-item {
+    font-size: clamp(1rem, 0.55rem + 0.85vw, 1.625rem);
+  }
+}
+
+/* Menu modal layout — nav + office locations */
+html.menu-open,
+html.menu-open body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+html.menu-open body > *:not(script):not(style) {
+  pointer-events: none;
+}
+
+html.menu-open .menu-modal-root,
+html.menu-open .menu-modal-root *,
+html.menu-open .menu-modal-overlay,
+html.menu-open .menu-modal-header,
+html.menu-open .menu-toggle-btn {
+  pointer-events: auto;
+}
+
+html.menu-open .whatsapp-button,
+html.menu-open .whatsapp-chat-root {
+  visibility: hidden;
+  pointer-events: none !important;
+}
+
+html.modal-open,
+html.modal-open body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+.menu-modal-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.menu-modal-layout {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: clamp(1rem, 2.5vh, 2rem);
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-top: max(clamp(4.5rem, 10vh, 6rem), calc(1rem + env(safe-area-inset-top, 0px)));
+  padding-bottom: max(clamp(4.5rem, 11vh, 6.5rem), calc(1rem + env(safe-area-inset-bottom, 0px)));
+}
+
+.menu-modal-nav-panel,
+.menu-modal-info-panel {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.menu-modal-nav-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: clamp(0.75rem, 2vh, 1.5rem) clamp(1rem, 4vw, 2.5rem);
+}
+
+.menu-modal-info-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: clamp(0.75rem, 2vh, 1.5rem) clamp(1rem, 4vw, 2.5rem);
+}
+
+.menu-modal-nav-panel .menu-modal-nav {
+  align-items: center;
+}
+
+.menu-modal-nav-panel .menu-modal-cta {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(1rem, 2.5vh, 2rem);
+}
+
+.menu-modal-submenu-panel {
+  position: static;
+  min-width: 0;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.75rem 0 0.25rem 1rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  transform: none !important;
+}
+
+@media (min-width: 1024px) {
+  .menu-modal-layout {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .menu-modal-nav-panel,
+  .menu-modal-info-panel {
+    flex: 1 1 50%;
+    max-width: 50%;
+    overflow-y: auto;
+  }
+
+  .menu-modal-nav-panel {
+    padding: clamp(1rem, 3vh, 3rem) clamp(1.5rem, 4vw, 4rem);
+  }
+
+  .menu-modal-info-panel {
+    padding: clamp(1rem, 3vh, 3rem) clamp(1.5rem, 4vw, 4rem);
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  @media (min-height: 760px) {
+    .menu-modal-nav-panel,
+    .menu-modal-info-panel {
+      justify-content: center;
+    }
+  }
+
+  .menu-modal-nav-panel .menu-modal-nav {
+    align-items: flex-start;
+  }
+
+  .menu-modal-nav-panel .menu-modal-cta {
+    justify-content: flex-start;
+  }
+
+  .menu-modal-submenu-panel {
+    position: absolute;
+    top: 0.625rem;
+    left: clamp(8rem, 12vw, 10rem);
+    width: auto;
+    min-width: clamp(12rem, 18vw, 16rem);
+    margin-top: 0;
+    padding: clamp(0.75rem, 1.5vw, 1.25rem);
+    border-left: 0;
+    border-radius: 15px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    background: #2c2c2c;
+  }
+}
+
+@media (max-width: 1023px) {
+  .menu-modal-submenu-panel {
+    visibility: hidden;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .menu-modal-has-submenu.menu-modal-submenu-open .menu-modal-submenu-panel {
+    visibility: visible;
+    pointer-events: auto;
+    opacity: 1;
+    transform: none !important;
+  }
+}
+
+@media (max-height: 720px) {
+  .menu-modal-layout {
+    padding-top: max(clamp(4rem, 9vh, 4.75rem), calc(0.75rem + env(safe-area-inset-top, 0px)));
+    padding-bottom: max(clamp(4.25rem, 10vh, 5.5rem), calc(0.75rem + env(safe-area-inset-bottom, 0px)));
+  }
+
+  .menu-modal-nav-panel,
+  .menu-modal-info-panel {
+    justify-content: flex-start !important;
+    padding-top: clamp(0.5rem, 1.5vh, 1rem);
+    padding-bottom: clamp(0.5rem, 1.5vh, 1rem);
+  }
+
+  .menu-modal-nav {
+    gap: clamp(0.5rem, 1.2vh, 0.9rem);
+  }
+}
+
+/* Office locations inside menu modal */
+.menu-modal-offices {
+  width: 100%;
+  height: auto;
+  padding: 0 !important;
+}
+
+.menu-modal-offices .office-locations-container {
+  max-width: none;
+  width: 100%;
+}
+
+.menu-modal-offices .office-locations-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1rem, 2.5vh, 1.75rem);
+  text-align: center;
+}
+
+.menu-modal-offices .office-location-card {
+  align-items: center;
+  text-align: center;
+}
+
+.menu-modal-offices .office-location-heading {
+  font-size: clamp(1.125rem, 0.9rem + 1.1vw, 2rem) !important;
+  line-height: 1.2 !important;
+  margin-bottom: 0.35rem;
+}
+
+.menu-modal-offices .office-location-text {
+  font-size: clamp(0.75rem, 0.55rem + 0.55vw, 1.125rem) !important;
+  line-height: 1.35 !important;
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .menu-modal-offices .office-locations-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.75rem, 2vw, 1.25rem);
+    text-align: center;
+  }
+}
+
+@media (min-width: 1024px) {
+  .menu-modal-offices .office-locations-grid {
+    grid-template-columns: 1fr;
+    gap: clamp(0.75rem, 2vh, 1.35rem);
+  }
+}
+
+@media (min-width: 1280px) and (min-height: 760px) {
+  .menu-modal-offices .office-locations-grid {
+    gap: clamp(1rem, 2.5vh, 1.75rem);
   }
 }
 

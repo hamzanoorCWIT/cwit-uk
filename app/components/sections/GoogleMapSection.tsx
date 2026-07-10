@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { escapeHtml } from "@/app/lib/sanitize-cms-html";
+import { escapeHtml } from "@/app/lib/escape-html";
 
 interface Location {
   name: string;
