@@ -53,8 +53,8 @@ export default function SmoothScrollProvider({ children }: SmoothScrollProviderP
     window.addEventListener("page-scroll-lock", handleScrollLock as EventListener);
 
     ScrollTrigger.scrollerProxy(document.documentElement, {
-      scrollTop(value) {
-        if (arguments.length) {
+      scrollTop(value?: number) {
+        if (arguments.length > 0 && value != null) {
           lenis.scrollTo(value, { immediate: true });
         }
         return lenis.scroll;
