@@ -1,4 +1,4 @@
-import { escapeHtml } from "@/app/lib/sanitize-cms-html";
+import { escapeHtml } from "@/app/lib/escape-html";
 
 type UserConfirmationParams = {
   fullName: string;

@@ -1,3 +1,5 @@
+import { isSiteRootPath } from "@/app/lib/site-routes";
+
 export const PORTFOLIO_DETAIL_BASE = "/our-work";
 
 export function portfolioDetailPath(slug: string | null | undefined): string | undefined {
@@ -39,12 +41,12 @@ export function normalizePortfolioDetailHref(link: string | undefined | null): s
   }
 
   const slugOnly = raw.replace(/^\/+|\/+$/g, "").replace(/^work\//, "");
-  if (slugOnly && !slugOnly.includes("/")) {
+  if (slugOnly && !slugOnly.includes("/") && !isSiteRootPath(slugOnly)) {
     return `${PORTFOLIO_DETAIL_BASE}/${slugOnly}`;
   }
 
   if (raw.startsWith("/")) {
-    return slugOnly ? `${PORTFOLIO_DETAIL_BASE}/${slugOnly}` : PORTFOLIO_DETAIL_BASE;
+    return raw.endsWith("/") && raw.length > 1 ? raw.slice(0, -1) : raw;
   }
 
   return `${PORTFOLIO_DETAIL_BASE}/${slugOnly}`;

@@ -8,6 +8,8 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CallToActionButton from "./CallToActionButton";
 import OfficeLocations from "../sections/OfficeLocations";
+import { forceUnlockPageScroll, lockPageScroll, resetPageScrollOnNavigation, unlockPageScroll } from "@/app/lib/scroll-lock";
+import { subscribeToScrollUpdates, getCurrentScrollY } from "@/app/lib/lenis-scroll";
 import type { HeaderMenuItem, HeaderSettings } from "@/app/lib/site-settings-api";
 import cwitLogoBlack from "@/app/assets/imgs/cwit_logo_black.png";
 
@@ -77,6 +79,7 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
   const [menuBtnOnLightBg, setMenuBtnOnLightBg] = useState(false);
   const [logoOnLightBg, setLogoOnLightBg] = useState(false);
   const [hoveredServiceIndex, setHoveredServiceIndex] = useState<number | null>(null);
+  const [expandedSubmenuIndex, setExpandedSubmenuIndex] = useState<number | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuContentRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -90,6 +93,9 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
   const submenuItemsRef = useRef<{ [key: number]: (HTMLLIElement | null)[] }>({});
   const ctaButtonRef = useRef<HTMLDivElement>(null);
   const officeLocationsRef = useRef<HTMLDivElement>(null);
+  const pendingNavigationRef = useRef<string | null>(null);
+  const headerHiddenRef = useRef(false);
+  const lastHeaderScrollYRef = useRef(0);
   const router = useRouter();
   const pathname = usePathname();
   const menuItems: HeaderMenuItem[] = settings?.menuItems?.length ? settings.menuItems : [];
@@ -100,6 +106,35 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
   const headerCtaText = settings?.ctaText?.trim() ?? "";
   const headerCtaLink = settings?.ctaLink?.trim() ?? "";
   const officeLocations = settings?.officeLocations;
+
+  const runPendingNavigation = () => {
+    const target = pendingNavigationRef.current;
+    pendingNavigationRef.current = null;
+    if (!target) return;
+
+    resetPageScrollOnNavigation();
+
+    if (target.startsWith("#")) {
+      const element = document.querySelector(target);
+      if (element) {
+        element.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      return;
+    }
+
+    if (target.startsWith("/")) {
+      router.push(target);
+      return;
+    }
+
+    window.location.assign(target);
+  };
+
+  const closeMenuAndNavigate = (href: string) => {
+    pendingNavigationRef.current = href;
+    setActiveButtonType(null);
+    setIsClosing(true);
+  };
 
   function animateMenuContent() {
     const renderedMenuItems = menuItemsRef.current.filter(Boolean);
@@ -142,22 +177,50 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
   useEffect(() => {
     if (!headerRef.current) return;
 
-    let lastScrollY = 0;
     const header = headerRef.current;
+    headerHiddenRef.current = false;
+    lastHeaderScrollYRef.current = getCurrentScrollY();
+    gsap.killTweensOf(header);
+    gsap.set(header, { y: 0, opacity: 1 });
 
     const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      gsap.to(header, {
-        y: currentScrollY > lastScrollY && currentScrollY > 100 ? -100 : 0,
-        opacity: currentScrollY > lastScrollY && currentScrollY > 100 ? 0 : 1,
-        duration: 0.3,
-      });
-      lastScrollY = currentScrollY;
+      if (isMenuOpen) return;
+
+      const currentScrollY = getCurrentScrollY();
+      const scrollingDown = currentScrollY > lastHeaderScrollYRef.current;
+      lastHeaderScrollYRef.current = currentScrollY;
+
+      if (scrollingDown && currentScrollY > 100 && !headerHiddenRef.current) {
+        headerHiddenRef.current = true;
+        gsap.to(header, {
+          y: -100,
+          opacity: 0,
+          duration: 0.3,
+          ease: "power2.out",
+          overwrite: true,
+        });
+        return;
+      }
+
+      if ((!scrollingDown || currentScrollY <= 100) && headerHiddenRef.current) {
+        headerHiddenRef.current = false;
+        gsap.to(header, {
+          y: 0,
+          opacity: 1,
+          duration: 0.3,
+          ease: "power2.out",
+          overwrite: true,
+        });
+      }
     };
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    const unsubscribeScroll = subscribeToScrollUpdates(handleScroll);
+
+    return () => {
+      unsubscribeScroll();
+      gsap.killTweensOf(header);
+    };
+  }, [pathname, isMenuOpen]);
 
   /* ================= MENU BUTTON + LOGO — adapt on light sections ================= */
   useEffect(() => {
@@ -175,12 +238,43 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
 
     updateLightSectionState();
 
-    window.addEventListener("scroll", updateLightSectionState, { passive: true });
+    const rafId = requestAnimationFrame(updateLightSectionState);
+    const delayedChecks = [50, 150, 350, 700, 1200].map((ms) =>
+      window.setTimeout(updateLightSectionState, ms)
+    );
+
+    let logoUpdateRaf = 0;
+    const scheduleLightSectionUpdate = () => {
+      if (logoUpdateRaf) return;
+      logoUpdateRaf = requestAnimationFrame(() => {
+        logoUpdateRaf = 0;
+        updateLightSectionState();
+      });
+    };
+
     window.addEventListener("resize", updateLightSectionState);
+    const unsubscribeScroll = subscribeToScrollUpdates(scheduleLightSectionUpdate);
+
+    let mutationTimer: number | undefined;
+    const observer = new MutationObserver(() => {
+      window.clearTimeout(mutationTimer);
+      mutationTimer = window.setTimeout(updateLightSectionState, 80);
+    });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["class", "style", "data-section-theme"],
+    });
 
     return () => {
-      window.removeEventListener("scroll", updateLightSectionState);
+      cancelAnimationFrame(rafId);
+      if (logoUpdateRaf) cancelAnimationFrame(logoUpdateRaf);
+      delayedChecks.forEach((id) => window.clearTimeout(id));
+      window.clearTimeout(mutationTimer);
       window.removeEventListener("resize", updateLightSectionState);
+      unsubscribeScroll();
+      observer.disconnect();
     };
   }, [isMenuOpen, pathname]);
 
@@ -204,7 +298,7 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
     /* -------- OPEN -------- */
     if (isMenuOpen && !isClosing) {
       menuRef.current.style.display = "flex";
-      document.body.style.overflow = "hidden";
+      lockPageScroll();
 
       gsap.set(inner, { opacity: 0 });
       gsap.set(overlay, { opacity: 0 });
@@ -230,6 +324,9 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
             borderRadius: 30,
             duration: 0.65,
             ease: "power3.out",
+            onComplete: () => {
+              gsap.set(menu, { overflow: "visible" });
+            },
           },
           "<"
         )
@@ -246,9 +343,7 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
 
     /* -------- CLOSE (REVERSE) -------- */
     if (isClosing) {
-      document.body.style.overflow = "";
-
-      // Animate menu content out (reverse of entrance)
+      // Keep page locked until the close animation finishes.
       const menuItems = menuItemsRef.current.filter(Boolean);
       const closeTimeline = gsap.timeline();
 
@@ -314,14 +409,37 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
         )
         .to(overlay, { opacity: 0, duration: 0.25 })
         .eventCallback("onComplete", () => {
+          const hasPendingNavigation = !!pendingNavigationRef.current;
+          if (hasPendingNavigation) {
+            runPendingNavigation();
+          } else {
+            unlockPageScroll();
+          }
           setIsClosing(false);
           setIsMenuOpen(false);
+          setExpandedSubmenuIndex(null);
           if (menuRef.current) menuRef.current.style.display = "none";
           // Reset menu items array order
           menuItemsRef.current.reverse();
         });
     }
   }, [isMenuOpen, isClosing]);
+
+  useEffect(() => {
+    return () => {
+      forceUnlockPageScroll();
+    };
+  }, []);
+
+  useEffect(() => {
+    pendingNavigationRef.current = null;
+    setIsMenuOpen(false);
+    setIsClosing(false);
+    if (menuRef.current) {
+      menuRef.current.style.display = "none";
+    }
+    resetPageScrollOnNavigation();
+  }, [pathname]);
 
   // Center button entrance animation on page load/route change
   useEffect(() => {
@@ -422,24 +540,7 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
-    
-    // Start closing animation
-    setIsClosing(true);
-
-    if (href.startsWith("#")) {
-      // Wait for animation to complete before scrolling
-      setTimeout(() => {
-        const element = document.querySelector(href);
-        if (element) {
-          element.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      }, 900); // Match animation duration
-    } else if (href.startsWith("/")) {
-      // Wait for animation to complete before navigating
-      setTimeout(() => {
-        router.push(href);
-      }, 900); // Match animation duration
-    }
+    closeMenuAndNavigate(href);
   };
 
   const isActive = (href: string) => {
@@ -451,7 +552,7 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
 
   return (
     <>
-      <header ref={headerRef} className={`fixed top-4 left-0 right-0 bg-transparent transition-all ${isMenuOpen ? 'z-[55]' : 'z-30'}`}>
+      <header ref={headerRef} className={`menu-modal-header fixed top-4 left-0 right-0 bg-transparent transition-all ${isMenuOpen ? "z-[260]" : "z-30"}`}>
         <div className="container-fluid mx-auto px-4 sm:px-6 lg:px-16">
           <div className="flex h-16 items-center justify-between">
             {/* Logo */}
@@ -587,7 +688,7 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
           setActiveButtonType(null);
           setIsClosing(true);
         }}
-        className={`fixed inset-0 z-[45] bg-black/50 ${isMenuOpen ? "pointer-events-auto" : "pointer-events-none"
+        className={`menu-modal-overlay fixed inset-0 z-[240] bg-black/50 ${isMenuOpen ? "pointer-events-auto" : "pointer-events-none"
           }`}
         style={{ opacity: 0 }}
       />
@@ -595,30 +696,34 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
       {/* Side Menu - Modal Style */}
       <div
         ref={menuRef}
-        className={`fixed inset-0 z-50 flex items-center justify-center overflow-y-auto ${isMenuOpen ? "pointer-events-auto" : "pointer-events-none"
+        className={`menu-modal-root fixed inset-0 z-[250] flex items-center justify-center overflow-hidden ${isMenuOpen ? "pointer-events-auto" : "pointer-events-none"
           }`}
         style={{ display: isMenuOpen ? "flex" : "none" }}
       >
         <div
           ref={menuContentRef}
-          className="bg-[#2C2C2C] shadow-2xl m-2 md:m-2 lg:m-2 w-[calc(100%-1rem)] md:w-[calc(100%-1rem)] lg:w-[calc(100%-1rem)] h-[calc(100vh-1rem)] md:h-[calc(100vh-1rem)] lg:h-[calc(100vh-1rem)] rounded-[30px] overflow-y-auto relative"
+          className="menu-modal-panel bg-[#2C2C2C] shadow-2xl m-2 w-[calc(100%-1rem)] h-[calc(100dvh-1rem)] rounded-[30px] relative"
         >
           {/* Gradient overlay - 100% width, from bottom 0% to top 0%, bottom to top */}
           <div className="absolute bottom-0 left-0 w-full h-full bg-gradient-to-t from-[#0DFCC1]/15 via-[#0DFCC1]/7 to-transparent pointer-events-none z-10" />
-          <div ref={menuInnerRef} className="flex flex-col lg:flex-row h-full gap-4 md:gap-6 lg:gap-8 overflow-hidden">
+          <div ref={menuInnerRef} className="menu-modal-layout relative z-20">
             {/* Menu Items - Left Side */}
-            <nav className="flex-1 flex flex-col justify-center py-6 px-4 sm:py-8 sm:px-6 md:py-12 md:px-8 lg:py-40 lg:px-16 w-full min-w-0 overflow-y-auto">
-              <ul className="flex flex-col items-center sm:flex-col sm:items-center md:flex-col md:items-center lg:items-start space-y-3 sm:space-y-4 md:space-y-5 lg:space-y-6">
+            <nav className="menu-modal-nav-panel">
+              <ul className="menu-modal-nav flex flex-col">
                 {menuItems.map((item, index) => {
                   const active = isActive(item.href);
                   const hasSubmenu = item.submenu && item.submenu.length > 0;
                   const isHovered = hoveredServiceIndex === index;
                   
+                  const isSubmenuOpen = isHovered || expandedSubmenuIndex === index;
+                  
                   return (
                     <li 
                       key={index}
                       ref={(el) => { menuItemsRef.current[index] = el; }}
-                      className="relative"
+                      className={`relative ${hasSubmenu ? "menu-modal-has-submenu" : ""} ${
+                        isSubmenuOpen ? "menu-modal-submenu-open" : ""
+                      }`}
                       onMouseEnter={() => {
                         if (hasSubmenu) {
                           setHoveredServiceIndex(index);
@@ -679,14 +784,9 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
                           href={item.href}
                           onClick={(e) => {
                             e.preventDefault();
-                            setActiveButtonType(null);
-                            setIsClosing(true);
-                            // Wait for animation to complete before navigating
-                            setTimeout(() => {
-                              router.push(item.href);
-                            }, 900); // Match animation duration
+                            closeMenuAndNavigate(item.href);
                           }}
-                          className={`menu-item block text-[16px] sm:text-[20px] md:text-[24px] lg:text-[32px] xl:text-[40px] 2xl:text-[46px] leading-[20px] sm:leading-[24px] md:leading-[28px] lg:leading-[38px] xl:leading-[48px] 2xl:leading-[56px] font-light transition-colors hover:text-[#0DFCC1] hover:cursor-pointer ${active ? "text-[#0DFCC1]" : "text-[#ffffff]"
+                          className={`menu-modal-nav-item transition-colors hover:text-[#0DFCC1] hover:cursor-pointer ${active ? "text-[#0DFCC1]" : "text-[#ffffff]"
                             }`}
                         >
                           {item.label}
@@ -694,8 +794,21 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
                       ) : (
                         <a
                           href={item.href}
-                          onClick={(e) => !hasSubmenu && handleLinkClick(e, item.href)}
-                          className={`menu-item block text-[16px] sm:text-[20px] md:text-[24px] lg:text-[32px] xl:text-[40px] 2xl:text-[46px] leading-[20px] sm:leading-[24px] md:leading-[28px] lg:leading-[38px] xl:leading-[48px] 2xl:leading-[56px] font-light text-[#ffffff] transition-colors hover:text-[#0DFCC1] hover:cursor-pointer ${hasSubmenu ? 'cursor-default' : ''}`}
+                          onClick={(e) => {
+                            if (hasSubmenu) {
+                              if (window.innerWidth < 1024) {
+                                e.preventDefault();
+                                setExpandedSubmenuIndex((current) =>
+                                  current === index ? null : index
+                                );
+                                return;
+                              }
+                              e.preventDefault();
+                              return;
+                            }
+                            handleLinkClick(e, item.href);
+                          }}
+                          className={`menu-modal-nav-item text-[#ffffff] transition-colors hover:text-[#0DFCC1] hover:cursor-pointer ${hasSubmenu ? "cursor-pointer" : ""}`}
                         >
                           {item.label}
                         </a>
@@ -707,17 +820,17 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
                           data-submenu-index={index}
                           onMouseEnter={() => setHoveredServiceIndex(index)}
                           onMouseLeave={() => setHoveredServiceIndex(null)}
-                          className={`absolute top-[10px] left-[156px] min-w-[200px] sm:min-w-[250px] md:min-w-[300px] lg:min-w-[350px] xl:min-w-[400px] 2xl:min-w-[430px] bg-[#2C2C2C] rounded-[15px] p-4 sm:p-5 md:p-6 lg:p-7 xl:p-8 2xl:p-20 shadow-2xl ${
-                            isHovered
-                              ? "z-50 visible"
+                          className={`menu-modal-submenu-panel ${
+                            isSubmenuOpen
+                              ? "z-50 visible pointer-events-auto"
                               : "invisible pointer-events-none"
                           }`}
                           style={{
-                            opacity: isHovered ? 1 : 0,
-                            transform: isHovered ? 'translateX(0)' : 'translateX(-10px)',
+                            opacity: isSubmenuOpen ? 1 : 0,
+                            transform: isSubmenuOpen ? "translateX(0)" : "translateX(-10px)",
                           }}
                         >
-                          <ul className="space-y-2 sm:space-y-3 md:space-y-4">
+                          <ul className="menu-modal-submenu flex flex-col">
                             {item.submenu?.map((subItem, subIndex) => {
                               const subActive = isActive(subItem.href);
                               return (
@@ -734,14 +847,9 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
                                     href={subItem.href}
                                     onClick={(e) => {
                                       e.preventDefault();
-                                      setActiveButtonType(null);
-                                      setIsClosing(true);
-                                      // Wait for animation to complete before navigating
-                                      setTimeout(() => {
-                                        router.push(subItem.href);
-                                      }, 900); // Match animation duration
+                                      closeMenuAndNavigate(subItem.href);
                                     }}
-                                    className={`block text-[12px] sm:text-[14px] md:text-[16px] lg:text-[18px] xl:text-[22px] 2xl:text-[26px] leading-[18px] sm:leading-[20px] md:leading-[22px] lg:leading-[26px] xl:leading-[32px] 2xl:leading-[36px] font-light transition-colors hover:text-[#0DFCC1] hover:cursor-pointer ${
+                                    className={`menu-modal-submenu-item transition-colors hover:text-[#0DFCC1] hover:cursor-pointer ${
                                       subActive ? "text-[#0DFCC1]" : "text-[#ffffff]"
                                     }`}
                                   >
@@ -760,16 +868,12 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
 
               {/* CallToActionButton below menu items */}
               {headerCtaText && headerCtaLink && (
-                <div ref={ctaButtonRef} className="mt-8 md:mt-12 flex items-center justify-center sm:items-center justify-center md:justify-center lg:justify-start">
+                <div ref={ctaButtonRef} className="menu-modal-cta">
                   <CallToActionButton
                     variant="shiny"
                     size="small"
                     onClick={() => {
-                      setActiveButtonType(null);
-                      setIsClosing(true);
-                      setTimeout(() => {
-                        router.push(headerCtaLink);
-                      }, 900);
+                      closeMenuAndNavigate(headerCtaLink);
                     }}
                   >
                     {headerCtaText}
@@ -778,20 +882,8 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
               )}
             </nav>
 
-            {/* Image - Right Side */}
-            <div ref={officeLocationsRef} className="flex-1 flex flex-col justify-center py-6 px-4 sm:py-8 sm:px-6 md:py-12 md:px-8 lg:py-40 lg:px-16 w-full min-w-0 overflow-y-auto">
-              {/* <div className="relative w-full h-full rounded-[30px] overflow-hidden">
-                <Image
-                  src={flutterApp1Banner1}
-                  alt="cap2"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                  className="object-cover rounded-[20px]"
-                  priority
-                  unoptimized
-                />
-              </div> */}
-              <OfficeLocations offices={officeLocations} />
+            <div ref={officeLocationsRef} className="menu-modal-info-panel">
+              <OfficeLocations offices={officeLocations} variant="menu" />
             </div>
           </div>
         </div>
@@ -803,8 +895,8 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
         onClick={() => toggleMenu("center")}
         data-menu-open={isMenuOpen}
         className={`fixed left-1/2 -translate-x-1/2 flex justify-center items-center gap-2 rounded-full bg-[#FFFFFF] hover:bg-[#ffffff] group menu-toggle-btn hover:cursor-pointer transition-[border-color,box-shadow] duration-300 ${menuBtnOnLightBg && !isMenuOpen ? "border border-black" : "border border-transparent"} ${isMenuOpen && activeButtonType === 'center'
-          ? 'ps-3 pe-2 py-0.5 gap-1.5 z-[55]'
-          : 'ps-4 pe-2.5 py-1 gap-2 z-30'
+          ? "ps-3 pe-2 py-0.5 gap-1.5 z-[265]"
+          : "ps-4 pe-2.5 py-1 gap-2 z-30"
           } ${isMenuOpen && activeButtonType === 'header' ? 'opacity-0 pointer-events-none' : 'opacity-100 pointer-events-auto'} bottom-[28px] md:bottom-[36px]`}
         aria-label="Toggle menu"
       >

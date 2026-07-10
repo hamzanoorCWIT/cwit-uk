@@ -1,5 +1,6 @@
 "use client";
 
+import { lockPageScroll, unlockPageScroll } from "@/app/lib/scroll-lock";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import StudioServiceCards from "./StudioServiceCards";
@@ -13,19 +14,7 @@ type FigmaHomeOfferModalProps = {
 
 export default function FigmaHomeOfferModal({ content, onClose }: FigmaHomeOfferModalProps) {
   useEffect(() => {
-    const body = document.body;
-    const html = document.documentElement;
-    const scrollbarWidth = window.innerWidth - html.clientWidth;
-
-    const previousBodyOverflow = body.style.overflow;
-    const previousBodyPaddingRight = body.style.paddingRight;
-    const previousHtmlOverflow = html.style.overflow;
-
-    body.style.overflow = "hidden";
-    html.style.overflow = "hidden";
-    if (scrollbarWidth > 0) {
-      body.style.paddingRight = `${scrollbarWidth}px`;
-    }
+    lockPageScroll("modal");
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -34,12 +23,8 @@ export default function FigmaHomeOfferModal({ content, onClose }: FigmaHomeOffer
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
-      body.style.overflow = previousBodyOverflow;
-      body.style.paddingRight = previousBodyPaddingRight;
-      html.style.overflow = previousHtmlOverflow;
       window.removeEventListener("keydown", onKeyDown);
-
-      window.scrollTo({ left: 0 });
+      unlockPageScroll();
 
       requestAnimationFrame(() => {
         void import("gsap/ScrollTrigger").then(({ ScrollTrigger }) => {
@@ -59,7 +44,7 @@ export default function FigmaHomeOfferModal({ content, onClose }: FigmaHomeOffer
         <span aria-hidden="true">&times;</span>
       </button>
 
-      <div className={styles.scroll}>
+      <div className={styles.scroll} data-lenis-prevent>
         <StudioServiceCards
           cards={content.detailCards}
           contentOverlapMaxWidth={1620}

@@ -47,7 +47,7 @@ export default function WorkDetails2View({ data, contactForm }: WorkDetails2View
 
   return (
     <main className={styles.page}>
-      <section className={styles.overview}>
+      <section className={styles.overview} data-section-theme="light">
         <div className={styles.overviewCard}>
           {overviewHtml ? (
             <h1

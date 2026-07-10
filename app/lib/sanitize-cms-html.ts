@@ -1,4 +1,7 @@
 import DOMPurify from "isomorphic-dompurify";
+import { escapeHtml } from "@/app/lib/escape-html";
+
+export { escapeHtml };
 
 const BASE_ALLOWED_TAGS = [
   "p",
@@ -75,14 +78,4 @@ export function sanitizeCmsHtml(
   } catch {
     return escapeHtml(html);
   }
-}
-
-/** Escape plain text for safe HTML interpolation (maps, emails, etc.). */
-export function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 }
