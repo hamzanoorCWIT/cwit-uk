@@ -14,6 +14,7 @@ import GenAI from "@/app/components/sections/GenAI";
 
 import Blogs from "@/app/components/sections/blogs";
 
+
 import Accordion from "@/app/components/sections/Accordion";
 
 import JsonLdScript from "@/app/components/seo/JsonLdScript";
@@ -224,11 +225,11 @@ export default async function Home() {
 
       )}
 
-      {blogsProps.items.length > 0 ? (
+      {/* {blogsProps.items.length > 0 ? (
 
         <Blogs {...blogsProps} isCarousel figmaLayout className={styles.blogs} />
 
-      ) : null}
+      ) : null} */}
 
       {accordionProps.items?.length ? (
 
@@ -249,4 +250,3 @@ export default async function Home() {
   );
 
 }
-
