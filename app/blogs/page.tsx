@@ -3,6 +3,7 @@ import Blogs from "@/app/components/sections/blogs";
 import Accordion from "@/app/components/sections/Accordion";
 import JsonLdScript from "@/app/components/seo/JsonLdScript";
 import {
+  type BlogCardItem,
   fetchBlogPageBySlug,
   fetchBlogPosts,
   mapPostsToBlogCards,
@@ -68,7 +69,7 @@ export default async function BlogPage() {
     blogPageData = null;
   }
 
-  let postItems = [];
+  let postItems: BlogCardItem[] = [];
   try {
     const postsRes = await fetchBlogPosts();
     postItems = mapPostsToBlogCards(postsRes.data?.posts?.nodes ?? []);
