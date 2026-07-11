@@ -14,6 +14,7 @@ export default function FigmaHomeTestimonials({ testimonials = [] }: FigmaHomeTe
   if (!testimonials.length) return null;
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
   const slide = testimonials[activeIndex];
   const lastIndex = testimonials.length - 1;
 
@@ -31,17 +32,21 @@ export default function FigmaHomeTestimonials({ testimonials = [] }: FigmaHomeTe
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion || isHovered) return;
 
     const interval = window.setInterval(() => {
       setActiveIndex((current) => (current === lastIndex ? 0 : current + 1));
     }, AUTO_PLAY_MS);
 
     return () => window.clearInterval(interval);
-  }, [lastIndex]);
+  }, [isHovered, lastIndex]);
 
   return (
-    <div className="relative z-10 mx-auto w-full px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 global-section-padding accordion-content-container">
+    <div
+      className="relative z-10 mx-auto w-full px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 global-section-padding accordion-content-container"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
       <div className={styles.testimonial}>
         <div className={styles.testimonialPhoto}>
           {testimonials.map((item, index) => (
@@ -55,9 +60,6 @@ export default function FigmaHomeTestimonials({ testimonials = [] }: FigmaHomeTe
               aria-hidden={index !== activeIndex}
             />
           ))}
-          <button className={styles.play} type="button" aria-label="Play client story">
-            <span aria-hidden="true">▷</span>
-          </button>
           <div className={styles.dots} role="tablist" aria-label="Testimonial slides">
             {testimonials.map((item, index) => (
               <button

@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import Blogs from "@/app/components/sections/blogs";
 import Accordion from "@/app/components/sections/Accordion";
 import JsonLdScript from "@/app/components/seo/JsonLdScript";
-import { fetchBlogPageBySlug, resolveBlogPageListing } from "@/app/lib/blog-api";
+import {
+  fetchBlogPageBySlug,
+  fetchBlogPosts,
+  mapPostsToBlogCards,
+  resolveBlogPageListing,
+} from "@/app/lib/blog-api";
 import {
   BLOGS_POSTS_PAGE_DATABASE_ID,
   fetchSeoByPageId,
@@ -63,7 +68,15 @@ export default async function BlogPage() {
     blogPageData = null;
   }
 
-  const listing = resolveBlogPageListing(blogPageData);
+  let postItems = [];
+  try {
+    const postsRes = await fetchBlogPosts();
+    postItems = mapPostsToBlogCards(postsRes.data?.posts?.nodes ?? []);
+  } catch {
+    postItems = [];
+  }
+
+  const listing = resolveBlogPageListing(blogPageData, postItems);
   return (
     <main className="min-h-screen">
       {jsonLd ? <JsonLdScript content={jsonLd} /> : null}

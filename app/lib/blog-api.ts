@@ -534,11 +534,14 @@ function mapBlogCardsRepeater(cards: Array<BlogCard | null> | null | undefined):
 }
 
 /**
- * Blog listing page: only `blogPage` repeater and hero/section strings from CMS (no latest-posts or static defaults).
+ * Blog listing page:
+ * - uses hero/section strings from the blog page CMS fields
+ * - prefers actual published posts for the cards list
+ * - falls back to the manual `blogCards` repeater only when no posts are available
  */
 export function resolveBlogPageListing(
   blogPage: BlogPageData | null | undefined,
-  _fallbackItems?: BlogCardItem[]
+  fallbackItems?: BlogCardItem[]
 ): {
   items: BlogCardItem[];
   sectionTitle: string;
@@ -554,8 +557,10 @@ export function resolveBlogPageListing(
   const heroDescription = blogPage?.heroDescription?.trim() || "";
 
   const repeaterItems = mapBlogCardsRepeater(blogPage?.blogCards);
+  const items = fallbackItems?.length ? fallbackItems : repeaterItems;
+
   return {
-    items: repeaterItems,
+    items,
     sectionTitle,
     sectionSubtitle,
     sectionDescription,
