@@ -240,12 +240,12 @@ export async function POST(req: Request) {
     let confirmationEmailSent = false;
     if (safeEmail && isValidEmail(safeEmail)) {
       const userHtml = userConfirmationTemplate({ fullName: safeFullName });
-      const userText = `Dear ${safeFullName},\n\nThank you for reaching out to us. We have received your message and our team will get back to you as soon as possible.\n\nWe typically respond within 24-48 business hours.\n\nBest regards,\nCWIT For Future Team`;
+      const userText = `Dear ${safeFullName},\n\nThank you for reaching out to us. We have received your message and our team will get back to you as soon as possible.\n\nWe typically respond within 24 business hours. If your matter is urgent, please feel free to contact us directly.\n\nBest regards,\nCWIT - Clear Wave Information Technology`;
 
       try {
         await sendBrevoEmail({
           to: safeEmail,
-          subject: "Thank You for Contacting CWIT For Future",
+          subject: "Thank You for Contacting CWIT - Clear Wave Information Technology",
           text: userText,
           html: userHtml,
         });
