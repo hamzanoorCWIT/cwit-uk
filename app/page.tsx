@@ -21,6 +21,8 @@ import JsonLdScript from "@/app/components/seo/JsonLdScript";
 
 import { fetchHomePage, getHomePageFields } from "@/app/lib/home-api";
 
+import { fetchBlogPosts, type BlogPostNode } from "@/app/lib/blog-api";
+
 import { fetchHomeSeo } from "@/app/lib/home-seo-api";
 
 import { getJsonLdScriptContent, yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
@@ -101,17 +103,23 @@ export default async function Home() {
 
   let fields: ReturnType<typeof getHomePageFields> = null;
 
+  let allBlogPosts: Array<BlogPostNode | null> = [];
+
 
 
   try {
 
-    const response = await fetchHomePage();
+    const [response, postsRes] = await Promise.all([fetchHomePage(), fetchBlogPosts()]);
 
     fields = response.data ? getHomePageFields(response.data) : null;
+
+    allBlogPosts = postsRes.data?.posts?.nodes ?? [];
 
   } catch {
 
     fields = null;
+
+    allBlogPosts = [];
 
   }
 
@@ -151,7 +159,7 @@ export default async function Home() {
 
     ourWorkProps = normalizeOurWork(f);
 
-    blogsProps = normalizeBlogs(f);
+    blogsProps = normalizeBlogs(f, allBlogPosts);
 
     accordionProps = normalizeAccordion(f);
 
@@ -173,7 +181,7 @@ export default async function Home() {
 
     ourWorkProps = normalizeOurWork(f);
 
-    blogsProps = normalizeBlogs(f);
+    blogsProps = normalizeBlogs(f, allBlogPosts);
 
     accordionProps = normalizeAccordion(f);
 
@@ -225,11 +233,11 @@ export default async function Home() {
 
       )}
 
-      {/* {blogsProps.items.length > 0 ? (
+      {blogsProps.items.length > 0 ? (
 
         <Blogs {...blogsProps} isCarousel figmaLayout className={styles.blogs} />
 
-      ) : null} */}
+      ) : null}
 
       {accordionProps.items?.length ? (
 

@@ -3,17 +3,41 @@
  * Uses same getWordPressGraphqlEndpoint() as our-work-api.
  *
  * ACF groups (see wordpress/acf-json/README.md):
- * - homePage: Hero, Intro, Showcase, Studios, GenAI, featurePortfolioHome, Clients, Blogs Section (title + Selected Blogs + repeater), Accordion
+ * - homePage: Hero, Intro, Showcase, Studios, GenAI, featurePortfolioHome, Clients, Blogs Section (title + Selected Blogs), Accordion
  *
  * Optional ACF **URL** fields (direct video file URLs — WordPress uploads, CDN, or Cloudflare Stream e.g. …/downloads/default.mp4):
  * - homeHeroSection: heroVideoUrl, heroVideoMobileUrl (use instead of or alongside Media heroVideo / heroVideoMobile)
  * - homeStudios row: videoUrl (alongside Media video), buttonText (CTA label), link (CTA URL)
  * - homeGenaiSection: genaiVideoUrl (alongside Media video)
  * - homePagePortfolioListing: Portfolio listing (page-level, optional)
- * Selected Blogs: Home Page > Blogs Section > "Selected Blogs" (relationship). Empty → blogs section shows no cards (no front-end latest-posts fallback).
+ * Selected Blogs: Home Page > Blogs Section. Empty → blogs section hidden on the front-end.
  */
 
+import { BLOG_POST_LISTING_CARD_GQL, type BlogPostNode } from "@/app/lib/blog-api";
 import { getWordPressGraphqlEndpoint } from "@/app/lib/wordpress-graphql";
+
+const HOME_SELECTED_BLOG_POST_FIELDS = `
+              databaseId
+              title
+              slug
+              uri
+              excerpt
+              date
+              categories {
+                nodes {
+                  name
+                  slug
+                }
+              }
+              featuredImage {
+                node {
+                  sourceUrl
+                  mediaItemUrl
+                  altText
+                }
+              }
+              ${BLOG_POST_LISTING_CARD_GQL.trim()}
+`;
 
 const DEBUG_HOME_DATA = process.env.WORDPRESS_DEBUG_HOME_DATA === "true";
 
@@ -191,19 +215,12 @@ const HOME_PAGE_FIELDS_FRAGMENT = `
     }
   }
   blogsSectionTitle
-  homeBlogs {
-    category
-    title
-    description
-    image {
-      node {
-        sourceUrl
-        altText
+  homeFeaturedBlogPosts(first: 100) {
+    nodes {
+      ... on Post {
+        ${HOME_SELECTED_BLOG_POST_FIELDS.trim()}
       }
     }
-    link
-    buttonText
-    buttonLink
   }
   accordionTitle
   accordionItems {
@@ -372,20 +389,6 @@ const HOME_PAGE_FIELDS_FRAGMENT_LEGACY = `
     }
   }
   blogsSectionTitle
-  homeBlogs {
-    category
-    title
-    description
-    image {
-      node {
-        sourceUrl
-        altText
-      }
-    }
-    link
-    buttonText
-    buttonLink
-  }
   accordionTitle
   accordionItems {
     faqTitle
@@ -404,49 +407,6 @@ export const GET_HOME_PAGE_BY_URI = `
       title
       slug
       uri
-      homeBlogsSectionOverrides {
-        homeBlogsSectionSubtitle
-        homeBlogsSectionTitle
-        homeBlogsSectionDescription
-        homeBlogsSelectedPosts {
-          nodes {
-            ... on Post {
-              databaseId
-              title
-              slug
-              uri
-              excerpt
-              date
-              categories {
-                nodes {
-                  name
-                  slug
-                }
-              }
-              featuredImage {
-                node {
-                  sourceUrl
-                  mediaItemUrl
-                  altText
-                }
-              }
-            }
-          }
-        }
-        perBlogCardOverrides {
-          blogPost {
-            databaseId
-            title
-            slug
-          }
-          cardSubtitle
-          cardTitle
-          cardDescription
-          cardImage {
-            sourceUrl
-          }
-        }
-      }
       homePagePortfolioListingRoot: homePagePortfolioListing {
         homePortfolioListingSubtitle
         homePortfolioListingTitle
@@ -662,44 +622,12 @@ export const GET_HOME_PAGE_BY_URI = `
           }
         }
         blogsSectionTitle
-        homeBlogsSelectedPosts {
+        homeFeaturedBlogPosts(first: 100) {
           nodes {
             ... on Post {
-              databaseId
-              title
-              slug
-              uri
-              excerpt
-              date
-              categories {
-                nodes {
-                  name
-                  slug
-                }
-              }
-              featuredImage {
-                node {
-                  sourceUrl
-                  mediaItemUrl
-                  altText
-                }
-              }
+              ${HOME_SELECTED_BLOG_POST_FIELDS.trim()}
             }
           }
-        }
-        homeBlogs {
-          category
-          title
-          description
-          image {
-            node {
-              sourceUrl
-              altText
-            }
-          }
-          link
-          buttonText
-          buttonLink
         }
         accordionTitle
         accordionItems {
@@ -710,6 +638,11 @@ export const GET_HOME_PAGE_BY_URI = `
     }
   }
 `;
+
+const GET_HOME_PAGE_BY_URI_WITH_LEGACY_BLOG_FIELD = GET_HOME_PAGE_BY_URI.replace(
+  "homeFeaturedBlogPosts(first: 100)",
+  "homeBlogsSelectedPosts(first: 100)"
+);
 
 // Same as GetHomePageByUri but WITHOUT homeBlogsSelectedPosts – use when field not in schema yet (e.g. before ACF sync).
 const GET_HOME_PAGE_BY_URI_LEGACY = `
@@ -856,7 +789,6 @@ const GET_HOME_PAGE_BY_URI_LEGACY = `
         clientLogos { logoName logoImage { node { sourceUrl altText } } }
         homeTestimonials { testimonialQuote testimonialAuthor testimonialRole testimonialCompany highlightCompany testimonialImage { node { sourceUrl altText } } }
         blogsSectionTitle
-        homeBlogs { category title description image { node { sourceUrl altText } } link buttonText buttonLink }
         accordionTitle accordionItems { faqTitle faqContent }
       }
     }
@@ -878,25 +810,7 @@ const GET_HOME_PAGE_BY_URI_WITH_SELECTED_BLOGS = `
         homeBlogsSelectedPosts {
           nodes {
             ... on Post {
-              databaseId
-              title
-              slug
-              uri
-              excerpt
-              date
-              categories {
-                nodes {
-                  name
-                  slug
-                }
-              }
-              featuredImage {
-                node {
-                  sourceUrl
-                  mediaItemUrl
-                  altText
-                }
-              }
+              ${HOME_SELECTED_BLOG_POST_FIELDS.trim()}
             }
           }
         }
@@ -1116,20 +1030,6 @@ const GET_HOME_PAGE_BY_URI_WITH_SELECTED_BLOGS = `
           }
         }
         blogsSectionTitle
-        homeBlogs {
-          category
-          title
-          description
-          image {
-            node {
-              sourceUrl
-              altText
-            }
-          }
-          link
-          buttonText
-          buttonLink
-        }
         accordionTitle
         accordionItems {
           faqTitle
@@ -1276,25 +1176,7 @@ export const GET_HOME_PAGE = `
         homeBlogsSelectedPosts {
           nodes {
             ... on Post {
-              databaseId
-              title
-              slug
-              uri
-              excerpt
-              date
-              categories {
-                nodes {
-                  name
-                  slug
-                }
-              }
-              featuredImage {
-                node {
-                  sourceUrl
-                  mediaItemUrl
-                  altText
-                }
-              }
+              ${HOME_SELECTED_BLOG_POST_FIELDS.trim()}
             }
           }
         }
@@ -1389,25 +1271,7 @@ export const GET_HOME_PAGE_LEGACY = `
         homeBlogsSelectedPosts {
           nodes {
             ... on Post {
-              databaseId
-              title
-              slug
-              uri
-              excerpt
-              date
-              categories {
-                nodes {
-                  name
-                  slug
-                }
-              }
-              featuredImage {
-                node {
-                  sourceUrl
-                  mediaItemUrl
-                  altText
-                }
-              }
+              ${HOME_SELECTED_BLOG_POST_FIELDS.trim()}
             }
           }
         }
@@ -1490,25 +1354,7 @@ export const GET_HOME_PAGE_AS_FIELDS = `
         homeBlogsSelectedPosts {
           nodes {
             ... on Post {
-              databaseId
-              title
-              slug
-              uri
-              excerpt
-              date
-              categories {
-                nodes {
-                  name
-                  slug
-                }
-              }
-              featuredImage {
-                node {
-                  sourceUrl
-                  mediaItemUrl
-                  altText
-                }
-              }
+              ${HOME_SELECTED_BLOG_POST_FIELDS.trim()}
             }
           }
         }
@@ -1604,25 +1450,7 @@ export const GET_HOME_PAGE_BY_ID = `
         homeBlogsSelectedPosts {
           nodes {
             ... on Post {
-              databaseId
-              title
-              slug
-              uri
-              excerpt
-              date
-              categories {
-                nodes {
-                  name
-                  slug
-                }
-              }
-              featuredImage {
-                node {
-                  sourceUrl
-                  mediaItemUrl
-                  altText
-                }
-              }
+              ${HOME_SELECTED_BLOG_POST_FIELDS.trim()}
             }
           }
         }
@@ -1717,25 +1545,7 @@ export const GET_HOME_PAGE_BY_ID_LEGACY = `
         homeBlogsSelectedPosts {
           nodes {
             ... on Post {
-              databaseId
-              title
-              slug
-              uri
-              excerpt
-              date
-              categories {
-                nodes {
-                  name
-                  slug
-                }
-              }
-              featuredImage {
-                node {
-                  sourceUrl
-                  mediaItemUrl
-                  altText
-                }
-              }
+              ${HOME_SELECTED_BLOG_POST_FIELDS.trim()}
             }
           }
         }
@@ -1977,24 +1787,13 @@ export type HomePageFields = {
     testimonialImage?: { node?: { sourceUrl?: string; altText?: string | null } } | null;
   } | null> | null;
   blogsSectionTitle?: string | null;
-  /** Selected blogs from Home Page ACF > Blogs Section (when not using separate Home Blogs Section Fields group). */
+  /** Selected blogs from Home Page > Blogs Section (relationship, unlimited). */
+  homeFeaturedBlogPosts?: {
+    nodes?: Array<BlogPostNode | null> | null;
+  } | null;
+  /** @deprecated Legacy field name — use homeFeaturedBlogPosts after ACF sync. */
   homeBlogsSelectedPosts?: {
-    nodes?: Array<{
-      databaseId?: number | null;
-      title?: string | null;
-      slug?: string | null;
-      uri?: string | null;
-      excerpt?: string | null;
-      date?: string | null;
-      categories?: { nodes?: Array<{ name?: string | null; slug?: string | null } | null> | null } | null;
-      featuredImage?: {
-        node?: {
-          sourceUrl?: string | null;
-          mediaItemUrl?: string | null;
-          altText?: string | null;
-        } | null;
-      } | null;
-    } | null> | null;
+    nodes?: Array<BlogPostNode | null> | null;
   } | null;
   homeBlogsSectionOverrides?: {
     homeBlogsSectionSubtitle?: string | null;
@@ -2307,43 +2106,6 @@ function mapCwitHomePageToHomePageFields(cwit: CwitHomePage | null | undefined):
 
   if (blogsSection) {
     mapped.blogsSectionTitle = blogsSection.title?.trim() ?? undefined;
-    const blogNodes = (blogsSection.blogs?.nodes ?? []).filter((b): b is NonNullable<typeof b> => b != null);
-    if (blogNodes.length) {
-      mapped.homeBlogs = blogNodes.map((n) => {
-        const uri = n.uri?.trim();
-        const slug = n.slug?.trim();
-        return {
-          category: "Blog",
-          title: n.title?.trim() ?? null,
-          description: n.excerpt?.trim() ?? null,
-          image: n.featuredImage ? { node: { sourceUrl: n.featuredImage.node?.sourceUrl ?? undefined, altText: n.featuredImage.node?.altText ?? null } } : undefined,
-          link: uri ?? (slug ? `/${slug}` : undefined) ?? undefined,
-        };
-      });
-    }
-  }
-
-  if (overrides?.homeBlogsSelectedPosts?.nodes?.length) {
-    const postNodes = overrides.homeBlogsSelectedPosts.nodes.filter((p): p is NonNullable<typeof p> => p != null);
-    mapped.homeBlogsSectionOverrides = {
-      homeBlogsSectionSubtitle: null,
-      homeBlogsSectionTitle: null,
-      homeBlogsSectionDescription: null,
-      homeBlogsSelectedPosts: {
-        nodes: postNodes.map((n) => ({
-          databaseId: n.databaseId ?? null,
-          title: n.title?.trim() ?? null,
-          slug: n.slug?.trim() ?? null,
-          uri: n.uri?.trim() ?? null,
-          excerpt: n.excerpt?.trim() ?? null,
-          date: null,
-          categories: null,
-          featuredImage: n.featuredImage
-            ? { node: { sourceUrl: n.featuredImage.node?.sourceUrl ?? undefined, mediaItemUrl: undefined, altText: n.featuredImage.node?.altText ?? null } }
-            : undefined,
-        })),
-      },
-    };
   }
 
   return Object.keys(mapped).length ? mapped : null;
@@ -2404,10 +2166,10 @@ export async function fetchHomePageByUri(
 ): Promise<GraphQLHomeResponse> {
   const urisToTry = [uri, "home", "/home/", uri.replace(/^\/+|\/+$/g, "") || uri];
 
-  // 1) Primary: homePage with homeBlogsSelectedPosts (ACF Home Page > Blogs Section > Selected Blogs)
+  // 1) Primary: homePage with homeFeaturedBlogPosts (ACF Home Page > Blogs Section > Selected Blogs)
   for (const u of urisToTry) {
     const normalizedUri = u === "/" ? "/" : (u.startsWith("/") ? u : `/${u}`).replace(/^\/+|\/+$/g, "") || u;
-    logHomeDebug("Trying GetHomePageByUri (with homeBlogsSelectedPosts)", { requestedUri: u, normalizedUri });
+    logHomeDebug("Trying GetHomePageByUri (with homeFeaturedBlogPosts)", { requestedUri: u, normalizedUri });
     const res = await fetch(getWordPressGraphqlEndpoint(), {
       method: "POST",
       cache: "no-store",
@@ -2422,13 +2184,35 @@ export async function fetchHomePageByUri(
       logHomeDebug("Home fetch via GetHomePageByUri succeeded", {
         normalizedUri,
         hasHero: !!json.data?.page?.homePage?.homeHeroSection,
-        hasSelectedBlogs: !!json.data?.page?.homePage?.homeBlogsSelectedPosts?.nodes?.length,
+        hasSelectedBlogs:
+          !!json.data?.page?.homePage?.homeFeaturedBlogPosts?.nodes?.length ||
+          !!json.data?.page?.homePage?.homeBlogsSelectedPosts?.nodes?.length,
       });
       return json;
     }
+    const needsLegacyBlogField = json.errors?.some((e) => {
+      const m = String(e.message || "").toLowerCase();
+      return m.includes("homefeaturedblogposts") || m.includes("home_featured_blog_posts");
+    });
+    if (needsLegacyBlogField) {
+      logHomeDebug("Retrying GetHomePageByUri with legacy homeBlogsSelectedPosts field", { normalizedUri });
+      const legacyBlogRes = await fetch(getWordPressGraphqlEndpoint(), {
+        method: "POST",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query: GET_HOME_PAGE_BY_URI_WITH_LEGACY_BLOG_FIELD,
+          variables: { uri: normalizedUri },
+        }),
+      });
+      const legacyBlogJson = (await legacyBlogRes.json()) as GraphQLHomeResponse;
+      if (!legacyBlogJson.errors?.length && legacyBlogJson.data?.page?.homePage && hasUsableHomeFields(legacyBlogJson.data)) {
+        return legacyBlogJson;
+      }
+    }
   }
 
-  // 2) Fallback: same query without homeBlogsSelectedPosts (when field not in schema yet)
+  // 2) Fallback: same query without selected blogs field (when field not in schema yet)
   for (const u of urisToTry) {
     const normalizedUri = u === "/" ? "/" : (u.startsWith("/") ? u : `/${u}`).replace(/^\/+|\/+$/g, "") || u;
     logHomeDebug("Trying GetHomePageByUri (legacy, no selected blogs field)", { requestedUri: u, normalizedUri });
@@ -2534,6 +2318,7 @@ export async function fetchHomePageByUri(
         const m = String(e.message || "");
         return (
           m.includes('homeBlogsSectionOverrides') ||
+          m.includes('homeFeaturedBlogPosts') ||
           m.includes('homeBlogsSelectedPosts') ||
           m.includes('perBlogCardOverrides') ||
           m.includes('showcaseBeforeImage') ||
@@ -2600,6 +2385,7 @@ export async function fetchHomePageById(id: number | string): Promise<GraphQLHom
       const m = String(e.message || "");
       return (
         m.includes('homeBlogsSectionOverrides') ||
+        m.includes('homeFeaturedBlogPosts') ||
         m.includes('homeBlogsSelectedPosts') ||
         m.includes('perBlogCardOverrides') ||
         m.includes('showcaseBeforeImage') ||

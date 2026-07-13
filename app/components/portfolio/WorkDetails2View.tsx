@@ -62,8 +62,8 @@ export default function WorkDetails2View({ data, contactForm }: WorkDetails2View
                   <Image
                     src={brandLogoUrl}
                     alt={brandLogoAlt || ""}
-                    width={280}
-                    height={48}
+                    width={400}
+                    height={80}
                     className={styles.brandLogo}
                     unoptimized
                   />

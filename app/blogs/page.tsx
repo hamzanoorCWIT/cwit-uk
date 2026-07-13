@@ -3,11 +3,10 @@ import Blogs from "@/app/components/sections/blogs";
 import Accordion from "@/app/components/sections/Accordion";
 import JsonLdScript from "@/app/components/seo/JsonLdScript";
 import {
-  type BlogCardItem,
   fetchBlogPageBySlug,
   fetchBlogPosts,
-  mapPostsToBlogCards,
   resolveBlogPageListing,
+  type BlogPostNode,
 } from "@/app/lib/blog-api";
 import {
   BLOGS_POSTS_PAGE_DATABASE_ID,
@@ -62,22 +61,21 @@ export default async function BlogPage() {
   }
 
   let blogPageData = null;
+  let allPosts: Array<BlogPostNode | null> = [];
+
   try {
-    const pageRes = await fetchBlogPageBySlug();
+    const [pageRes, postsRes] = await Promise.all([
+      fetchBlogPageBySlug(),
+      fetchBlogPosts(),
+    ]);
     blogPageData = pageRes.data?.page?.blogPage ?? null;
+    allPosts = postsRes.data?.posts?.nodes ?? [];
   } catch {
     blogPageData = null;
+    allPosts = [];
   }
 
-  let postItems: BlogCardItem[] = [];
-  try {
-    const postsRes = await fetchBlogPosts();
-    postItems = mapPostsToBlogCards(postsRes.data?.posts?.nodes ?? []);
-  } catch {
-    postItems = [];
-  }
-
-  const listing = resolveBlogPageListing(blogPageData, postItems);
+  const listing = resolveBlogPageListing(blogPageData, allPosts);
   return (
     <main className="min-h-screen">
       {jsonLd ? <JsonLdScript content={jsonLd} /> : null}

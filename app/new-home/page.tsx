@@ -10,6 +10,7 @@ import Accordion from "@/app/components/sections/Accordion";
 import TextSection from "@/app/components/ui/TextSection";
 import Image from "next/image";
 import { fetchHomePage, getHomePageFields } from "@/app/lib/home-api";
+import { fetchBlogPosts, type BlogPostNode } from "@/app/lib/blog-api";
 import {
   normalizeHero,
   normalizeShowcase,
@@ -100,11 +101,14 @@ const solutionItems: SolutionItem[] = [
 
 export default async function LegacyHomePage() {
   let fields: ReturnType<typeof getHomePageFields> = null;
+  let allBlogPosts: Array<BlogPostNode | null> = [];
   try {
-    const res = await fetchHomePage();
+    const [res, postsRes] = await Promise.all([fetchHomePage(), fetchBlogPosts()]);
     fields = res.data ? getHomePageFields(res.data) : null;
+    allBlogPosts = postsRes.data?.posts?.nodes ?? [];
   } catch {
     fields = null;
+    allBlogPosts = [];
   }
 
   let heroProps: ReturnType<typeof normalizeHero>;
@@ -126,7 +130,7 @@ export default async function LegacyHomePage() {
     genaiProps = normalizeGenai(f);
     ourWorkProps = normalizeOurWork(f);
     ourClientsProps = normalizeOurClients(f);
-    blogsProps = normalizeBlogs(f);
+    blogsProps = normalizeBlogs(f, allBlogPosts);
     accordionProps = normalizeAccordion(f);
   } catch {
     const f = null;
@@ -137,7 +141,7 @@ export default async function LegacyHomePage() {
     genaiProps = normalizeGenai(f);
     ourWorkProps = normalizeOurWork(f);
     ourClientsProps = normalizeOurClients(f);
-    blogsProps = normalizeBlogs(f);
+    blogsProps = normalizeBlogs(f, allBlogPosts);
     accordionProps = normalizeAccordion(f);
   }
 
