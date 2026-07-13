@@ -3,6 +3,7 @@
  * Resolves image/media URLs and maps to component prop shapes.
  */
 
+import { mapPostToBlogCard, type BlogPostNode } from "@/app/lib/blog-api";
 import { extractPortfolioDetails, resolveImageUrl, resolveVideoUrl } from "@/app/lib/our-work-api";
 import { portfolioDetailPath } from "@/app/lib/portfolio-url";
 import { splitCmsTextToParagraphs } from "@/app/lib/split-cms-text-to-paragraphs";
@@ -826,135 +827,60 @@ function trimOrUndefined(value: string | null | undefined): string | undefined {
 }
 
 /**
- * Home page Blogs section from CMS fields only (no latest-posts or other front-end fallbacks).
+ * Home page Blogs section: selected posts from Home Page ACF, resolved against
+ * live WordPress posts from the backend (same as /blogs listing).
  */
-export function normalizeBlogs(fields: HomePageFields | null): HomeBlogsProps {
-  const overrides = fields?.homeBlogsSectionOverrides;
-  const sectionSubtitle = overrides?.homeBlogsSectionSubtitle?.trim() || undefined;
-  const sectionTitleOverride = overrides?.homeBlogsSectionTitle?.trim();
-  const sectionDescription = overrides?.homeBlogsSectionDescription?.trim() || undefined;
-  const sectionTitle = sectionTitleOverride || fields?.blogsSectionTitle?.trim();
-  const defaultTitle = sectionTitle || "";
+export function normalizeBlogs(
+  fields: HomePageFields | null,
+  allPosts: Array<BlogPostNode | null | undefined> = []
+): HomeBlogsProps {
+  const sectionTitle = fields?.blogsSectionTitle?.trim() || "";
 
   try {
-    // homeBlogs repeater: manual per-card content (category, title, description, image, link)
-    const homeBlogsRepeater = (Array.isArray(fields?.homeBlogs) ? fields.homeBlogs : []).filter(Boolean);
-
-    // Selected blogs: from homeBlogsSelectedPosts relationship field or overrides group
     const selectedPosts = getSelectedPosts(
-      overrides?.homeBlogsSelectedPosts ?? fields?.homeBlogsSelectedPosts
+      fields?.homeFeaturedBlogPosts ?? fields?.homeBlogsSelectedPosts
     );
-    const directOverrideCards = buildPerBlogCardsFromOverrides(overrides?.perBlogCardOverrides);
-    const cardOverridesMap = buildPerBlogCardOverridesMap(overrides?.perBlogCardOverrides);
 
-    if (selectedPosts.length > 0) {
-      const items: HomeBlogItem[] = selectedPosts.map((post, index) => {
-        // Use homeBlogs repeater entry at same index as per-card override
-        const repeaterEntry = homeBlogsRepeater[index] as {
-          category?: string | null; title?: string | null; description?: string | null;
-          image?: { node?: { sourceUrl?: string; altText?: string | null } } | null; link?: string | null;
-          buttonText?: string | null; buttonLink?: string | null;
-        } | null | undefined;
-        const repeaterCategory = repeaterEntry?.category?.trim() || undefined;
-        const repeaterTitle = repeaterEntry?.title?.trim() || undefined;
-        const repeaterDescription = repeaterEntry?.description?.trim() || undefined;
-        const repeaterImage = resolve(repeaterEntry?.image?.node?.sourceUrl ?? undefined);
-        const repeaterLink = repeaterEntry?.link?.trim() || undefined;
-        const repeaterButtonText = repeaterEntry?.buttonText?.trim() || undefined;
-        const repeaterButtonLink = repeaterEntry?.buttonLink?.trim() || undefined;
-
-        // Also check perBlogCardOverrides (from homeBlogsSectionOverrides ACF group if it exists)
-        const postIdRaw = post.databaseId;
-        const postId =
-          typeof postIdRaw === "number"
-            ? String(postIdRaw)
-            : typeof postIdRaw === "string"
-              ? postIdRaw.trim()
-              : undefined;
-        const perCard = postId ? cardOverridesMap.get(postId) : undefined;
-
-        const categories = (post.categories as { nodes?: Array<{ name?: string | null } | null> | null } | null | undefined)?.nodes ?? [];
-        const postCategory = categories.find((c) => c?.name?.trim())?.name?.trim() || "";
-        const postTitle = String(post.title ?? "").trim();
-        const postExcerpt = stripHtmlToText(String(post.excerpt ?? ""));
-        const featured = post.featuredImage as {
-          node?: { sourceUrl?: string | null; mediaItemUrl?: string | null };
-        } | null | undefined;
-        const postImage = resolve(featured?.node?.sourceUrl ?? featured?.node?.mediaItemUrl ?? undefined);
-        const slug = String(post.slug ?? "").trim();
-        const uri = String(post.uri ?? "").trim();
-        const postLink = slug ? `/blogs/${slug}` : (uri || undefined);
-
-        // Priority: repeater override > perBlogCardOverrides > post data > defaults
-        return {
-          category: repeaterCategory ?? perCard?.category ?? postCategory,
-          title: repeaterTitle ?? perCard?.title ?? postTitle,
-          description: repeaterDescription ?? perCard?.description ?? (postExcerpt || ""),
-          image: repeaterImage ?? perCard?.image ?? postImage,
-          link: repeaterLink ?? postLink,
-          buttonText: repeaterButtonText ?? perCard?.buttonText,
-          buttonLink: repeaterButtonLink ?? perCard?.buttonLink,
-        };
-      }).filter((item) => item.title);
-      if (items.length > 0) {
-        return {
-          sectionSubtitle,
-          sectionTitle: defaultTitle,
-          sectionDescription,
-          items,
-        };
-      }
+    if (selectedPosts.length === 0) {
+      return { sectionTitle, items: [] };
     }
 
-    // No selected posts: use homeBlogs repeater as standalone cards
-    if (homeBlogsRepeater.length > 0) {
-      const repeaterItems: HomeBlogItem[] = homeBlogsRepeater
-        .map((entry) => {
-          const e = entry as { category?: string | null; title?: string | null; description?: string | null; image?: { node?: { sourceUrl?: string; altText?: string | null } } | null; link?: string | null; buttonText?: string | null; buttonLink?: string | null };
-          return {
-            category: e.category?.trim() || "",
-            title: e.title?.trim() || "",
-            description: e.description?.trim() || "",
-            image: resolve(e.image?.node?.sourceUrl ?? undefined),
-            link: e.link?.trim() || undefined,
-            buttonText: e.buttonText?.trim() || undefined,
-            buttonLink: e.buttonLink?.trim() || undefined,
-          };
-        })
-        .filter((item) => item.title);
-      if (repeaterItems.length > 0) {
-        return {
-          sectionSubtitle,
-          sectionTitle: defaultTitle,
-          sectionDescription,
-          items: repeaterItems,
-        };
-      }
-    }
+    const postsToRender = resolveSelectedHomeBlogPosts(selectedPosts, allPosts);
 
-    if (directOverrideCards.length > 0) {
-      return {
-        sectionSubtitle,
-        sectionTitle: defaultTitle,
-        sectionDescription,
-        items: directOverrideCards,
-      };
-    }
+    const items: HomeBlogItem[] = postsToRender
+      .map((post) => mapPostToBlogCard(post))
+      .filter((item): item is HomeBlogItem => Boolean(item?.title));
 
     return {
-      sectionSubtitle,
-      sectionTitle: defaultTitle,
-      sectionDescription,
-      items: [],
+      sectionTitle,
+      items,
     };
   } catch {
-    return {
-      sectionSubtitle,
-      sectionTitle: defaultTitle,
-      sectionDescription,
-      items: [],
-    };
+    return { sectionTitle, items: [] };
   }
+}
+
+function resolveSelectedHomeBlogPosts(
+  selectedPosts: Array<Record<string, unknown>>,
+  allPosts: Array<BlogPostNode | null | undefined>
+): BlogPostNode[] {
+  const liveById = new Map<number, BlogPostNode>();
+  for (const post of allPosts) {
+    if (post?.databaseId != null) {
+      liveById.set(post.databaseId, post);
+    }
+  }
+
+  return selectedPosts
+    .map((raw) => {
+      const selected = raw as BlogPostNode;
+      const id = selected.databaseId;
+      if (id != null && liveById.has(id)) {
+        return liveById.get(id)!;
+      }
+      return selected;
+    })
+    .filter((post): post is BlogPostNode => Boolean(post?.title?.trim()));
 }
 
 export function normalizeAccordion(fields: HomePageFields | null): HomeAccordionProps {

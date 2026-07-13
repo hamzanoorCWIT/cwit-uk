@@ -210,7 +210,9 @@ interface BlogsProps {
 }
 
 export default function Blogs({
+  sectionSubtitle,
   sectionTitle,
+  sectionDescription,
   items,
   isCarousel,
   figmaLayout = false,
@@ -218,17 +220,29 @@ export default function Blogs({
 }: BlogsProps = {}) {
   const blogs = items ?? [];
   const title = sectionTitle?.trim() ?? "";
+  const subtitle = sectionSubtitle?.trim() ?? "";
+  const descriptionHtml = normalizeDescriptionHtml(sectionDescription ?? "");
+  const hasDescription =
+    descriptionHtml.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().length > 0;
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const carouselTweenRef = useRef<gsap.core.Tween | null>(null);
 
-  const carouselBlogs = blogs.length > 1 ? [...blogs, ...blogs] : blogs;
+  const carouselActive = Boolean(isCarousel && blogs.length > 0);
+  const shouldDuplicateCarousel = carouselActive && blogs.length > 2;
+  const carouselBlogs = shouldDuplicateCarousel ? [...blogs, ...blogs] : blogs;
+
+  const figmaTrackClass = `${blogStyles.figmaTrack}${carouselActive ? ` will-change-transform select-none touch-pan-y ${blogStyles.figmaTrackInteractive}` : ""}`;
+  const defaultTrackClass = carouselActive
+    ? "flex gap-4 sm:gap-5 md:gap-6 lg:gap-7 xl:gap-8 2xl:gap-10 will-change-transform select-none touch-pan-y cursor-grab"
+    : "flex gap-4 sm:gap-5 md:gap-6 lg:gap-7 xl:gap-8 2xl:gap-10";
+  const trackClassName = figmaLayout ? `flex ${figmaTrackClass}` : defaultTrackClass;
 
   useEffect(() => {
     if (!sectionRef.current || !cardsRef.current) return;
-    if (isCarousel && !trackRef.current) return;
+    if (carouselActive && !trackRef.current) return;
 
     const titleEl = titleRef.current;
     const cards = cardsRef.current.querySelectorAll(".blogs-card");
@@ -269,7 +283,7 @@ export default function Blogs({
 
     let removeCarouselHoverListeners: (() => void) | undefined;
 
-    if (isCarousel && blogs.length > 1) {
+    if (carouselActive) {
       const track = trackRef.current;
       if (track) {
         const originalItems = track.querySelectorAll(
@@ -278,9 +292,6 @@ export default function Blogs({
 
         const firstItem = originalItems[0];
         if (firstItem) {
-          // Auto-advance one slide at a time (no continuous looping).
-          // The blogs array is duplicated so stepping past the last card lands
-          // on an identical duplicate, then snaps back to the start seamlessly.
           const getStep = () => {
             const trackStyles = window.getComputedStyle(track);
             const gap =
@@ -290,12 +301,22 @@ export default function Blogs({
             return firstItem.offsetWidth + gap;
           };
 
-          const SLIDE_INTERVAL = 3500; // pause between slides (ms)
-          const SLIDE_DURATION = 0.8; // transition length (s)
+          const SLIDE_INTERVAL = 3500;
+          const SLIDE_DURATION = 0.8;
           let currentIndex = 0;
           let intervalId: ReturnType<typeof setInterval> | undefined;
+          const maxSnapIndex = shouldDuplicateCarousel
+            ? blogs.length
+            : Math.max(0, blogs.length - 1);
+
+          const wrapToStart = () => {
+            currentIndex = 0;
+            gsap.set(track, { x: 0 });
+          };
 
           const goToNext = () => {
+            if (blogs.length <= 1) return;
+
             currentIndex += 1;
             carouselTweenRef.current?.kill();
             carouselTweenRef.current = gsap.to(track, {
@@ -303,10 +324,8 @@ export default function Blogs({
               duration: SLIDE_DURATION,
               ease: "power2.inOut",
               onComplete: () => {
-                // Reached the duplicated set — snap back to the real start.
                 if (currentIndex >= blogs.length) {
-                  currentIndex = 0;
-                  gsap.set(track, { x: 0 });
+                  wrapToStart();
                 }
               },
             });
@@ -320,6 +339,7 @@ export default function Blogs({
           };
           const startAutoplay = () => {
             stopAutoplay();
+            if (blogs.length <= 1) return;
             intervalId = setInterval(goToNext, SLIDE_INTERVAL);
           };
 
@@ -335,7 +355,7 @@ export default function Blogs({
             const step = getStep();
             const x = (gsap.getProperty(track, "x") as number) || 0;
             let target = Math.round(-x / step);
-            target = Math.max(0, Math.min(blogs.length, target));
+            target = Math.max(0, Math.min(maxSnapIndex, target));
             currentIndex = target;
             carouselTweenRef.current?.kill();
             carouselTweenRef.current = gsap.to(track, {
@@ -344,8 +364,7 @@ export default function Blogs({
               ease: "power2.out",
               onComplete: () => {
                 if (currentIndex >= blogs.length) {
-                  currentIndex = 0;
-                  gsap.set(track, { x: 0 });
+                  wrapToStart();
                 }
               },
             });
@@ -427,7 +446,7 @@ export default function Blogs({
         }
       });
     };
-  }, [blogs.length, title, isCarousel, figmaLayout]);
+  }, [blogs.length, title, subtitle, hasDescription, isCarousel, figmaLayout, carouselActive, shouldDuplicateCarousel]);
 
   const renderBlogCard = (blog: BlogItem, options?: { cardIsLinked?: boolean }) => {
     const item = blog as BlogItem;
@@ -537,15 +556,74 @@ export default function Blogs({
     );
   };
 
+  const renderSectionHeader = (titleClassName: string, centered = false) => {
+    if (!subtitle && !title && !hasDescription) return null;
+
+    return (
+      <div
+        className={
+          centered
+            ? "mb-6 sm:mb-8 md:mb-10 lg:mb-12 text-center"
+            : "mb-6 sm:mb-8 md:mb-10 lg:mb-12"
+        }
+      >
+        {subtitle ? (
+          <p className="mb-3 text-[12px] font-medium uppercase tracking-[0.2em] text-white/70 sm:text-[13px] md:text-[14px]">
+            {subtitle}
+          </p>
+        ) : null}
+        {title ? (
+          <h2 ref={titleRef} className={titleClassName}>
+            {title}
+          </h2>
+        ) : null}
+        {hasDescription ? (
+          <p
+            className={
+              centered
+                ? "mx-auto mt-4 max-w-3xl text-[13px] font-normal leading-[1.6] text-white/80 sm:text-[14px] md:text-[15px] lg:text-[16px]"
+                : "mt-4 max-w-3xl text-[13px] font-normal leading-[1.6] text-white/80 sm:text-[14px] md:text-[15px] lg:text-[16px]"
+            }
+            dangerouslySetInnerHTML={{ __html: descriptionHtml }}
+          />
+        ) : null}
+      </div>
+    );
+  };
+
   if (!blogs.length) return null;
 
   const slideClassName = figmaLayout
     ? blogStyles.figmaSlide
     : "shrink-0 w-full sm:w-[calc((100%-1.25rem)/2)] md:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3.5rem)/3)] xl:w-[calc((100%-4rem)/3)] 2xl:w-[calc((100%-5rem)/3)]";
 
-  const trackClassName = figmaLayout
-    ? `flex ${blogStyles.figmaTrack} will-change-transform select-none touch-pan-y cursor-grab`
-    : "flex gap-4 sm:gap-5 md:gap-6 lg:gap-7 xl:gap-8 2xl:gap-10 will-change-transform select-none touch-pan-y cursor-grab";
+  const renderBlogSlides = (items: BlogItem[], options?: { carousel?: boolean }) => {
+    const inCarousel = options?.carousel ?? false;
+
+    return items.map((blog, index) => {
+      const item = blog as BlogItem;
+      const originalIndex = inCarousel ? index % blogs.length : index;
+      const isOriginal = !inCarousel || index < blogs.length;
+
+      const slide = (
+        <div
+          key={inCarousel ? `${isOriginal ? "original" : "duplicate"}-${originalIndex}-${index}` : `blog-${index}`}
+          data-carousel-original={inCarousel ? (isOriginal ? "true" : "false") : undefined}
+          className={slideClassName}
+        >
+          {item.link ? (
+            <Link href={item.link} className={figmaLayout ? "block" : "block h-full"}>
+              {renderBlogCard(blog, { cardIsLinked: figmaLayout })}
+            </Link>
+          ) : (
+            renderBlogCard(blog)
+          )}
+        </div>
+      );
+
+      return slide;
+    });
+  };
 
   return (
     <section
@@ -558,35 +636,11 @@ export default function Blogs({
     >
       {figmaLayout ? (
         <div className="relative z-10 mx-auto w-full px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 global-section-padding accordion-content-container">
-          {title ? (
-            <h2 ref={titleRef} className={`${blogStyles.figmaTitle} ${headingStyles.heading}`}>
-              {title}
-            </h2>
-          ) : null}
+          {renderSectionHeader(`${blogStyles.figmaTitle} ${headingStyles.heading}`, true)}
           <div ref={cardsRef} className={blogStyles.figmaCardsWrap}>
             {isCarousel ? (
               <div ref={trackRef} className={trackClassName}>
-                {carouselBlogs.map((blog, index) => {
-                  const item = blog as BlogItem;
-                  const originalIndex = index % blogs.length;
-                  const isOriginal = index < blogs.length;
-
-                  return (
-                    <div
-                      key={`${isOriginal ? "original" : "duplicate"}-${originalIndex}-${index}`}
-                      data-carousel-original={isOriginal ? "true" : "false"}
-                      className={slideClassName}
-                    >
-                      {item.link ? (
-                        <Link href={item.link} className="block">
-                          {renderBlogCard(blog, { cardIsLinked: true })}
-                        </Link>
-                      ) : (
-                        renderBlogCard(blog)
-                      )}
-                    </div>
-                  );
-                })}
+                {renderBlogSlides(carouselBlogs, { carousel: true })}
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 md:gap-6 lg:gap-7 xl:gap-8 2xl:gap-10">
@@ -606,39 +660,15 @@ export default function Blogs({
         </div>
       ) : (
         <div className="relative z-10 mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 global-section-padding blogs-section-content-container">
-          {title ? (
-            <h2
-              ref={titleRef}
-              className={`${SECTION_HEADING_CLASS} ${isCarousel ? "text-left" : SECTION_HEADING_CENTER_CLASS} text-white mb-6 sm:mb-8 md:mb-10 lg:mb-12`}
-            >
-              {title}
-            </h2>
-          ) : null}
+          {renderSectionHeader(
+            `${SECTION_HEADING_CLASS} ${isCarousel ? "text-left" : SECTION_HEADING_CENTER_CLASS} text-white`,
+            !isCarousel
+          )}
 
           <div ref={cardsRef} className="overflow-hidden blogs-cards-grid">
             {isCarousel ? (
               <div ref={trackRef} className={trackClassName}>
-                {carouselBlogs.map((blog, index) => {
-                  const item = blog as BlogItem;
-                  const originalIndex = index % blogs.length;
-                  const isOriginal = index < blogs.length;
-
-                  return (
-                    <div
-                      key={`${isOriginal ? "original" : "duplicate"}-${originalIndex}-${index}`}
-                      data-carousel-original={isOriginal ? "true" : "false"}
-                      className={slideClassName}
-                    >
-                      {item.link ? (
-                        <Link href={item.link} className="block h-full">
-                          {renderBlogCard(blog)}
-                        </Link>
-                      ) : (
-                        renderBlogCard(blog)
-                      )}
-                    </div>
-                  );
-                })}
+                {renderBlogSlides(carouselBlogs, { carousel: true })}
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 md:gap-6 lg:gap-7 xl:gap-8 2xl:gap-10">

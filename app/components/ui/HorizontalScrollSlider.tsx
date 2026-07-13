@@ -304,7 +304,7 @@ export default function HorizontalScrollSlider({
               className="object-cover"
               unoptimized
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/10 to-black/80" />
+            {/* <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/10 to-black/80" /> */}
             {/* Top text section */}
             <div className="relative z-10 p-6 text-white">
               <h3

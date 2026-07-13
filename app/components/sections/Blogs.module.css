@@ -25,6 +25,10 @@
   padding-inline: 0 !important;
 }
 
+.figmaTrackInteractive {
+  cursor: grab;
+}
+
 .figmaSlide {
   flex: 0 0 100%;
   width: 100%;

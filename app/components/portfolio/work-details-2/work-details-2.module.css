@@ -41,21 +41,21 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  max-height: 48px;
+  max-height: 80px;
 }
 
 .brandLogo {
   display: block;
   width: auto;
   height: auto;
-  max-height: 48px;
-  max-width: min(280px, 40vw);
+  max-height: 80px;
+  max-width: min(400px, 50vw);
   object-fit: contain;
 }
 
 .metaDivider {
   width: 1px;
-  height: 48px;
+  height: 80px;
   background: #d0d0d0;
   flex-shrink: 0;
 }
@@ -592,6 +592,15 @@ a.workCard {
     flex-direction: column;
     align-items: flex-start;
     gap: 24px;
+  }
+
+  .brand {
+    max-height: 64px;
+  }
+
+  .brandLogo {
+    max-height: 64px;
+    max-width: min(320px, 70vw);
   }
 
   .heroMedia,

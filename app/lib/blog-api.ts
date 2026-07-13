@@ -1,9 +1,106 @@
 import { resolveImageUrl } from "@/app/lib/our-work-api";
 import { getWordPressGraphqlEndpoint } from "@/app/lib/wordpress-graphql";
 
+const BLOG_LISTING_POSTS_LIMIT = 100;
+
+export const BLOG_POST_LISTING_CARD_GQL = `
+  blogDetails {
+    blogDetails {
+      listingCardSubtitle
+      listingCardTitle
+      listingCardDescription
+      listingCardImage {
+        node {
+          sourceUrl
+          mediaItemUrl
+          altText
+        }
+      }
+    }
+  }
+`;
+
 export const GET_BLOG_POSTS = `
-  query GetBlogPosts {
-    posts(first: 24, where: { status: PUBLISH }) {
+  query GetBlogPosts($first: Int!) {
+    posts(first: $first, where: { status: PUBLISH, orderby: { field: DATE, order: DESC } }) {
+      nodes {
+        databaseId
+        title
+        slug
+        uri
+        excerpt
+        date
+        categories {
+          nodes {
+            name
+            slug
+          }
+        }
+        featuredImage {
+          node {
+            sourceUrl
+            mediaItemUrl
+            altText
+          }
+        }
+        ${BLOG_POST_LISTING_CARD_GQL.trim()}
+      }
+    }
+  }
+`;
+
+export type BlogListingCardData = {
+  listingCardSubtitle?: string | null;
+  listingCardTitle?: string | null;
+  listingCardDescription?: string | null;
+  listingCardImage?: {
+    sourceUrl?: string | null;
+    mediaItemUrl?: string | null;
+    node?: {
+      sourceUrl?: string | null;
+      mediaItemUrl?: string | null;
+      altText?: string | null;
+    } | null;
+  } | null;
+};
+
+export type BlogPostNode = {
+  databaseId?: number | null;
+  title?: string | null;
+  slug?: string | null;
+  uri?: string | null;
+  excerpt?: string | null;
+  date?: string | null;
+  categories?: { nodes?: Array<{ name?: string | null; slug?: string | null } | null> | null } | null;
+  featuredImage?: {
+    node?: {
+      sourceUrl?: string | null;
+      mediaItemUrl?: string | null;
+      altText?: string | null;
+    } | null;
+  } | null;
+  blogDetails?: {
+    blogDetails?: BlogListingCardData | null;
+  } | null;
+};
+
+export type BlogPostsResponse = {
+  posts?: { nodes?: Array<BlogPostNode | null> | null } | null;
+};
+
+export type GraphQLBlogResponse = {
+  data?: BlogPostsResponse;
+  errors?: Array<{ message: string }>;
+};
+
+function stripHtmlToText(value: string | undefined | null): string {
+  if (!value) return "";
+  return value.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+const GET_BLOG_POSTS_LEGACY = `
+  query GetBlogPostsLegacy($first: Int!) {
+    posts(first: $first, where: { status: PUBLISH, orderby: { field: DATE, order: DESC } }) {
       nodes {
         databaseId
         title
@@ -29,48 +126,50 @@ export const GET_BLOG_POSTS = `
   }
 `;
 
-export type BlogPostNode = {
-  databaseId?: number | null;
-  title?: string | null;
-  slug?: string | null;
-  uri?: string | null;
-  excerpt?: string | null;
-  date?: string | null;
-  categories?: { nodes?: Array<{ name?: string | null; slug?: string | null } | null> | null } | null;
-  featuredImage?: {
-    node?: {
-      sourceUrl?: string | null;
-      mediaItemUrl?: string | null;
-      altText?: string | null;
-    } | null;
-  } | null;
-};
-
-export type BlogPostsResponse = {
-  posts?: { nodes?: Array<BlogPostNode | null> | null } | null;
-};
-
-export type GraphQLBlogResponse = {
-  data?: BlogPostsResponse;
-  errors?: Array<{ message: string }>;
-};
-
-function stripHtmlToText(value: string | undefined | null): string {
-  if (!value) return "";
-  return value.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+function hasBlogListingCardSchemaError(errors: Array<{ message: string }> | undefined): boolean {
+  return (
+    errors?.some((error) => {
+      const message = error.message.toLowerCase();
+      return (
+        message.includes("listingcard") ||
+        message.includes("listing_card") ||
+        message.includes("blogdetails")
+      );
+    }) ?? false
+  );
 }
 
-export async function fetchBlogPosts(): Promise<GraphQLBlogResponse> {
+export async function fetchBlogPosts(
+  limit: number = BLOG_LISTING_POSTS_LIMIT
+): Promise<GraphQLBlogResponse> {
+  const first = Math.min(Math.max(1, limit), BLOG_LISTING_POSTS_LIMIT);
   const res = await fetch(getWordPressGraphqlEndpoint(), {
     method: "POST",
     cache: "no-store",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query: GET_BLOG_POSTS }),
+    body: JSON.stringify({
+      query: GET_BLOG_POSTS,
+      variables: { first },
+    }),
   });
-  return res.json();
+  const json = (await res.json()) as GraphQLBlogResponse;
+  if (!hasBlogListingCardSchemaError(json.errors)) {
+    return json;
+  }
+
+  const legacyRes = await fetch(getWordPressGraphqlEndpoint(), {
+    method: "POST",
+    cache: "no-store",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      query: GET_BLOG_POSTS_LEGACY,
+      variables: { first },
+    }),
+  });
+  return legacyRes.json();
 }
 
-/** Fetch latest N posts (e.g. for Home page blogs fallback when homeBlogsSelectedPosts is empty). */
+/** Fetch latest N posts (e.g. for other pages — not used as a home page blogs fallback). */
 const GET_LATEST_BLOG_POSTS = `
   query GetLatestBlogPosts($first: Int!) {
     posts(first: $first, where: { status: PUBLISH }) {
@@ -383,8 +482,37 @@ export async function fetchBlogDetailBySlug(slug: string): Promise<BlogDetailIte
 }
 
 // -----------------------------------------------------------------------------
-// Blog Page (same as Home: homeBlogsSectionOverrides + selected posts)
+// Blog Page — hero, listing headings, optional selected blogs
 // -----------------------------------------------------------------------------
+const BLOG_PAGE_SELECTED_POSTS_FIELDS = `
+      blogSelectedPosts(first: 100) {
+        nodes {
+          ... on Post {
+            databaseId
+            title
+            slug
+            uri
+            excerpt
+            date
+            categories {
+              nodes {
+                name
+                slug
+              }
+            }
+            featuredImage {
+              node {
+                sourceUrl
+                mediaItemUrl
+                altText
+              }
+            }
+            ${BLOG_POST_LISTING_CARD_GQL.trim()}
+          }
+        }
+      }
+`;
+
 const BLOG_PAGE_FIELDS_FRAGMENT = `
   fragment BlogPageFields on Page {
     blogPage {
@@ -393,21 +521,19 @@ const BLOG_PAGE_FIELDS_FRAGMENT = `
       blogSectionSubtitle
       blogSectionTitle
       blogSectionDescription
-      blogCards {
-        category
-        title
-        description
-        image {
-          node {
-            sourceUrl
-            mediaItemUrl
-            altText
-          }
-        }
-        link
-        buttonText
-        buttonLink
-      }
+      ${BLOG_PAGE_SELECTED_POSTS_FIELDS.trim()}
+    }
+  }
+`;
+
+const BLOG_PAGE_FIELDS_FRAGMENT_LEGACY = `
+  fragment BlogPageFieldsLegacy on Page {
+    blogPage {
+      heroTitle
+      heroDescription
+      blogSectionSubtitle
+      blogSectionTitle
+      blogSectionDescription
     }
   }
 `;
@@ -436,17 +562,64 @@ const GET_BLOG_PAGE_BY_ID = `
   ${BLOG_PAGE_FIELDS_FRAGMENT}
 `;
 
-export type BlogCard = {
-  category?: string | null;
-  title?: string | null;
-  description?: string | null;
-  image?: {
-    node?: { sourceUrl?: string | null; mediaItemUrl?: string | null; altText?: string | null } | null;
-  } | null;
-  link?: string | null;
-  buttonText?: string | null;
-  buttonLink?: string | null;
-};
+const GET_BLOG_PAGE_LEGACY = `
+  query GetBlogPageLegacy($uri: ID!, $slug: String) {
+    pageByUri: page(id: $uri, idType: URI) {
+      databaseId
+      ...BlogPageFieldsLegacy
+    }
+    pageBySlug: page(id: $slug, idType: SLUG) {
+      databaseId
+      ...BlogPageFieldsLegacy
+    }
+  }
+  ${BLOG_PAGE_FIELDS_FRAGMENT_LEGACY}
+`;
+
+const GET_BLOG_PAGE_BY_ID_LEGACY = `
+  query GetBlogPageByIdLegacy($id: ID!) {
+    page(id: $id, idType: DATABASE_ID) {
+      databaseId
+      ...BlogPageFieldsLegacy
+    }
+  }
+  ${BLOG_PAGE_FIELDS_FRAGMENT_LEGACY}
+`;
+
+function hasBlogPageSelectedPostsSchemaError(errors: Array<{ message: string }> | undefined): boolean {
+  return (
+    errors?.some((error) => {
+      const message = error.message.toLowerCase();
+      return message.includes("blogselectedposts") || message.includes("blog_selected_posts");
+    }) ?? false
+  );
+}
+
+async function fetchBlogPageQuery(
+  query: string,
+  variables: Record<string, unknown>
+): Promise<{
+  page: BlogPageResponse["data"] extends { page?: infer P } ? P : null;
+  errors?: Array<{ message: string }>;
+}> {
+  const res = await fetch(getWordPressGraphqlEndpoint(), {
+    method: "POST",
+    cache: "no-store",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query, variables }),
+  });
+  const json = (await res.json()) as {
+    data?: {
+      pageByUri?: BlogPageResponse["data"] extends { page?: infer P } ? P : null;
+      pageBySlug?: BlogPageResponse["data"] extends { page?: infer P } ? P : null;
+      page?: BlogPageResponse["data"] extends { page?: infer P } ? P : null;
+    } | null;
+    errors?: Array<{ message: string }>;
+  };
+
+  const page = json.data?.pageByUri ?? json.data?.pageBySlug ?? json.data?.page ?? null;
+  return { page, errors: json.errors };
+}
 
 export type BlogPageData = {
   heroTitle?: string | null;
@@ -454,7 +627,9 @@ export type BlogPageData = {
   blogSectionSubtitle?: string | null;
   blogSectionTitle?: string | null;
   blogSectionDescription?: string | null;
-  blogCards?: Array<BlogCard | null> | null;
+  blogSelectedPosts?: {
+    nodes?: Array<BlogPostNode | null> | null;
+  } | null;
 };
 
 export type BlogPageResponse = {
@@ -469,42 +644,37 @@ export type BlogPageResponse = {
 /** Fetch Blog page: try by URI then by SLUG (Posts page often resolves only by SLUG in WPGraphQL). */
 export async function fetchBlogPage(uri: string): Promise<BlogPageResponse> {
   const normalized = uri.replace(/^\/+|\/+$/g, "") || "blogs";
-  const res = await fetch(getWordPressGraphqlEndpoint(), {
-    method: "POST",
-    cache: "no-store",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      query: GET_BLOG_PAGE,
-      variables: { uri: normalized, slug: normalized },
-    }),
+
+  const primary = await fetchBlogPageQuery(GET_BLOG_PAGE, {
+    uri: normalized,
+    slug: normalized,
   });
-  const json = (await res.json()) as {
-    data?: {
-      pageByUri?: BlogPageResponse["data"] extends { page?: infer P } ? P : never;
-      pageBySlug?: BlogPageResponse["data"] extends { page?: infer P } ? P : never;
-    } | null;
-    errors?: Array<{ message: string }>;
-  };
-  const page = json.data?.pageByUri ?? json.data?.pageBySlug ?? null;
-  return { data: page ? { page } : undefined, errors: json.errors };
+  if (primary.page) {
+    return { data: { page: primary.page }, errors: primary.errors };
+  }
+  if (!hasBlogPageSelectedPostsSchemaError(primary.errors)) {
+    return { data: undefined, errors: primary.errors };
+  }
+
+  const legacy = await fetchBlogPageQuery(GET_BLOG_PAGE_LEGACY, {
+    uri: normalized,
+    slug: normalized,
+  });
+  return { data: legacy.page ? { page: legacy.page } : undefined, errors: legacy.errors };
 }
 
 /** Fetch Blog page by database ID (fallback for Posts pages that WPGraphQL can't resolve by slug/uri). */
 export async function fetchBlogPageById(id: number): Promise<BlogPageResponse> {
-  const res = await fetch(getWordPressGraphqlEndpoint(), {
-    method: "POST",
-    cache: "no-store",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      query: GET_BLOG_PAGE_BY_ID,
-      variables: { id: String(id) },
-    }),
-  });
-  const json = (await res.json()) as {
-    data?: { page?: BlogPageResponse["data"] extends { page?: infer P } ? P : never } | null;
-    errors?: Array<{ message: string }>;
-  };
-  return { data: json.data?.page ? { page: json.data.page } : undefined, errors: json.errors };
+  const primary = await fetchBlogPageQuery(GET_BLOG_PAGE_BY_ID, { id: String(id) });
+  if (primary.page) {
+    return { data: { page: primary.page }, errors: primary.errors };
+  }
+  if (!hasBlogPageSelectedPostsSchemaError(primary.errors)) {
+    return { data: undefined, errors: primary.errors };
+  }
+
+  const legacy = await fetchBlogPageQuery(GET_BLOG_PAGE_BY_ID_LEGACY, { id: String(id) });
+  return { data: legacy.page ? { page: legacy.page } : undefined, errors: legacy.errors };
 }
 
 /** Try "blogs" by slug/uri first, then "blog", then fallback to database ID 395 (Posts page). */
@@ -516,32 +686,45 @@ export async function fetchBlogPageBySlug(): Promise<BlogPageResponse> {
   return fetchBlogPageById(395);
 }
 
-/** Convert blogCards repeater entries into BlogCardItem[] */
-function mapBlogCardsRepeater(cards: Array<BlogCard | null> | null | undefined): BlogCardItem[] {
-  if (!cards?.length) return [];
-  return cards
-    .filter(Boolean)
-    .map((c) => ({
-      category: c!.category?.trim() || "",
-      title: c!.title?.trim() || "",
-      description: c!.description?.trim() || "",
-      image: resolveImageUrl(c!.image?.node?.sourceUrl ?? c!.image?.node?.mediaItemUrl ?? undefined),
-      link: c!.link?.trim() || undefined,
-      buttonText: c!.buttonText?.trim() || undefined,
-      buttonLink: c!.buttonLink?.trim() || undefined,
-    }))
-    .filter((item) => item.title);
+function getBlogListingCard(post: BlogPostNode | null | undefined): BlogListingCardData | null {
+  return post?.blogDetails?.blogDetails ?? null;
+}
+
+/** Map a post to a listing card using Blog Details > Listing Card fields with post fallbacks. */
+export function mapPostToBlogCard(post: BlogPostNode | null | undefined): BlogCardItem | null {
+  if (!post?.title?.trim()) return null;
+
+  const listingCard = getBlogListingCard(post);
+  const category =
+    listingCard?.listingCardSubtitle?.trim() ||
+    post.categories?.nodes?.find((c) => c?.name?.trim())?.name?.trim() ||
+    "";
+  const title = listingCard?.listingCardTitle?.trim() || post.title.trim();
+  const description =
+    listingCard?.listingCardDescription?.trim() || stripHtmlToText(post.excerpt) || "";
+  const image = resolveImageUrl(
+    listingCard?.listingCardImage?.node?.sourceUrl ??
+      listingCard?.listingCardImage?.node?.mediaItemUrl ??
+      listingCard?.listingCardImage?.sourceUrl ??
+      listingCard?.listingCardImage?.mediaItemUrl ??
+      post.featuredImage?.node?.sourceUrl ??
+      post.featuredImage?.node?.mediaItemUrl ??
+      undefined
+  );
+  const link = post.slug?.trim()
+    ? `/blogs/${post.slug.trim()}`
+    : post.uri?.trim() || undefined;
+
+  if (!title) return null;
+  return { category, title, description, image, link };
 }
 
 /**
- * Blog listing page:
- * - uses hero/section strings from the blog page CMS fields
- * - prefers actual published posts for the cards list
- * - falls back to the manual `blogCards` repeater only when no posts are available
+ * Blog listing page: selected blogs when chosen, otherwise all published posts.
  */
 export function resolveBlogPageListing(
   blogPage: BlogPageData | null | undefined,
-  fallbackItems?: BlogCardItem[]
+  allPosts: Array<BlogPostNode | null | undefined> = []
 ): {
   items: BlogCardItem[];
   sectionTitle: string;
@@ -556,8 +739,9 @@ export function resolveBlogPageListing(
   const heroTitle = blogPage?.heroTitle?.trim() || "";
   const heroDescription = blogPage?.heroDescription?.trim() || "";
 
-  const repeaterItems = mapBlogCardsRepeater(blogPage?.blogCards);
-  const items = fallbackItems?.length ? fallbackItems : repeaterItems;
+  const selectedPosts = blogPage?.blogSelectedPosts?.nodes?.filter(Boolean) ?? [];
+  const items =
+    selectedPosts.length > 0 ? mapPostsToBlogCards(selectedPosts) : mapPostsToBlogCards(allPosts);
 
   return {
     items,
@@ -573,17 +757,6 @@ export function mapPostsToBlogCards(
   nodes: Array<BlogPostNode | null | undefined>
 ): BlogCardItem[] {
   return nodes
-    .filter(Boolean)
-    .map((post) => {
-      const category =
-        post?.categories?.nodes?.find((c) => c?.name?.trim())?.name?.trim() || "";
-      const title = post?.title?.trim() ?? "";
-      const description = stripHtmlToText(post?.excerpt) ?? "";
-      const image = resolveImageUrl(
-        post?.featuredImage?.node?.sourceUrl ?? post?.featuredImage?.node?.mediaItemUrl ?? undefined
-      );
-      const link = post?.slug?.trim() ? `/blogs/${post.slug.trim()}` : (post?.uri?.trim() || undefined);
-      return { category, title, description, image, link };
-    })
-    .filter((item) => item.title);
+    .map((post) => mapPostToBlogCard(post))
+    .filter((item): item is BlogCardItem => Boolean(item?.title));
 }
