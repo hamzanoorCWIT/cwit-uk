@@ -33,10 +33,6 @@ function getImageRemotePatterns(): RemotePattern[] {
   pushPattern(patterns, seen, process.env.NEXT_PUBLIC_WP_GRAPHQL_URL);
   pushPattern(patterns, seen, process.env.NEXT_PUBLIC_WP_ORIGIN);
 
-  for (const hostname of ["cwitmain.local", "localhost", "127.0.0.1"]) {
-    pushPattern(patterns, seen, `http://${hostname}`);
-  }
-
   return patterns;
 }
 
