@@ -35,7 +35,7 @@ export function getWpOrigin(): string {
     }
   }
 
-  return "http://cwitmain.local";
+  return "";
 }
 
 function isDirectVideoFileUrl(url: string): boolean {
@@ -53,9 +53,17 @@ export function toProxiedWordPressUploadUrl(url: string | undefined | null): str
   if (!trimmed || !trimmed.includes(WP_UPLOADS_PATH)) return undefined;
 
   try {
+    const origin = getWpOrigin();
     const parsed = /^https?:\/\//i.test(trimmed)
       ? new URL(trimmed)
-      : new URL(trimmed, getWpOrigin());
+      : origin
+        ? new URL(trimmed, origin)
+        : null;
+    if (!parsed) {
+      const idx = trimmed.indexOf(WP_UPLOADS_PATH);
+      if (idx === -1) return undefined;
+      return trimmed.slice(idx);
+    }
     const idx = parsed.pathname.indexOf(WP_UPLOADS_PATH);
     if (idx === -1) return undefined;
     return `${parsed.pathname}${parsed.search}${parsed.hash}`;
@@ -86,5 +94,8 @@ export function resolveImageUrl(url: string | undefined | null): string | undefi
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
   if (isLocalPublicAssetPath(trimmed)) return trimmed;
   const origin = getWpOrigin();
+  if (!origin) {
+    return trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+  }
   return trimmed.startsWith("/") ? `${origin}${trimmed}` : `${origin}/${trimmed}`;
 }

@@ -11,12 +11,13 @@ type FigmaHomeTestimonialsProps = {
 };
 
 export default function FigmaHomeTestimonials({ testimonials = [] }: FigmaHomeTestimonialsProps) {
-  if (!testimonials.length) return null;
-
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
-  const slide = testimonials[activeIndex];
-  const lastIndex = testimonials.length - 1;
+
+  const count = testimonials.length;
+  const lastIndex = Math.max(0, count - 1);
+  const hasMultiple = count > 1;
+  const slide = testimonials[Math.min(activeIndex, lastIndex)];
 
   const goTo = (index: number) => {
     setActiveIndex(index);
@@ -31,6 +32,7 @@ export default function FigmaHomeTestimonials({ testimonials = [] }: FigmaHomeTe
   };
 
   useEffect(() => {
+    if (!hasMultiple) return;
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReducedMotion || isHovered) return;
 
@@ -39,7 +41,9 @@ export default function FigmaHomeTestimonials({ testimonials = [] }: FigmaHomeTe
     }, AUTO_PLAY_MS);
 
     return () => window.clearInterval(interval);
-  }, [isHovered, lastIndex]);
+  }, [hasMultiple, isHovered, lastIndex]);
+
+  if (!count || !slide) return null;
 
   return (
     <div
@@ -60,19 +64,21 @@ export default function FigmaHomeTestimonials({ testimonials = [] }: FigmaHomeTe
               aria-hidden={index !== activeIndex}
             />
           ))}
-          <div className={styles.dots} role="tablist" aria-label="Testimonial slides">
-            {testimonials.map((item, index) => (
-              <button
-                key={`${item.author}-dot-${index}`}
-                type="button"
-                role="tab"
-                aria-label={`Show testimonial ${index + 1} of ${testimonials.length}`}
-                aria-selected={index === activeIndex}
-                className={index === activeIndex ? styles.activeDot : undefined}
-                onClick={() => goTo(index)}
-              />
-            ))}
-          </div>
+          {hasMultiple ? (
+            <div className={styles.dots} role="tablist" aria-label="Testimonial slides">
+              {testimonials.map((item, index) => (
+                <button
+                  key={`${item.author}-dot-${index}`}
+                  type="button"
+                  role="tab"
+                  aria-label={`Show testimonial ${index + 1} of ${testimonials.length}`}
+                  aria-selected={index === activeIndex}
+                  className={index === activeIndex ? styles.activeDot : undefined}
+                  onClick={() => goTo(index)}
+                />
+              ))}
+            </div>
+          ) : null}
         </div>
 
         <div className={styles.testimonialContent}>
@@ -86,14 +92,16 @@ export default function FigmaHomeTestimonials({ testimonials = [] }: FigmaHomeTe
               {slide.companyEm ? <em>{slide.company}</em> : slide.company}
             </span>
           </div>
-          <div className={styles.testimonialNav} aria-label="Testimonial navigation">
-            <button type="button" aria-label="Previous testimonial" onClick={goPrev}>
-              ‹
-            </button>
-            <button type="button" aria-label="Next testimonial" onClick={goNext}>
-              ›
-            </button>
-          </div>
+          {hasMultiple ? (
+            <div className={styles.testimonialNav} aria-label="Testimonial navigation">
+              <button type="button" aria-label="Previous testimonial" onClick={goPrev}>
+                ‹
+              </button>
+              <button type="button" aria-label="Next testimonial" onClick={goNext}>
+                ›
+              </button>
+            </div>
+          ) : null}
         </div>
       </div>
     </div>

@@ -224,30 +224,68 @@ export type BlogCardItem = {
 export type BlogDetailItem = {
   title: string;
   slug: string;
+  date?: string;
+  /** Optional CMS override for the banner H1. Falls back to post title when empty. */
+  bannerHeading?: string;
   badge?: string;
+  bannerBackgroundImage?: string;
+  bannerBackgroundImageAlt?: string;
   heroImage?: string;
+  heroImageAlt?: string;
   excerpt?: string;
-  content?: string;
-  educationBackgroundImage?: string;
-  industryTitle?: string;
-  industryDescription?: string;
-  projectTypeTitle?: string;
-  projectYear?: string;
-  projectInfoRows?: Array<{ title: string; detail: string }>;
-  servicesTitle?: string;
-  services?: string[];
-  /** Stay / overview mockup image (CMS only). */
-  stayImage?: string;
-  stayImageAlt?: string;
-  stayParagraphs?: string[];
-  deliveredTitle?: string;
-  deliveredDescription?: string;
-  deliverables?: string[];
-  performanceMetrics?: Array<{ title: string; value: string }>;
-  fullWidthImage?: string;
-  fullWidthImageAlt?: string;
-  testimonialsTitle?: string;
-  testimonials?: Array<{ text: string; rating: number }>;
+  articleSections?: Array<{
+    eyebrow?: string;
+    title?: string;
+    content?: string;
+    /** Extra title + description pairs inside the same article section. */
+    blocks?: Array<{
+      title?: string;
+      description?: string;
+    }>;
+    image?: string;
+    imageAlt?: string;
+  }>;
+  faqTitle?: string;
+  faqs?: Array<{ title: string; content: string }>;
+};
+
+type BlogDetailAcfFields = {
+  bannerHeading?: string | null;
+  badge?: string | null;
+  bannerBackgroundImage?: {
+    node?: {
+      sourceUrl?: string | null;
+      mediaItemUrl?: string | null;
+      altText?: string | null;
+    } | null;
+  } | null;
+  heroImage?: {
+    node?: {
+      sourceUrl?: string | null;
+      mediaItemUrl?: string | null;
+      altText?: string | null;
+    } | null;
+  } | null;
+  excerpt?: string | null;
+  articleSections?: Array<{
+    eyebrow?: string | null;
+    title?: string | null;
+    content?: string | null;
+    contentBlocks?: Array<{
+      title?: string | null;
+      description?: string | null;
+    } | null> | null;
+    image?: {
+      node?: {
+        sourceUrl?: string | null;
+        mediaItemUrl?: string | null;
+        altText?: string | null;
+      } | null;
+    } | null;
+    imageAlt?: string | null;
+  } | null> | null;
+  faqTitle?: string | null;
+  faqs?: Array<{ faqTitle?: string | null; faqContent?: string | null } | null> | null;
 };
 
 type GraphQLBlogDetailResponse = {
@@ -255,61 +293,79 @@ type GraphQLBlogDetailResponse = {
     post?: {
       title?: string | null;
       slug?: string | null;
-      excerpt?: string | null;
-      content?: string | null;
+      date?: string | null;
       blogDetails?: {
-        blogDetails?: {
-          badge?: string | null;
-          heroImage?: {
-            node?: { sourceUrl?: string | null; mediaItemUrl?: string | null } | null;
-          } | null;
-          excerpt?: string | null;
-          content?: string | null;
-          educationBackgroundImage?: {
-            node?: { sourceUrl?: string | null; mediaItemUrl?: string | null } | null;
-          } | null;
-          industryTitle?: string | null;
-          industryDescription?: string | null;
-          projectTypeTitle?: string | null;
-          projectYear?: string | null;
-          projectInfoRows?: Array<{
-            projectType?: string | null;
-            projectYearDetail?: string | null;
-          } | null> | null;
-          servicesTitle?: string | null;
-          services?: Array<{ item?: string | null } | null> | null;
-          stayImage?: {
-            node?: {
-              sourceUrl?: string | null;
-              mediaItemUrl?: string | null;
-              altText?: string | null;
-            } | null;
-          } | null;
-          stayParagraphs?: Array<{ paragraph?: string | null } | null> | null;
-          deliveredTitle?: string | null;
-          deliveredDescription?: string | null;
-          deliverables?: Array<{ item?: string | null } | null> | null;
-          performanceMetrics?: Array<{ title?: string | null; value?: string | null } | null> | null;
-          fullWidthImage?: {
-            node?: { sourceUrl?: string | null; mediaItemUrl?: string | null } | null;
-          } | null;
-          fullWidthImageAlt?: string | null;
-          testimonialsTitle?: string | null;
-          testimonials?: Array<{ text?: string | null; rating?: number | null } | null> | null;
-        } | null;
+        blogDetails?: BlogDetailAcfFields | null;
       } | null;
     } | null;
   };
   errors?: Array<{ message: string }>;
 };
 
+const BLOG_DETAIL_ACF_FIELDS = `
+          bannerHeading
+          badge
+          bannerBackgroundImage {
+            node {
+              sourceUrl
+              mediaItemUrl
+              altText
+            }
+          }
+          heroImage {
+            node {
+              sourceUrl
+              mediaItemUrl
+              altText
+            }
+          }
+          excerpt
+          articleSections {
+            eyebrow
+            title
+            content
+            contentBlocks {
+              title
+              description
+            }
+            image {
+              node {
+                sourceUrl
+                mediaItemUrl
+                altText
+              }
+            }
+            imageAlt
+          }
+          faqTitle
+          faqs {
+            faqTitle
+            faqContent
+          }
+`;
+
 const GET_BLOG_DETAIL_BY_SLUG = `
   query GetBlogDetailBySlug($slug: ID!) {
     post(id: $slug, idType: SLUG) {
       title
       slug
-      excerpt
-      content
+      date
+      blogDetails {
+        blogDetails {
+          ${BLOG_DETAIL_ACF_FIELDS.trim()}
+        }
+      }
+    }
+  }
+`;
+
+/** Fallback when articleSections / banner / FAQ fields are not in schema yet. */
+const GET_BLOG_DETAIL_BY_SLUG_LEGACY = `
+  query GetBlogDetailBySlugLegacy($slug: ID!) {
+    post(id: $slug, idType: SLUG) {
+      title
+      slug
+      date
       blogDetails {
         blogDetails {
           badge
@@ -317,59 +373,10 @@ const GET_BLOG_DETAIL_BY_SLUG = `
             node {
               sourceUrl
               mediaItemUrl
-            }
-          }
-          excerpt
-          content
-          educationBackgroundImage {
-            node {
-              sourceUrl
-              mediaItemUrl
-            }
-          }
-          industryTitle
-          industryDescription
-          projectTypeTitle
-          projectYear
-          projectInfoRows {
-            projectType
-            projectYearDetail
-          }
-          servicesTitle
-          services {
-            item
-          }
-          stayImage {
-            node {
-              sourceUrl
-              mediaItemUrl
               altText
             }
           }
-          stayParagraphs {
-            paragraph
-          }
-          deliveredTitle
-          deliveredDescription
-          deliverables {
-            item
-          }
-          performanceMetrics {
-            title
-            value
-          }
-          fullWidthImage {
-            node {
-              sourceUrl
-              mediaItemUrl
-            }
-          }
-          fullWidthImageAlt
-          testimonialsTitle
-          testimonials {
-            text
-            rating
-          }
+          excerpt
         }
       }
     }
@@ -381,31 +388,45 @@ function trimOrUndefined(value: string | null | undefined): string | undefined {
   return v ? v : undefined;
 }
 
-function mapTextList<T extends { item?: string | null } | { paragraph?: string | null }>(
-  list: Array<T | null> | null | undefined,
-  key: "item" | "paragraph"
-): string[] | undefined {
-  const items = (list ?? [])
-    .map((x) => (x ? trimOrUndefined((x as Record<string, string | null | undefined>)[key]) : undefined))
-    .filter((x): x is string => Boolean(x));
-  return items.length > 0 ? items : undefined;
+function hasBlogDetailSchemaError(errors: Array<{ message: string }> | undefined): boolean {
+  return (
+    errors?.some((error) => {
+      const message = error.message.toLowerCase();
+      return (
+        message.includes("cannot query field") ||
+        message.includes("bannerheading") ||
+        message.includes("bannerbackgroundimage") ||
+        message.includes("articlesections") ||
+        message.includes("contentblocks") ||
+        message.includes("faqtitle") ||
+        message.includes("faqs")
+      );
+    }) ?? false
+  );
+}
+
+async function fetchBlogDetailQuery(slug: string, query: string): Promise<GraphQLBlogDetailResponse> {
+  const res = await fetch(getWordPressGraphqlEndpoint(), {
+    method: "POST",
+    cache: "no-store",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      query,
+      variables: { slug },
+    }),
+  });
+  return res.json();
 }
 
 export async function fetchBlogDetailBySlug(slug: string): Promise<BlogDetailItem | null> {
   const slugNorm = slug?.replace(/^\/+|\/+$/g, "").trim();
   if (!slugNorm) return null;
 
-  const res = await fetch(getWordPressGraphqlEndpoint(), {
-    method: "POST",
-    cache: "no-store",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      query: GET_BLOG_DETAIL_BY_SLUG,
-      variables: { slug: slugNorm },
-    }),
-  });
-
-  const json = (await res.json()) as GraphQLBlogDetailResponse;
+  const primary = await fetchBlogDetailQuery(slugNorm, GET_BLOG_DETAIL_BY_SLUG);
+  const json =
+    primary.data?.post || !hasBlogDetailSchemaError(primary.errors)
+      ? primary
+      : await fetchBlogDetailQuery(slugNorm, GET_BLOG_DETAIL_BY_SLUG_LEGACY);
   const post = json.data?.post;
   if (!post?.slug) return null;
   const details = post.blogDetails?.blogDetails;
@@ -414,70 +435,68 @@ export async function fetchBlogDetailBySlug(slug: string): Promise<BlogDetailIte
     details?.heroImage?.node?.sourceUrl ?? details?.heroImage?.node?.mediaItemUrl ?? undefined
   );
 
-  const educationBackgroundImage = resolveImageUrl(
-    details?.educationBackgroundImage?.node?.sourceUrl ??
-      details?.educationBackgroundImage?.node?.mediaItemUrl ??
+  const bannerBackgroundImage = resolveImageUrl(
+    details?.bannerBackgroundImage?.node?.sourceUrl ??
+      details?.bannerBackgroundImage?.node?.mediaItemUrl ??
       undefined
   );
 
-  const fullWidthImage = resolveImageUrl(
-    details?.fullWidthImage?.node?.sourceUrl ?? details?.fullWidthImage?.node?.mediaItemUrl ?? undefined
-  );
-
-  const stayImage = resolveImageUrl(
-    details?.stayImage?.node?.sourceUrl ?? details?.stayImage?.node?.mediaItemUrl ?? undefined
-  );
-
-  const projectInfoRows = (details?.projectInfoRows ?? [])
+  const articleSections = (details?.articleSections ?? [])
     .filter(Boolean)
-    .map((row) => ({
-      title: trimOrUndefined(row?.projectType) ?? "",
-      detail: trimOrUndefined(row?.projectYearDetail) ?? "",
-    }))
-    .filter((row) => row.title || row.detail);
+    .map((section) => {
+      const image = resolveImageUrl(
+        section?.image?.node?.sourceUrl ?? section?.image?.node?.mediaItemUrl ?? undefined
+      );
+      const blocks = (section?.contentBlocks ?? [])
+        .filter(Boolean)
+        .map((block) => ({
+          title: trimOrUndefined(block?.title),
+          description: trimOrUndefined(block?.description),
+        }))
+        .filter((block) => block.title || block.description);
 
-  const performanceMetrics = (details?.performanceMetrics ?? [])
-    .filter(Boolean)
-    .map((m) => ({
-      title: trimOrUndefined(m?.title) ?? "",
-      value: trimOrUndefined(m?.value) ?? "",
-    }))
-    .filter((m) => m.title && m.value);
+      return {
+        eyebrow: trimOrUndefined(section?.eyebrow),
+        title: trimOrUndefined(section?.title),
+        content: trimOrUndefined(section?.content),
+        blocks: blocks.length > 0 ? blocks : undefined,
+        image: image ?? undefined,
+        imageAlt:
+          trimOrUndefined(section?.imageAlt) ??
+          trimOrUndefined(section?.image?.node?.altText),
+      };
+    })
+    .filter(
+      (section) =>
+        section.eyebrow ||
+        section.title ||
+        section.content ||
+        (section.blocks && section.blocks.length > 0) ||
+        section.image
+    );
 
-  const testimonials = (details?.testimonials ?? [])
+  const faqs = (details?.faqs ?? [])
     .filter(Boolean)
-    .map((t) => ({
-      text: trimOrUndefined(t?.text) ?? "",
-      rating: typeof t?.rating === "number" ? t.rating : 0,
+    .map((faq) => ({
+      title: trimOrUndefined(faq?.faqTitle) ?? "",
+      content: trimOrUndefined(faq?.faqContent) ?? "",
     }))
-    .filter((t) => t.text && t.rating > 0);
+    .filter((faq) => faq.title && faq.content);
 
   return {
     title: trimOrUndefined(post.title) ?? "",
     slug: post.slug,
+    date: trimOrUndefined(post.date),
+    bannerHeading: trimOrUndefined(details?.bannerHeading),
     badge: trimOrUndefined(details?.badge),
+    bannerBackgroundImage: bannerBackgroundImage ?? undefined,
+    bannerBackgroundImageAlt: trimOrUndefined(details?.bannerBackgroundImage?.node?.altText),
     heroImage: heroImage ?? undefined,
-    excerpt: trimOrUndefined(details?.excerpt) ?? trimOrUndefined(post.excerpt),
-    content: trimOrUndefined(details?.content) ?? trimOrUndefined(post.content),
-    educationBackgroundImage: educationBackgroundImage ?? undefined,
-    industryTitle: trimOrUndefined(details?.industryTitle),
-    industryDescription: trimOrUndefined(details?.industryDescription),
-    projectTypeTitle: trimOrUndefined(details?.projectTypeTitle),
-    projectYear: trimOrUndefined(details?.projectYear),
-    projectInfoRows: projectInfoRows.length > 0 ? projectInfoRows : undefined,
-    servicesTitle: trimOrUndefined(details?.servicesTitle),
-    services: mapTextList(details?.services, "item"),
-    stayImage: stayImage ?? undefined,
-    stayImageAlt: trimOrUndefined(details?.stayImage?.node?.altText),
-    stayParagraphs: mapTextList(details?.stayParagraphs, "paragraph"),
-    deliveredTitle: trimOrUndefined(details?.deliveredTitle),
-    deliveredDescription: trimOrUndefined(details?.deliveredDescription),
-    deliverables: mapTextList(details?.deliverables, "item"),
-    performanceMetrics: performanceMetrics.length > 0 ? performanceMetrics : undefined,
-    fullWidthImage: fullWidthImage ?? undefined,
-    fullWidthImageAlt: trimOrUndefined(details?.fullWidthImageAlt),
-    testimonialsTitle: trimOrUndefined(details?.testimonialsTitle),
-    testimonials: testimonials.length > 0 ? testimonials : undefined,
+    heroImageAlt: trimOrUndefined(details?.heroImage?.node?.altText),
+    excerpt: trimOrUndefined(details?.excerpt),
+    articleSections: articleSections.length > 0 ? articleSections : undefined,
+    faqTitle: trimOrUndefined(details?.faqTitle),
+    faqs: faqs.length > 0 ? faqs : undefined,
   };
 }
 

@@ -33,10 +33,6 @@ function getImageRemotePatterns(): RemotePattern[] {
   pushPattern(patterns, seen, process.env.NEXT_PUBLIC_WP_GRAPHQL_URL);
   pushPattern(patterns, seen, process.env.NEXT_PUBLIC_WP_ORIGIN);
 
-  for (const hostname of ["cwitmain.local", "localhost", "127.0.0.1"]) {
-    pushPattern(patterns, seen, `http://${hostname}`);
-  }
-
   return patterns;
 }
 
@@ -83,10 +79,18 @@ const nextConfig: NextConfig = {
     remotePatterns: getImageRemotePatterns(),
   },
   async redirects() {
-    return STUDIO_PAGE_REDIRECTS.map((redirect) => ({
-      ...redirect,
-      permanent: true,
-    }));
+    return [
+      // Yoast/WP habit URL → Next.js App Router sitemap
+      {
+        source: "/sitemap_index.xml",
+        destination: "/sitemap.xml",
+        permanent: true,
+      },
+      ...STUDIO_PAGE_REDIRECTS.map((redirect) => ({
+        ...redirect,
+        permanent: true,
+      })),
+    ];
   },
   async rewrites() {
     const wpSiteUrl =
