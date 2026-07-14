@@ -1,0 +1,237 @@
+.page {
+  /* clip horizontal bleed only — overflow:hidden breaks sticky principles */
+  overflow-x: clip;
+  background: #000;
+  color: #fff;
+}
+
+.storySection {
+  position: relative;
+  padding: clamp(88px, 6.771vw, 130px) clamp(20px, 11.17vw, 214px) clamp(86px, 10vw, 192px);
+  background: #000;
+}
+
+.storyInner {
+  width: min(1491px, 100%);
+}
+
+.storyTitle {
+  margin: 0 0 clamp(14px, 1.25vw, 24px);
+  font-size: clamp(54px, 9.322vw, 178.99px);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+.storyLead {
+  max-width: 1491px;
+  margin: 0 0 clamp(22px, 2.292vw, 44px);
+  font-family: var(--font-inter);
+  font-size: clamp(28px, 3.229vw, 62px);
+  font-weight: 400;
+  line-height: 1.016;
+}
+
+.storyBody {
+  max-width: 1491px;
+  margin: 0;
+  color: #b4b4b4;
+  font-family: var(--font-inter);
+  font-size: clamp(18px, 1.458vw, 28px);
+  font-weight: 700;
+  line-height: 1.393;
+}
+
+.visionMission {
+  position: relative;
+  width: min(1491px, 100%);
+  min-height: clamp(420px, 30vw, 576px);
+  margin: clamp(170px, 18.229vw, 350px) 0 0;
+}
+
+.vision,
+.mission {
+  position: absolute;
+  width: min(754px, 50.6%);
+}
+
+.vision {
+  left: 0;
+  top: 0;
+  text-align: right;
+}
+
+.mission {
+  right: 0;
+  top: clamp(170px, 18.021vw, 346px);
+  text-align: left;
+}
+
+.splitTitle {
+  margin: 0 0 clamp(16px, 1.146vw, 22px);
+  font-size: clamp(38px, 4.167vw, 80px);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.splitText {
+  margin: 0;
+  color: #b4b4b4;
+  font-family: var(--font-inter);
+  font-size: clamp(18px, 1.458vw, 28px);
+  font-weight: 700;
+  line-height: 1.393;
+}
+
+.showcaseWrap {
+  position: relative;
+  background: #000;
+}
+
+.showcaseWrap :global(section) {
+  padding-top: clamp(48px, 6vw, 100px);
+}
+
+.principles {
+  position: relative;
+  padding: clamp(90px, 10vw, 190px) clamp(20px, 7vw, 160px) clamp(110px, 12vw, 220px);
+  background: #000;
+}
+
+.principlesInner {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.95fr) minmax(320px, 0.75fr);
+  gap: clamp(44px, 9vw, 170px);
+  align-items: start;
+  width: min(1540px, 100%);
+  margin: 0 auto;
+}
+
+.principlesSticky {
+  position: sticky;
+  top: clamp(96px, 12vh, 140px);
+  align-self: start;
+}
+
+.principlesTitle {
+  margin: 0;
+  font-size: clamp(42px, 4.167vw, 80px);
+  font-weight: 400;
+  line-height: 1.15;
+  text-transform: capitalize;
+}
+
+.principlesList {
+  display: grid;
+  gap: clamp(20px, 2.55vw, 49px);
+}
+
+.principleCard {
+  min-height: clamp(210px, 15.486vw, 297px);
+  padding: clamp(26px, 2.083vw, 40px) clamp(24px, 2.083vw, 40px);
+  border: 1px solid rgba(255, 255, 255, 0.33);
+  border-radius: 19px;
+  background: #010908;
+}
+
+.principleCard h3 {
+  margin: 0;
+  font-family: var(--font-inter);
+  font-size: clamp(28px, 2.083vw, 40px);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.principleCard p {
+  max-width: 460px;
+  margin: clamp(76px, 6.7vw, 128px) 0 0;
+  color: rgba(255, 255, 255, 0.79);
+  font-family: var(--font-inter);
+  font-size: clamp(16px, 1.042vw, 20px);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.proofSection {
+  background: #fff;
+  color: #1a1a1a;
+}
+
+.testimonialBand {
+  padding: clamp(36px, 4vw, 64px) 0 0;
+}
+
+.logoGridSection {
+  padding: clamp(42px, 5vw, 80px) clamp(20px, 7vw, 160px) clamp(82px, 9vw, 160px);
+  background: #fff;
+}
+
+.logoGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(120px, 1fr));
+  gap: clamp(24px, 1.667vw, 32px) clamp(36px, 3.646vw, 70px);
+  align-items: center;
+  width: min(1510px, 100%);
+  margin: 0 auto;
+}
+
+.logoItem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(96px, 8.75vw, 168px);
+  background: #fff;
+}
+
+.logoItem img {
+  max-width: min(182px, 86%);
+  max-height: 92px;
+  object-fit: contain;
+}
+
+@media (max-width: 1024px) {
+  .principlesInner {
+    grid-template-columns: 1fr;
+  }
+
+  .visionMission {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 42px;
+    min-height: 0;
+    margin-top: clamp(82px, 11vw, 130px);
+  }
+
+  .vision,
+  .mission {
+    position: static;
+    width: 100%;
+    text-align: left;
+  }
+
+  .principlesSticky {
+    position: static;
+  }
+
+  .logoGrid {
+    grid-template-columns: repeat(3, minmax(110px, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .storySection,
+  .principles,
+  .logoGridSection {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .logoGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 22px;
+  }
+
+  .logoItem {
+    min-height: 86px;
+  }
+}

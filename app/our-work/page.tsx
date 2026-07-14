@@ -1,6 +1,7 @@
 "use client";
 
 import DigitalExperienceBanner from "@/app/components/sections/DigitalExperienceBanner";
+import bannerStyles from "@/app/components/sections/digital-experience-banner-tuned.module.css";
 import type { OurWorkPageItem } from "@/app/our-work/our-work-types";
 import Accordion from "../components/sections/Accordion";
 import { useRef, useEffect, useState, useMemo } from "react";
@@ -352,6 +353,7 @@ export default function OurWorkPage() {
       <DigitalExperienceBanner
         title={<>{bannerProps.title}</>}
         description={bannerProps.description || undefined}
+        className={bannerStyles.tunedBanner}
         backgroundImage={
           resolvedBannerBg
             ? {

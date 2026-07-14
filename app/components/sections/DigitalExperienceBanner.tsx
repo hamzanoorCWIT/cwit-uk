@@ -28,8 +28,17 @@ interface DigitalExperienceBannerProps {
     alt: string;
     style?: React.CSSProperties;
   };
+  /**
+   * How the CMS background fills the banner.
+   * - decorative: large offset vector-style (studio pages)
+   * - cover: fill entire banner (full bleed)
+   * - banner-bottom: height matches banner only, anchored to the bottom (blog detail)
+   */
+  backgroundFit?: "decorative" | "cover" | "banner-bottom";
   className?: string;
   minHeight?: string;
+  /** Vertical alignment of title/description block. */
+  contentAlign?: "center" | "bottom";
   /** Desktop/tablet video placement. Default sits lower on the right; `top-right` aligns upper-right, moderately below the top (not flush to the edge). */
   videoPosition?: "default" | "top-right";
 }
@@ -44,8 +53,10 @@ export default function DigitalExperienceBanner({
   videoSrc,
   contactForm,
   backgroundImage,
+  backgroundFit = "decorative",
   className = "",
   minHeight,
+  contentAlign = "center",
   videoPosition = "default",
 }: DigitalExperienceBannerProps) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -158,8 +169,10 @@ export default function DigitalExperienceBanner({
         }
       }
 
-      // Update vector background styles
-      if (vectorRef.current) {
+      // Update vector background styles (skip tuned/blog banner — CSS controls it)
+      const cssOwnsVector =
+        className.includes("tunedBanner") || className.includes("blogBanner");
+      if (vectorRef.current && !cssOwnsVector) {
         if (width >= 1280) {
           // xl (1280px+)
           vectorRef.current.style.width = '1364px';
@@ -247,7 +260,7 @@ export default function DigitalExperienceBanner({
     updateResponsiveStyles();
     window.addEventListener('resize', updateResponsiveStyles);
     return () => window.removeEventListener('resize', updateResponsiveStyles);
-  }, [videoSrc, contactForm, backgroundImage?.src, videoPosition]);
+  }, [videoSrc, contactForm, backgroundImage?.src, videoPosition, className]);
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -563,6 +576,37 @@ export default function DigitalExperienceBanner({
 
       {/* Background Image — only when CMS provides src */}
       {backgroundImage?.src ? (
+        backgroundFit === "banner-bottom" ? (
+          <div
+            className="absolute inset-x-0 bottom-0 top-0 pointer-events-none"
+            style={{ zIndex: 20, ...backgroundImage.style }}
+          >
+            <Image
+              src={backgroundImage.src}
+              alt={backgroundImage.alt || ""}
+              fill
+              className="object-contain object-left-bottom"
+              priority
+              unoptimized
+              sizes="100vw"
+            />
+          </div>
+        ) : backgroundFit === "cover" ? (
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{ zIndex: 20, ...backgroundImage.style }}
+          >
+            <Image
+              src={backgroundImage.src}
+              alt={backgroundImage.alt || ""}
+              fill
+              className="object-cover object-center"
+              priority
+              unoptimized
+              sizes="100vw"
+            />
+          </div>
+        ) : (
         <>
           <div
             ref={vectorRef}
@@ -574,7 +618,9 @@ export default function DigitalExperienceBanner({
               transform: 'rotate(0)',
               top: 'clamp(-300px, -25vh, -200px)',
               left: 'clamp(-200px, -10vw, -100px)',
-              ...backgroundImage?.style || {},
+              ...(className.includes("tunedBanner") || className.includes("blogBanner")
+                ? {}
+                : backgroundImage?.style || {}),
             }}
           >
             <Image
@@ -592,39 +638,47 @@ export default function DigitalExperienceBanner({
             />
           </div>
           <div
-            className="absolute md:hidden pointer-events-none"
+            className="absolute inset-0 md:hidden pointer-events-none"
             style={{
               zIndex: 20,
-              width: '100%',
-              height: 'clamp(400px, 60vh, 600px)',
-              maxHeight: '100vh',
-              top: '0',
-              left: '0',
-              ...backgroundImage?.style || {},
             }}
           >
             <Image
               src={backgroundImage.src}
               alt={backgroundImage.alt || ""}
-              width={1364}
-              height={2200}
-              className="object-cover w-full h-full"
+              fill
+              className="object-cover object-center"
               priority
               unoptimized
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-              }}
+              sizes="100vw"
             />
           </div>
         </>
+        )
       ) : null}
 
       {/* Content - Positioned within the green curved section */}
-      <div ref={contentRef} className="relative z-30 h-full flex items-center pointer-events-none">
-        <div ref={contentWrapperRef} className="max-w-[1400px] w-full h-full min-h-[500px] sm:min-h-[550px] md:min-h-[700px] lg:min-h-[750px] xl:min-h-[724px] flex flex-col md:flex-row items-center justify-start ps-4 pe-4 sm:ps-5 sm:pe-5 md:ps-6 lg:ps-8 xl:ps-30">
-          <div className="ps-2 md:ps-4 lg:ps-12 xl:ps-8 pt-26 sm:pt-20 md:pt-30 lg:pt-50 xl:pt-70 pointer-events-auto w-full max-w-full md:max-xl:mr-20 md:max-xl:pe-10 lg:max-xl:mr-32 lg:max-xl:pe-14 xl:mr-0 xl:pe-0 xl:max-w-[1264px]">
+      <div
+        ref={contentRef}
+        className={`relative z-30 h-full flex pointer-events-none ${
+          contentAlign === "bottom" ? "items-end" : "items-center"
+        }`}
+      >
+        <div
+          ref={contentWrapperRef}
+          className={`max-w-[1400px] w-full h-full min-h-[500px] sm:min-h-[550px] md:min-h-[700px] lg:min-h-[750px] xl:min-h-[724px] flex flex-col md:flex-row justify-start ps-4 pe-4 sm:ps-5 sm:pe-5 md:ps-6 lg:ps-8 xl:ps-30 ${
+            contentAlign === "bottom"
+              ? "items-end pb-6 sm:pb-8 md:pb-10 lg:pb-12"
+              : "items-center"
+          }`}
+        >
+          <div
+            className={`digital-experience-banner-content ps-2 md:ps-4 lg:ps-12 xl:ps-8 pointer-events-auto w-full max-w-full text-left md:max-xl:mr-20 md:max-xl:pe-10 lg:max-xl:mr-32 lg:max-xl:pe-14 xl:mr-0 xl:pe-0 xl:max-w-[1264px] ${
+              contentAlign === "bottom"
+                ? "pt-24 sm:pt-28 md:pt-32 lg:pt-36 xl:pt-40"
+                : "pt-26 sm:pt-20 md:pt-30 lg:pt-50 xl:pt-70"
+            }`}
+          >
             <h1
               ref={headingRef}
               className={`text-[22px] sm:text-[32px] md:text-[50px] lg:text-[65px] xl:text-[80px] font-[300] text-white leading-[1.3] sm:leading-[1.35] md:leading-[1.4] lg:leading-[1.35] xl:leading-[1.3] 2xl:leading-[1.25] mb-3 sm:mb-4 md:mb-5 lg:mb-6 contact-form-heading ${fontClassName || "font-graphik"} ${titleClassName}`}

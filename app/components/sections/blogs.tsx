@@ -346,10 +346,13 @@ export default function Blogs({
           startAutoplay();
 
           // --- Manual drag-to-slide (mouse + touch via Pointer Events) ---
-          let isDragging = false;
-          let hasMoved = false;
+          // Only capture / drag after a real move so card <Link> clicks still navigate.
+          const DRAG_THRESHOLD_PX = 8;
+          let pointerActive = false;
+          let hasDragged = false;
           let dragStartX = 0;
           let trackStartX = 0;
+          let activePointerId: number | null = null;
 
           const snapToNearest = () => {
             const step = getStep();
@@ -371,35 +374,44 @@ export default function Blogs({
           };
 
           const onPointerDown = (e: PointerEvent) => {
-            isDragging = true;
-            hasMoved = false;
+            if (e.pointerType === "mouse" && e.button !== 0) return;
+            pointerActive = true;
+            hasDragged = false;
+            activePointerId = e.pointerId;
             dragStartX = e.clientX;
             stopAutoplay();
             carouselTweenRef.current?.kill();
             trackStartX = (gsap.getProperty(track, "x") as number) || 0;
-            track.style.cursor = "grabbing";
-            track.setPointerCapture?.(e.pointerId);
           };
           const onPointerMove = (e: PointerEvent) => {
-            if (!isDragging) return;
+            if (!pointerActive || e.pointerId !== activePointerId) return;
             const delta = e.clientX - dragStartX;
-            if (Math.abs(delta) > 3) hasMoved = true;
+            if (!hasDragged) {
+              if (Math.abs(delta) < DRAG_THRESHOLD_PX) return;
+              hasDragged = true;
+              track.style.cursor = "grabbing";
+              track.setPointerCapture?.(e.pointerId);
+            }
             gsap.set(track, { x: trackStartX + delta });
           };
           const onPointerUp = (e: PointerEvent) => {
-            if (!isDragging) return;
-            isDragging = false;
-            track.releasePointerCapture?.(e.pointerId);
+            if (!pointerActive || e.pointerId !== activePointerId) return;
+            const didDrag = hasDragged;
+            pointerActive = false;
+            activePointerId = null;
+            if (didDrag) {
+              track.releasePointerCapture?.(e.pointerId);
+              snapToNearest();
+            }
             track.style.cursor = "grab";
-            snapToNearest();
             startAutoplay();
           };
           // Swallow the click that follows a real drag so cards don't navigate.
           const onClickCapture = (e: MouseEvent) => {
-            if (hasMoved) {
+            if (hasDragged) {
               e.preventDefault();
               e.stopPropagation();
-              hasMoved = false;
+              hasDragged = false;
             }
           };
           const onDragStart = (e: Event) => e.preventDefault();
@@ -408,6 +420,7 @@ export default function Blogs({
           track.addEventListener("pointerdown", onPointerDown);
           window.addEventListener("pointermove", onPointerMove);
           window.addEventListener("pointerup", onPointerUp);
+          window.addEventListener("pointercancel", onPointerUp);
           track.addEventListener("click", onClickCapture, true);
           track.addEventListener("dragstart", onDragStart);
 
@@ -415,7 +428,7 @@ export default function Blogs({
           const hoverRoot = cardsRef.current;
           const pauseCarousel = () => stopAutoplay();
           const resumeCarousel = () => {
-            if (!isDragging) startAutoplay();
+            if (!pointerActive) startAutoplay();
           };
           hoverRoot?.addEventListener("mouseenter", pauseCarousel);
           hoverRoot?.addEventListener("mouseleave", resumeCarousel);
@@ -427,6 +440,7 @@ export default function Blogs({
             track.removeEventListener("pointerdown", onPointerDown);
             window.removeEventListener("pointermove", onPointerMove);
             window.removeEventListener("pointerup", onPointerUp);
+            window.removeEventListener("pointercancel", onPointerUp);
             track.removeEventListener("click", onClickCapture, true);
             track.removeEventListener("dragstart", onDragStart);
           };

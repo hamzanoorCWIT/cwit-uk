@@ -83,10 +83,18 @@ const nextConfig: NextConfig = {
     remotePatterns: getImageRemotePatterns(),
   },
   async redirects() {
-    return STUDIO_PAGE_REDIRECTS.map((redirect) => ({
-      ...redirect,
-      permanent: true,
-    }));
+    return [
+      // Yoast/WP habit URL → Next.js App Router sitemap
+      {
+        source: "/sitemap_index.xml",
+        destination: "/sitemap.xml",
+        permanent: true,
+      },
+      ...STUDIO_PAGE_REDIRECTS.map((redirect) => ({
+        ...redirect,
+        permanent: true,
+      })),
+    ];
   },
   async rewrites() {
     const wpSiteUrl =
