@@ -1,5 +1,5 @@
+import CallToActionButton from "@/app/components/ui/CallToActionButton";
 import Image from "next/image";
-import Link from "next/link";
 import headingStyles from "./FigmaHomeSectionTitle.module.css";
 import styles from "./FigmaHomeGetStarted.module.css";
 
@@ -12,10 +12,18 @@ export default function FigmaHomeGetStarted() {
             <h2 id="get-started-title" className={headingStyles.heading}>
               Let&apos;s Build Something That Lasts.
             </h2>
-            <p>Whether you're launching a new brand, modernising an existing platform, or exploring AI for the first time, we're ready to help you take the next step.</p>
-            <Link href="/contact-us" className={styles.cta}>
+            <p>
+              Whether you&apos;re launching a new brand, modernising an existing
+              platform, or exploring AI for the first time, we&apos;re ready to
+              help you take the next step.
+            </p>
+            <CallToActionButton
+              variant="shiny"
+              href="/contact-us"
+              className={`${styles.cta} !w-auto !min-w-[200px] sm:!min-w-[221px] whitespace-nowrap`}
+            >
               Start Your Project
-            </Link>
+            </CallToActionButton>
           </div>
 
           <div className={styles.imageFrame}>
