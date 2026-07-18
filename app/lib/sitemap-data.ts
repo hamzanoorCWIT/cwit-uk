@@ -6,6 +6,7 @@ const EXCLUDED_WP_PAGE_SLUGS = new Set([
   "home",
   "homepage",
   "front-page",
+  "about-us",
   "blogs",
   "blog",
   "our-work",

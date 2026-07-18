@@ -59,7 +59,10 @@ const OurWorkProjectGrid = forwardRef<HTMLElement, OurWorkProjectGridProps>(func
       <div className={styles.grid}>
         {items.map((item, index) => {
           const href = getPortfolioUrl(item.link);
-          const imageSrc = typeof item.image === "string" ? item.image : item.image.src;
+          const imageSrc =
+            typeof item.image === "string"
+              ? item.image.trim()
+              : item.image?.src?.trim() || "";
           const slugKey = item.link?.replace(/^\//, "") || `work-${index}`;
           const categoryLines = getCategoryLines(item.category);
           const descriptionHtml = normalizeDescriptionHtml(item.description ?? "");
@@ -68,15 +71,19 @@ const OurWorkProjectGrid = forwardRef<HTMLElement, OurWorkProjectGridProps>(func
             <article key={slugKey} className={`${styles.projectItem} our-work-project-item`}>
               <Link href={href} className={styles.projectLink}>
                 <div className={`${styles.projectCard} work-card`}>
-                  <Image
-                    src={imageSrc}
-                    alt={item.title}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 760px) calc(100vw - 32px), 47vw"
-                    priority={index < 2}
-                    unoptimized={typeof item.image === "string"}
-                  />
+                  {imageSrc ? (
+                    <Image
+                      src={imageSrc}
+                      alt={item.title}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 760px) calc(100vw - 32px), 47vw"
+                      priority={index < 2}
+                      unoptimized={typeof item.image === "string"}
+                    />
+                  ) : (
+                    <span className={styles.imagePlaceholder} aria-hidden />
+                  )}
                 </div>
                 <div className={styles.projectMeta}>
                   {categoryLines.map((line) => (

@@ -1,64 +1,17 @@
-import type { StudioServiceCard } from "./StudioServiceCards";
 import type { OfferCard } from "./FigmaHomeOffersCarousel";
-import { findStudioPageCard } from "@/app/lib/studio-page-cards";
+import type { OfferModalContent } from "@/app/lib/home-offers-types";
 
-export type OfferModalContent = {
-  bannerTitle: string;
-  bannerSubtitle?: string;
-  bannerDescription: string;
-  backgroundImage?: string;
-  videoSrc?: string;
-  detailCards: StudioServiceCard[];
-};
-
-function stripModalMeta({
-  yearLabel: _yearLabel,
-  industryLabel: _industryLabel,
-  ...card
-}: StudioServiceCard): StudioServiceCard {
-  return card;
+export function getOfferModalContent(
+  card: OfferCard
+): OfferModalContent | null {
+  return card.modalContent ?? null;
 }
 
-export function getOfferModalContent(card: OfferCard): OfferModalContent {
-  const detailCard = findStudioPageCard(card.studio, card.title);
-
-  if (detailCard) {
-    const modalDetailCard = stripModalMeta(detailCard);
-
-    return {
-      bannerTitle: modalDetailCard.title,
-      bannerDescription: modalDetailCard.description || card.description,
-      backgroundImage:
-        typeof modalDetailCard.backgroundImage === "string"
-          ? modalDetailCard.backgroundImage
-          : card.background,
-      detailCards: [modalDetailCard],
-    };
-  }
-
-  return {
-    bannerTitle: card.title,
-    bannerDescription: card.description,
-    backgroundImage: card.background,
-    detailCards: [
-      {
-        title: card.title,
-        description: card.description,
-        industryValue: "Education",
-        ctaText: "Get In Touch",
-        ctaLink: "/contact-us",
-        image: card.art,
-        imageWidth: 820.45,
-        imageHeight: 549.69,
-        contentMaxWidth: 665,
-        backgroundImage: card.background,
-        imagePosition: "right",
-      },
-    ],
-  };
-}
-
-/** Home offer carousel — 2 cards per studio (visuals from services page). */
+/*
+ * Legacy static Home offer content retained for design reference only.
+ * Runtime cards and popup data now come from WordPress.
+ *
+ * Home offer carousel — 2 cards per studio (visuals from services page).
 export const offerColumns: OfferCard[][] = [
   // Digital Experience Studio
   [
@@ -145,3 +98,4 @@ export const offerColumns: OfferCard[][] = [
     },
   ],
 ];
+*/

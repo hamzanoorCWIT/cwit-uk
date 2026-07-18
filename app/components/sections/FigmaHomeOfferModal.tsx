@@ -4,7 +4,7 @@ import { lockPageScroll, unlockPageScroll } from "@/app/lib/scroll-lock";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import StudioServiceCards from "./StudioServiceCards";
-import type { OfferModalContent } from "./figma-home-offers-data";
+import type { OfferModalContent } from "@/app/lib/home-offers-types";
 import styles from "./FigmaHomeOfferModal.module.css";
 
 type FigmaHomeOfferModalProps = {

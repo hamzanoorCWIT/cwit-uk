@@ -116,22 +116,25 @@ function parseJsonLd(raw: string): unknown | null {
   }
 }
 
-function serializeJsonLd(data: unknown): string {
+export function serializeJsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
-export function getJsonLdScriptContent(seo: YoastSeo | null): string | null {
+export function getYoastJsonLdData(seo: YoastSeo | null): unknown | null {
   const raw = seo?.schema?.raw?.trim();
   if (!raw) return null;
 
   const parsed = parseJsonLd(raw);
   if (parsed == null) return null;
 
-  const rewritten = rewriteSchemaUrls(
+  return rewriteSchemaUrls(
     parsed,
     getWordPressSiteUrl(),
     getFrontendSiteUrl()
   );
+}
 
-  return serializeJsonLd(rewritten);
+export function getJsonLdScriptContent(seo: YoastSeo | null): string | null {
+  const data = getYoastJsonLdData(seo);
+  return data == null ? null : serializeJsonLd(data);
 }

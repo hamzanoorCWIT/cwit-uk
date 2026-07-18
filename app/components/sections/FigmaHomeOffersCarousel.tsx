@@ -6,23 +6,14 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import FigmaHomeOfferModal from "./FigmaHomeOfferModal";
 import { getOfferModalContent } from "./figma-home-offers-data";
-import type { StudioPageKey } from "@/app/lib/studio-page-cards";
+import type { HomeOfferCard } from "@/app/lib/home-offers-types";
 import styles from "./FigmaHomeOffers.module.css";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-export type OfferCard = {
-  kind: string;
-  title: string;
-  description: string;
-  art?: string;
-  background?: string;
-  mini?: boolean;
-  /** Studio detail page this card links to for popup content. */
-  studio: StudioPageKey;
-};
+export type OfferCard = HomeOfferCard;
 
 type FigmaHomeOffersCarouselProps = {
   columns: OfferCard[][];
@@ -74,6 +65,7 @@ export default function FigmaHomeOffersCarousel({ columns }: FigmaHomeOffersCaro
   }, [columns]);
 
   const handleCardKeyDown = (event: React.KeyboardEvent<HTMLElement>, card: OfferCard) => {
+    if (!card.modalContent) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       setSelectedCard(card);
@@ -93,10 +85,16 @@ export default function FigmaHomeOffersCarousel({ columns }: FigmaHomeOffersCaro
                   key={`${card.kind}-${card.title}-${cardIndex}`}
                   className={`${styles.offerCard} ${card.mini ? styles.offerCardMini : ""}`}
                   data-kind={card.kind}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`View details for ${card.title}`}
-                  onClick={() => setSelectedCard(card)}
+                  role={card.modalContent ? "button" : undefined}
+                  tabIndex={card.modalContent ? 0 : undefined}
+                  aria-label={
+                    card.modalContent
+                      ? `View details for ${card.title}`
+                      : undefined
+                  }
+                  onClick={
+                    card.modalContent ? () => setSelectedCard(card) : undefined
+                  }
                   onKeyDown={(event) => handleCardKeyDown(event, card)}
                 >
                   {card.background ? (
@@ -121,17 +119,19 @@ export default function FigmaHomeOffersCarousel({ columns }: FigmaHomeOffersCaro
                     <h3>{card.title}</h3>
                     <p>{card.description}</p>
                   </div>
-                  <span className={styles.offerExpand} aria-hidden="true">
-                    <Image
-                      src="/imgs/full-screen.png"
-                      alt=""
-                      width={32}
-                      height={32}
-                      className={styles.offerExpandIcon}
-                      unoptimized
-                      draggable={false}
-                    />
-                  </span>
+                  {card.modalContent ? (
+                    <span className={styles.offerExpand} aria-hidden="true">
+                      <Image
+                        src="/imgs/full-screen.png"
+                        alt=""
+                        width={32}
+                        height={32}
+                        className={styles.offerExpandIcon}
+                        unoptimized
+                        draggable={false}
+                      />
+                    </span>
+                  ) : null}
                 </article>
               ))}
             </div>

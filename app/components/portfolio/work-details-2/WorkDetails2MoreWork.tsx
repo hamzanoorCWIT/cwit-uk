@@ -13,13 +13,13 @@ type WorkDetails2MoreWorkProps = {
 
 function mapToCarouselItems(items: WorkDetailsV2RelatedItem[]): HomeOurWorkItem[] {
   return items
+    .filter((item) => Boolean(item.title?.trim()))
     .map((item) => ({
       title: item.title,
-      description: item.description,
+      description: item.description || undefined,
       image: item.image || "",
       link: item.href,
-    }))
-    .filter((item) => Boolean(item.image));
+    }));
 }
 
 export default function WorkDetails2MoreWork({

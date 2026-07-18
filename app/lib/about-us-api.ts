@@ -1,10 +1,13 @@
 /**
  * WordPress WPGraphQL API for About Us page.
  * ACF group GraphQL name: aboutUsPage
- * (see wordpress/acf-json/acf-export-2026-07-15-about-us.json)
+ * (see wordpress/acf-json/acf-export-2026-07-17-about-us.json)
  */
 
-import { getWordPressGraphqlEndpoint } from "@/app/lib/wordpress-graphql";
+import {
+  getWordPressGraphqlEndpoint,
+  WORDPRESS_REVALIDATE_SECONDS,
+} from "@/app/lib/wordpress-graphql";
 
 export const ABOUT_US_PAGE_URI =
   process.env.NEXT_PUBLIC_ABOUT_US_PAGE_URI?.trim() || "/about-us/";
@@ -46,6 +49,8 @@ export type AboutClientLogoNode = {
   logoName?: string | null;
 } | null;
 
+export type AboutContentSource = "from_home" | "custom";
+
 export type AboutUsPageFields = {
   aboutHeroTitle?: string | null;
   aboutHeroSubtitle?: string | null;
@@ -61,7 +66,9 @@ export type AboutUsPageFields = {
   aboutShowcaseCards?: AboutShowcaseCardNode[] | null;
   aboutPrinciplesTitle?: string | null;
   aboutPrinciples?: AboutPrincipleNode[] | null;
+  aboutTestimonialsSource?: AboutContentSource | string | null;
   aboutTestimonials?: AboutTestimonialNode[] | null;
+  aboutClientLogosSource?: AboutContentSource | string | null;
   aboutClientLogos?: AboutClientLogoNode[] | null;
 };
 
@@ -120,6 +127,7 @@ const ABOUT_US_PAGE_FIELDS = `
     principleTitle
     principleDescription
   }
+  aboutTestimonialsSource
   aboutTestimonials {
     testimonialImage {
       node {
@@ -134,6 +142,7 @@ const ABOUT_US_PAGE_FIELDS = `
     testimonialCompany
     highlightCompany
   }
+  aboutClientLogosSource
   aboutClientLogos {
     logoImage {
       node {
@@ -145,6 +154,11 @@ const ABOUT_US_PAGE_FIELDS = `
     logoName
   }
 `;
+
+const ABOUT_US_PAGE_FIELDS_LEGACY = ABOUT_US_PAGE_FIELDS.replace(
+  /^\s*aboutTestimonialsSource\n/m,
+  ""
+).replace(/^\s*aboutClientLogosSource\n/m, "");
 
 const GET_ABOUT_US_PAGE = `
   query GetAboutUsPage($id: ID!, $idType: PageIdType!) {
@@ -158,6 +172,24 @@ const GET_ABOUT_US_PAGE = `
   }
 `;
 
+const GET_ABOUT_US_PAGE_LEGACY = `
+  query GetAboutUsPageLegacy($id: ID!, $idType: PageIdType!) {
+    page(id: $id, idType: $idType) {
+      title
+      slug
+      aboutUsPage {
+        ${ABOUT_US_PAGE_FIELDS_LEGACY}
+      }
+    }
+  }
+`;
+
+function isMissingSourceFieldError(errors?: Array<{ message: string }>): boolean {
+  return (errors ?? []).some((e) =>
+    /aboutTestimonialsSource|aboutClientLogosSource/i.test(String(e?.message || ""))
+  );
+}
+
 async function fetchAboutUsPageById(
   id: string,
   idType: "URI" | "SLUG" | "DATABASE_ID"
@@ -169,7 +201,7 @@ async function fetchAboutUsPageById(
 
   const res = await fetch(endpoint, {
     method: "POST",
-    cache: "no-store",
+    next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       query: GET_ABOUT_US_PAGE,
@@ -181,7 +213,30 @@ async function fetchAboutUsPageById(
     throw new Error(`About Us GraphQL request failed with status ${res.status}`);
   }
 
-  return (await res.json()) as GraphQLAboutUsResponse;
+  const json = (await res.json()) as GraphQLAboutUsResponse;
+  if (json.data?.page?.aboutUsPage && !isMissingSourceFieldError(json.errors)) {
+    return json;
+  }
+
+  if (!isMissingSourceFieldError(json.errors)) {
+    return json;
+  }
+
+  const legacyRes = await fetch(endpoint, {
+    method: "POST",
+    next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      query: GET_ABOUT_US_PAGE_LEGACY,
+      variables: { id, idType },
+    }),
+  });
+
+  if (!legacyRes.ok) {
+    return json;
+  }
+
+  return (await legacyRes.json()) as GraphQLAboutUsResponse;
 }
 
 /** Try URI, then slug `about-us`. */

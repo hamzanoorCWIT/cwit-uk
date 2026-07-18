@@ -13,13 +13,13 @@ import {
   fetchSeoByPageId,
   type YoastSeo,
 } from "@/app/lib/home-seo-api";
-import { getJsonLdScriptContent, yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
+import { yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
 import { getFrontendSiteUrl } from "@/app/lib/seo-url";
+import { buildDynamicAeoJsonLd } from "@/app/lib/aeo-schema";
 
 const BLOGS_FRONTEND_PATH = "/blogs/";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 3600;
 
 function applyBlogsSeoFallbacks(seo: YoastSeo | null): YoastSeo | null {
   if (!seo) return null;
@@ -37,7 +37,8 @@ async function fetchBlogsPageSeo(): Promise<YoastSeo | null> {
   try {
     const seo = await fetchSeoByPageId(BLOGS_POSTS_PAGE_DATABASE_ID);
     return applyBlogsSeoFallbacks(seo);
-  } catch {
+  } catch (error) {
+    console.error("[blogs] Failed to fetch Yoast SEO:", error);
     return null;
   }
 }
@@ -52,13 +53,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BlogPage() {
-  let jsonLd: string | null = null;
-  try {
-    const seo = await fetchBlogsPageSeo();
-    jsonLd = getJsonLdScriptContent(seo);
-  } catch {
-    jsonLd = null;
-  }
+  const seo = await fetchBlogsPageSeo();
+  const jsonLd = buildDynamicAeoJsonLd({
+    seo,
+    path: BLOGS_FRONTEND_PATH,
+    pageTitle: "Blogs",
+  });
 
   let blogPageData = null;
   let allPosts: Array<BlogPostNode | null> = [];
@@ -70,7 +70,8 @@ export default async function BlogPage() {
     ]);
     blogPageData = pageRes.data?.page?.blogPage ?? null;
     allPosts = postsRes.data?.posts?.nodes ?? [];
-  } catch {
+  } catch (error) {
+    console.error("[blogs] Failed to fetch listing content:", error);
     blogPageData = null;
     allPosts = [];
   }

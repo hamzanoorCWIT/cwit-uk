@@ -1,18 +1,26 @@
 /**
  * Normalizes About Us page ACF/GraphQL data for section components.
  * CMS-only — no static fallback content.
+ * Testimonials / Client Logos can Use from Home or Custom (About Us toggle).
  */
 
 import type { SliderCard } from "@/app/components/ui/HorizontalScrollSlider";
 import type {
   AboutClientLogoNode,
+  AboutContentSource,
   AboutPrincipleNode,
   AboutShowcaseCardNode,
   AboutTestimonialNode,
   AboutUsPageFields,
   AcfImageNode,
 } from "@/app/lib/about-us-api";
-import type { HomeClientLogo, HomeTestimonialItem } from "@/app/lib/home-normalize";
+import type { HomePageFields } from "@/app/lib/home-api";
+import {
+  normalizeHomeTestimonials,
+  normalizeOurClients,
+  type HomeClientLogo,
+  type HomeTestimonialItem,
+} from "@/app/lib/home-normalize";
 import { resolveImageUrl } from "@/app/lib/wp-media-url";
 
 function resolveMediaUrl(raw: AcfImageNode | unknown): string | undefined {
@@ -33,6 +41,17 @@ function imageAlt(raw: AcfImageNode | unknown, fallback: string): string {
   if (!raw || typeof raw !== "object") return fallback;
   const alt = (raw as { node?: { altText?: string | null } }).node?.altText?.trim();
   return alt || fallback;
+}
+
+/** Default = from_home so Home content mirrors on About when unset. */
+export function resolveAboutContentSource(
+  value: AboutContentSource | string | null | undefined
+): AboutContentSource {
+  const normalized = String(value ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, "_");
+  return normalized === "custom" ? "custom" : "from_home";
 }
 
 export type AboutPrincipleItem = {
@@ -142,9 +161,25 @@ function mapClientLogos(raw: AboutClientLogoNode[] | null | undefined): HomeClie
     .filter((item): item is HomeClientLogo => item != null);
 }
 
-export function normalizeAboutUsPage(fields: AboutUsPageFields | null): AboutUsNormalized {
+export function normalizeAboutUsPage(
+  fields: AboutUsPageFields | null,
+  homeFields: HomePageFields | null = null
+): AboutUsNormalized {
   const heroBgSrc = resolveMediaUrl(fields?.aboutHeroBackgroundImage)?.trim();
   const logoSrc = resolveMediaUrl(fields?.aboutShowcaseLogoImage)?.trim();
+
+  const testimonialsSource = resolveAboutContentSource(fields?.aboutTestimonialsSource);
+  const clientLogosSource = resolveAboutContentSource(fields?.aboutClientLogosSource);
+
+  const testimonials =
+    testimonialsSource === "from_home"
+      ? normalizeHomeTestimonials(homeFields).testimonials
+      : mapTestimonials(fields?.aboutTestimonials);
+
+  const clientLogos =
+    clientLogosSource === "from_home"
+      ? normalizeOurClients(homeFields).logos
+      : mapClientLogos(fields?.aboutClientLogos);
 
   return {
     hero: {
@@ -178,7 +213,7 @@ export function normalizeAboutUsPage(fields: AboutUsPageFields | null): AboutUsN
       title: fields?.aboutPrinciplesTitle?.trim() || undefined,
       items: mapPrinciples(fields?.aboutPrinciples),
     },
-    testimonials: mapTestimonials(fields?.aboutTestimonials),
-    clientLogos: mapClientLogos(fields?.aboutClientLogos),
+    testimonials,
+    clientLogos,
   };
 }

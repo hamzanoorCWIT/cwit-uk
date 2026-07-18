@@ -13,6 +13,7 @@ export const revalidate = 3600;
 /** Public Next.js routes that should always appear in the sitemap. */
 const STATIC_PATHS: Array<{ path: string; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]; priority: number }> = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
+  { path: "/about-us", changeFrequency: "monthly", priority: 0.8 },
   { path: "/services", changeFrequency: "weekly", priority: 0.9 },
   { path: STUDIO_ROUTES.digitalExperience, changeFrequency: "monthly", priority: 0.8 },
   { path: STUDIO_ROUTES.applicationDevelopment, changeFrequency: "monthly", priority: 0.8 },
@@ -21,16 +22,16 @@ const STATIC_PATHS: Array<{ path: string; changeFrequency: MetadataRoute.Sitemap
   { path: "/our-work", changeFrequency: "weekly", priority: 0.9 },
   { path: "/blogs", changeFrequency: "daily", priority: 0.8 },
   { path: "/contact-us", changeFrequency: "monthly", priority: 0.7 },
-  { path: "/ecommerce-app", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/logo-app", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/marketing-app", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/mobile-app", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/next-js", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/salesforce", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/security-app", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/seo-app", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/ui-ux-app", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/web-app", changeFrequency: "monthly", priority: 0.6 },
+  // { path: "/ecommerce-app", changeFrequency: "monthly", priority: 0.6 },
+  // { path: "/logo-app", changeFrequency: "monthly", priority: 0.6 },
+  // { path: "/marketing-app", changeFrequency: "monthly", priority: 0.6 },
+  // { path: "/mobile-app", changeFrequency: "monthly", priority: 0.6 },
+  // { path: "/next-js", changeFrequency: "monthly", priority: 0.6 },
+  // { path: "/salesforce", changeFrequency: "monthly", priority: 0.6 },
+  // { path: "/security-app", changeFrequency: "monthly", priority: 0.6 },
+  // { path: "/seo-app", changeFrequency: "monthly", priority: 0.6 },
+  // { path: "/ui-ux-app", changeFrequency: "monthly", priority: 0.6 },
+  // { path: "/web-app", changeFrequency: "monthly", priority: 0.6 },
 ];
 
 function absoluteUrl(base: string, path: string): string {

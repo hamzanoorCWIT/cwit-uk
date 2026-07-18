@@ -6,7 +6,11 @@
  * - `bannerVideoUrl` — preferred over Media `bannerVideo` when set (CDN / Cloudflare Stream MP4)
  */
 
-import { getWordPressGraphqlEndpoint } from "@/app/lib/wordpress-graphql";
+import { cache } from "react";
+import {
+  getWordPressGraphqlEndpoint,
+  WORDPRESS_REVALIDATE_SECONDS,
+} from "@/app/lib/wordpress-graphql";
 import { resolveImageUrl, toProxiedWordPressUploadUrl, pickDirectVideoFileUrl } from "@/app/lib/wp-media-url";
 
 export { getWpOrigin, resolveImageUrl, toProxiedWordPressUploadUrl, pickDirectVideoFileUrl } from "@/app/lib/wp-media-url";
@@ -166,7 +170,7 @@ export function resolveMediaVideoUrl(raw: unknown): string | undefined {
 // -----------------------------------------------------------------------------
 
 /** WPGraphQL fields on PortfolioDetailsPortfolioDetails (nested: portfolioDetails.portfolioDetails). */
-export const PORTFOLIO_DETAILS_INNER_FIELDS = `
+const PORTFOLIO_DETAILS_INNER_FIELDS_BASE = `
   description
   overviewHeadline
   overviewHighlight
@@ -281,18 +285,44 @@ export const PORTFOLIO_DETAILS_INNER_FIELDS = `
   }
   contactHeadingSub
   contactHeadingMain
-  relatedWorkItems {
-    relatedWorkTitle
-    relatedWorkDescription
-    relatedWorkLink
-    relatedWorkImage {
-      node {
-        sourceUrl
-        altText
-        mediaItemUrl
+`;
+
+const RELATED_WORK_ITEMS_CONNECTION = `
+  relatedWorkItems(first: 20) {
+    nodes {
+      ... on Portfolio {
+        databaseId
+        slug
+        title
+        portfolioDetails {
+          listingCard {
+            portfolioSubtitle
+            portfolioTitle
+            portfolioDescription
+            portfolioImage {
+              node {
+                sourceUrl
+                mediaItemUrl
+                altText
+              }
+            }
+          }
+        }
       }
     }
   }
+`;
+
+/** More Work Items Section inside Work Details group (Work Details v2 tab). */
+const MORE_WORK_ITEMS_SECTION = `
+  moreWorkItemsSection {
+    ${RELATED_WORK_ITEMS_CONNECTION}
+  }
+`;
+
+export const PORTFOLIO_DETAILS_INNER_FIELDS = `
+${PORTFOLIO_DETAILS_INNER_FIELDS_BASE.trimEnd()}
+${MORE_WORK_ITEMS_SECTION}
 `;
 
 export const PORTFOLIO_DETAILS_NESTED = `
@@ -303,8 +333,29 @@ export const PORTFOLIO_DETAILS_NESTED = `
   }
 `;
 
+/** Portfolio detail query without More Work selection (used if CMS still has legacy field). */
+export const PORTFOLIO_DETAILS_NESTED_NO_RELATED = `
+  portfolioDetails {
+    portfolioDetails {
+      ${PORTFOLIO_DETAILS_INNER_FIELDS_BASE}
+    }
+  }
+`;
+
 export const PORTFOLIO_DETAILS_NESTED_MINIMAL = `
   portfolioDetails {
+    listingCard {
+      portfolioSubtitle
+      portfolioTitle
+      portfolioDescription
+      portfolioImage {
+        node {
+          sourceUrl
+          mediaItemUrl
+          altText
+        }
+      }
+    }
     portfolioDetails {
       backgroundImage {
         node {
@@ -317,6 +368,136 @@ export const PORTFOLIO_DETAILS_NESTED_MINIMAL = `
     }
   }
 `;
+
+/** Fallback when CMS has listing fields flat on nested portfolioDetails (no listingCard group). */
+export const PORTFOLIO_DETAILS_NESTED_MINIMAL_FLAT_LISTING = `
+  portfolioDetails {
+    portfolioDetails {
+      portfolioSubtitle
+      portfolioTitle
+      portfolioDescription
+      portfolioImage {
+        node {
+          sourceUrl
+          mediaItemUrl
+          altText
+        }
+      }
+      backgroundImage {
+        node {
+          sourceUrl
+          altText
+          mediaItemUrl
+        }
+      }
+      industryTitle
+    }
+  }
+`;
+
+const RELATED_WORK_ITEMS_CONNECTION_FLAT_LISTING = `
+  relatedWorkItems(first: 20) {
+    nodes {
+      ... on Portfolio {
+        databaseId
+        slug
+        title
+        portfolioDetails {
+          portfolioDetails {
+            portfolioSubtitle
+            portfolioTitle
+            portfolioDescription
+            portfolioImage {
+              node {
+                sourceUrl
+                mediaItemUrl
+                altText
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+const MORE_WORK_ITEMS_SECTION_FLAT = `
+  moreWorkItemsSection {
+    ${RELATED_WORK_ITEMS_CONNECTION_FLAT_LISTING}
+  }
+`;
+
+const PORTFOLIO_DETAILS_NESTED_FLAT_RELATED = `
+  portfolioDetails {
+    portfolioDetails {
+      ${PORTFOLIO_DETAILS_INNER_FIELDS_BASE.trimEnd()}
+      ${MORE_WORK_ITEMS_SECTION_FLAT}
+    }
+  }
+`;
+
+export type PortfolioListingCardFields = {
+  portfolioSubtitle?: string | null;
+  portfolioTitle?: string | null;
+  portfolioDescription?: string | null;
+  portfolioImage?: {
+    node?: {
+      sourceUrl?: string | null;
+      mediaItemUrl?: string | null;
+      altText?: string | null;
+    } | null;
+  } | null;
+};
+
+/** Portfolio Details → Listing Card tab (GraphQL: portfolioDetails.listingCard). */
+export function extractPortfolioListingCard(
+  source: { portfolioDetails?: unknown } | null | undefined
+): PortfolioListingCardFields | null {
+  const raw = source?.portfolioDetails;
+  if (!raw || typeof raw !== "object") return null;
+  const pd = raw as Record<string, unknown>;
+  const listingCard = pd.listingCard;
+  if (listingCard && typeof listingCard === "object") {
+    return listingCard as PortfolioListingCardFields;
+  }
+  // Fallback if Listing Card fields were synced flat onto the nested group
+  const nested = pd.portfolioDetails;
+  if (nested && typeof nested === "object") {
+    const n = nested as Record<string, unknown>;
+    if (
+      "portfolioSubtitle" in n ||
+      "portfolioTitle" in n ||
+      "portfolioDescription" in n ||
+      "portfolioImage" in n
+    ) {
+      return nested as PortfolioListingCardFields;
+    }
+  }
+  if (
+    "portfolioSubtitle" in pd ||
+    "portfolioTitle" in pd ||
+    "portfolioDescription" in pd ||
+    "portfolioImage" in pd
+  ) {
+    return pd as PortfolioListingCardFields;
+  }
+  return null;
+}
+
+export function getListingCardImageUrl(
+  listingCard: PortfolioListingCardFields | null | undefined
+): string | undefined {
+  const node = listingCard?.portfolioImage?.node;
+  const url = node?.sourceUrl?.trim() || node?.mediaItemUrl?.trim();
+  return url ? resolveImageUrl(url) ?? url : undefined;
+}
+
+/** Require Portfolio → Listing Card image; do not fall back to hero/background defaults. */
+export function hasFilledPortfolioListingCard(
+  listingCard: PortfolioListingCardFields | null | undefined
+): boolean {
+  return Boolean(getListingCardImageUrl(listingCard));
+}
 
 export type PortfolioDetailsFields = {
   title?: string | null;
@@ -394,12 +575,37 @@ export type PortfolioDetailsFields = {
   } | null> | null;
   contactHeadingSub?: string | null;
   contactHeadingMain?: string | null;
-  relatedWorkItems?: Array<{
-    relatedWorkTitle?: string | null;
-    relatedWorkDescription?: string | null;
-    relatedWorkLink?: string | null;
-    relatedWorkImage?: { node?: { sourceUrl?: string | null; mediaItemUrl?: string | null; altText?: string | null } } | null;
-  } | null> | null;
+  relatedWorkItems?:
+    | Array<{
+        databaseId?: number | null;
+        slug?: string | null;
+        title?: string | null;
+        portfolioDetails?: {
+          listingCard?: PortfolioListingCardFields | null;
+        } | null;
+        /** Legacy repeater shape (pre relationship field). */
+        relatedWorkTitle?: string | null;
+        relatedWorkDescription?: string | null;
+        relatedWorkLink?: string | null;
+        relatedWorkImage?: {
+          node?: {
+            sourceUrl?: string | null;
+            mediaItemUrl?: string | null;
+            altText?: string | null;
+          } | null;
+        } | null;
+      } | null>
+    | {
+        nodes?: Array<{
+          databaseId?: number | null;
+          slug?: string | null;
+          title?: string | null;
+          portfolioDetails?: {
+            listingCard?: PortfolioListingCardFields | null;
+          } | null;
+        } | null> | null;
+      }
+    | null;
   relatedWorkCtaVariant?: string | string[] | null;
   relatedWorkShowCta?: boolean | null;
   relatedWorkUseNewDesign?: boolean | null;
@@ -431,10 +637,64 @@ export function extractPortfolioDetails(
 
 export function withFlattenedPortfolioDetails<T extends { portfolioDetails?: unknown }>(
   item: T
-): T & { portfolioDetails: PortfolioDetailsFields | null } {
+): T & {
+  portfolioDetails: (PortfolioDetailsFields & {
+    listingCard?: PortfolioListingCardFields | null;
+    relatedWorkItems?: PortfolioDetailsFields["relatedWorkItems"];
+    moreWorkItemsSection?: {
+      relatedWorkItems?: PortfolioDetailsFields["relatedWorkItems"];
+    } | null;
+  }) | null;
+} {
+  const flattened = extractPortfolioDetails(item);
+  // Must keep Listing Card: flatten only unwraps nested work-details fields.
+  const listingCard = extractPortfolioListingCard(item);
+
+  const rawRoot = item?.portfolioDetails;
+  const root =
+    rawRoot && typeof rawRoot === "object"
+      ? (rawRoot as Record<string, unknown>)
+      : null;
+
+  // moreWorkItemsSection may live on nested Work Details group or (legacy) root.
+  const nested =
+    root?.portfolioDetails && typeof root.portfolioDetails === "object"
+      ? (root.portfolioDetails as Record<string, unknown>)
+      : null;
+  const moreFromNested =
+    nested?.moreWorkItemsSection && typeof nested.moreWorkItemsSection === "object"
+      ? (nested.moreWorkItemsSection as {
+          relatedWorkItems?: PortfolioDetailsFields["relatedWorkItems"];
+        })
+      : null;
+  const moreFromRoot =
+    root?.moreWorkItemsSection && typeof root.moreWorkItemsSection === "object"
+      ? (root.moreWorkItemsSection as {
+          relatedWorkItems?: PortfolioDetailsFields["relatedWorkItems"];
+        })
+      : null;
+  const moreSection = moreFromNested ?? moreFromRoot;
+
+  const relatedWorkItems =
+    moreSection?.relatedWorkItems ??
+    (flattened as PortfolioDetailsFields | null)?.relatedWorkItems ??
+    null;
+
+  if (!flattened && !listingCard && !relatedWorkItems && !moreSection) {
+    return {
+      ...item,
+      portfolioDetails: null,
+    };
+  }
+
   return {
     ...item,
-    portfolioDetails: extractPortfolioDetails(item),
+    portfolioDetails: {
+      ...(flattened ?? {}),
+      ...(listingCard ? { listingCard } : {}),
+      ...(relatedWorkItems ? { relatedWorkItems } : {}),
+      ...(moreSection ? { moreWorkItemsSection: moreSection } : {}),
+    },
   };
 }
 
@@ -726,6 +986,7 @@ export type PortfoliosList = {
         } | null> | null;
       } | null;
       portfolioDetails?: {
+        listingCard?: PortfolioListingCardFields | null;
         backgroundImage?: { node?: { sourceUrl?: string; altText?: string | null } } | null;
         heroBackgroundImage?: { node?: { sourceUrl?: string; altText?: string | null } } | null;
       } | null;
@@ -743,6 +1004,7 @@ export type PortfoliosWithTagsList = {
       portfolioTags?: { nodes?: Array<{ slug?: string | null } | null> } | null;
       portfolioCategories?: { nodes?: Array<{ slug?: string | null } | null> } | null;
       portfolioDetails?: {
+        listingCard?: PortfolioListingCardFields | null;
         backgroundImage?: { node?: { sourceUrl?: string; altText?: string | null } } | null;
         heroBackgroundImage?: { node?: { sourceUrl?: string; altText?: string | null } } | null;
       } | null;
@@ -765,6 +1027,31 @@ export const GET_PORTFOLIO_BY_SLUG = `
   }
 `;
 
+const GET_PORTFOLIO_BY_SLUG_FLAT_RELATED = `
+  query GetPortfolioBySlugFlatRelated($slug: ID!) {
+    portfolio(id: $slug, idType: SLUG) {
+      title
+      slug
+      uri
+      ${PORTFOLIO_DETAILS_NESTED_FLAT_RELATED}
+    }
+  }
+`;
+
+const GET_PORTFOLIO_BY_SLUG_NO_RELATED = `
+  query GetPortfolioBySlugNoRelated($slug: ID!) {
+    portfolio(id: $slug, idType: SLUG) {
+      title
+      slug
+      uri
+      ${PORTFOLIO_DETAILS_NESTED_NO_RELATED}
+    }
+  }
+`;
+
+function graphqlErrorsMention(errors: Array<{ message: string }> | undefined, pattern: RegExp): boolean {
+  return (errors ?? []).some((error) => pattern.test(String(error?.message || "")));
+}
 // -----------------------------------------------------------------------------
 // Types (Our Work listing)
 // -----------------------------------------------------------------------------
@@ -883,38 +1170,43 @@ export async function fetchOurWorkListingPage(): Promise<
   const urisToTry = ["/our-work/", "our-work", "/our-work"];
   let lastRes: GraphQLResponse<OurWorkListingPage> = { data: undefined, errors: undefined };
   for (const uri of urisToTry) {
-    const res = await fetch(getWordPressGraphqlEndpoint(), {
-      method: "POST",
-      cache: "no-store",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        query: GET_OUR_WORK_LISTING_PAGE,
-        variables: { uri },
-      }),
-    });
-    const json = await res.json();
-    lastRes = json as GraphQLResponse<OurWorkListingPage>;
-    if (json.errors?.length) {
-      const hasUnknownOverridesField = json.errors.some((e: { message?: string }) =>
-        String(e?.message || "").includes('Cannot query field "ourWorkPerPortfolioOverrides"')
+    const run = async (query: string) => {
+      const res = await fetch(getWordPressGraphqlEndpoint(), {
+        method: "POST",
+        next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query,
+          variables: { uri },
+        }),
+      });
+      return (await res.json()) as GraphQLResponse<OurWorkListingPage>;
+    };
+
+    let query = GET_OUR_WORK_LISTING_PAGE;
+    let json = await run(query);
+    lastRes = json;
+
+    if (graphqlErrorsMention(json.errors, /ourWorkPerPortfolioOverrides/i)) {
+      query = GET_OUR_WORK_LISTING_PAGE_LEGACY;
+      json = await run(query);
+      lastRes = json;
+    }
+
+    if (graphqlErrorsMention(json.errors, /listingCard/i)) {
+      json = await run(
+        query.replace(
+          PORTFOLIO_DETAILS_NESTED_MINIMAL,
+          PORTFOLIO_DETAILS_NESTED_MINIMAL_FLAT_LISTING
+        )
       );
-      if (hasUnknownOverridesField) {
-        const legacyRes = await fetch(getWordPressGraphqlEndpoint(), {
-          method: "POST",
-          cache: "no-store",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            query: GET_OUR_WORK_LISTING_PAGE_LEGACY,
-            variables: { uri },
-          }),
-        });
-        const legacyJson = (await legacyRes.json()) as GraphQLResponse<OurWorkListingPage>;
-        lastRes = legacyJson;
-        if (legacyJson.data?.page) return legacyJson;
-      }
+      lastRes = json;
+    }
+
+    if (json.errors?.length && !json.data?.page) {
       continue;
     }
-    if (json.data?.page) return json as GraphQLResponse<OurWorkListingPage>;
+    if (json.data?.page) return json;
   }
   return lastRes;
 }
@@ -922,13 +1214,24 @@ export async function fetchOurWorkListingPage(): Promise<
 export async function fetchPortfoliosList(): Promise<
   GraphQLResponse<PortfoliosList>
 > {
-  const res = await fetch(getWordPressGraphqlEndpoint(), {
-    method: "POST",
-    cache: "no-store",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query: GET_PORTFOLIOS_LIST }),
-  });
-  const json = (await res.json()) as GraphQLResponse<PortfoliosList>;
+  const run = async (query: string) => {
+    const res = await fetch(getWordPressGraphqlEndpoint(), {
+      method: "POST",
+      next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query }),
+    });
+    return (await res.json()) as GraphQLResponse<PortfoliosList>;
+  };
+
+  let json = await run(GET_PORTFOLIOS_LIST);
+  if (graphqlErrorsMention(json.errors, /listingCard/i)) {
+    const flatQuery = GET_PORTFOLIOS_LIST.replace(
+      PORTFOLIO_DETAILS_NESTED_MINIMAL,
+      PORTFOLIO_DETAILS_NESTED_MINIMAL_FLAT_LISTING
+    );
+    json = await run(flatQuery);
+  }
 
   if (json.data?.portfolios?.nodes?.length) {
     json.data.portfolios.nodes = json.data.portfolios.nodes.map((node) =>
@@ -950,7 +1253,7 @@ export async function fetchFeaturedPortfoliosList(): Promise<
   try {
     const res = await fetch(getWordPressGraphqlEndpoint(), {
       method: "POST",
-      cache: "no-store",
+      next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query: GET_PORTFOLIOS_WITH_TAGS }),
     });
@@ -976,20 +1279,38 @@ export async function fetchFeaturedPortfoliosList(): Promise<
   }
 }
 
-export async function fetchPortfolioBySlug(
-  slug: string
-): Promise<GraphQLResponse<PortfolioBySlug>> {
+export const fetchPortfolioBySlug = cache(
+  async (slug: string): Promise<GraphQLResponse<PortfolioBySlug>> => {
   const normalizedSlug = slug.replace(/^\/+|\/+$/g, "") || slug;
-  const res = await fetch(getWordPressGraphqlEndpoint(), {
-    method: "POST",
-    cache: "no-store",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      query: GET_PORTFOLIO_BY_SLUG,
-      variables: { slug: normalizedSlug },
-    }),
-  });
-  const json = (await res.json()) as GraphQLResponse<PortfolioBySlug>;
+
+  const runQuery = async (query: string) => {
+    const res = await fetch(getWordPressGraphqlEndpoint(), {
+      method: "POST",
+      next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query,
+        variables: { slug: normalizedSlug },
+      }),
+    });
+    return (await res.json()) as GraphQLResponse<PortfolioBySlug>;
+  };
+
+  let json = await runQuery(GET_PORTFOLIO_BY_SLUG);
+
+  // listingCard / moreWorkItemsSection / relatedWorkItems shape mismatch after ACF import.
+  if (
+    !json.data?.portfolio ||
+    graphqlErrorsMention(json.errors, /listingCard|relatedWorkItems|moreWorkItemsSection/i)
+  ) {
+    json = await runQuery(GET_PORTFOLIO_BY_SLUG_FLAT_RELATED);
+  }
+  if (
+    !json.data?.portfolio ||
+    graphqlErrorsMention(json.errors, /listingCard|relatedWorkItems|moreWorkItemsSection/i)
+  ) {
+    json = await runQuery(GET_PORTFOLIO_BY_SLUG_NO_RELATED);
+  }
 
   if (json.errors?.length && !json.data?.portfolio) {
     console.error(
@@ -1002,5 +1323,6 @@ export async function fetchPortfolioBySlug(
     json.data.portfolio = withFlattenedPortfolioDetails(json.data.portfolio);
   }
 
-  return json;
-}
+    return json;
+  }
+);

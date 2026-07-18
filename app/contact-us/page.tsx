@@ -5,8 +5,9 @@ import ContactForm from "../components/ui/ContactForm";
 import GoogleMapSection from "../components/sections/GoogleMapSection";
 import JsonLdScript from "@/app/components/seo/JsonLdScript";
 import { fetchDefaultContactPage, getContactPageFields, CONTACT_PAGE_URI } from "@/app/lib/contact-api";
-import { fetchSeoByUri } from "@/app/lib/home-seo-api";
-import { getJsonLdScriptContent, yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
+import { fetchSeoByUri, type YoastSeo } from "@/app/lib/home-seo-api";
+import { yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
+import { buildDynamicAeoJsonLd } from "@/app/lib/aeo-schema";
 import {
   buildContactFormFields,
   DEFAULT_CONTACT_SUBMIT_BUTTON_TEXT,
@@ -16,8 +17,7 @@ import {
 } from "@/app/lib/contact-form-config";
 import { resolveImageUrl } from "@/app/lib/our-work-api";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
@@ -29,12 +29,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactUsPage() {
-  let jsonLd: string | null = null;
+  let seo: YoastSeo | null = null;
   try {
-    const seo = await fetchSeoByUri(CONTACT_PAGE_URI);
-    jsonLd = getJsonLdScriptContent(seo);
-  } catch {
-    jsonLd = null;
+    seo = await fetchSeoByUri(CONTACT_PAGE_URI);
+  } catch (error) {
+    console.error("[contact-us] Failed to fetch Yoast SEO:", error);
+    seo = null;
   }
 
   let fields = null;
@@ -63,6 +63,12 @@ export default async function ContactUsPage() {
         content: item.faqContent || "",
       }))
     : undefined;
+  const jsonLd = buildDynamicAeoJsonLd({
+    seo,
+    path: "/contact-us/",
+    pageTitle: bannerTitle || "Contact Us",
+    faqs: accordionItems,
+  });
 
   const locations = fields?.contactMapLocations?.length
     ? fields.contactMapLocations

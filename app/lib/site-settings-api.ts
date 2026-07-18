@@ -1,5 +1,9 @@
+import { cache } from "react";
 import { resolveImageUrl, toProxiedWordPressUploadUrl } from "@/app/lib/our-work-api";
-import { getWordPressGraphqlEndpoint } from "@/app/lib/wordpress-graphql";
+import {
+  getWordPressGraphqlEndpoint,
+  WORDPRESS_REVALIDATE_SECONDS,
+} from "@/app/lib/wordpress-graphql";
 
 const SITE_SETTINGS_FIELDS_FRAGMENT = `
   headerLogo {
@@ -425,7 +429,7 @@ async function fetchFooterSocialLinks(): Promise<FooterSocialLink[]> {
     try {
       const res = await fetch(getWordPressGraphqlEndpoint(), {
         method: "POST",
-        cache: "no-store",
+        next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query }),
       });
@@ -530,7 +534,7 @@ function normalizeSettings(fields: SiteSettingsFields | null | undefined): SiteS
   };
 }
 
-export async function fetchSiteSettings(): Promise<SiteSettings> {
+export const fetchSiteSettings = cache(async (): Promise<SiteSettings> => {
   const empty = createEmptySiteSettings();
   const socialLinks = await fetchFooterSocialLinks();
 
@@ -545,7 +549,7 @@ export async function fetchSiteSettings(): Promise<SiteSettings> {
   try {
     const nestedRes = await fetch(getWordPressGraphqlEndpoint(), {
       method: "POST",
-      cache: "no-store",
+      next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query: GET_SITE_SETTINGS_NESTED }),
     });
@@ -562,7 +566,7 @@ export async function fetchSiteSettings(): Promise<SiteSettings> {
 
     const flatRes = await fetch(getWordPressGraphqlEndpoint(), {
       method: "POST",
-      cache: "no-store",
+      next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query: GET_SITE_SETTINGS_FLAT }),
     });
@@ -581,4 +585,4 @@ export async function fetchSiteSettings(): Promise<SiteSettings> {
   } catch {
     return withSocialLinks(empty);
   }
-}
+});
