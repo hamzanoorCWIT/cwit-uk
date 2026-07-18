@@ -4,12 +4,12 @@ import HeroBanner from "@/app/components/ui/HeroBanner";
 import JsonLdScript from "@/app/components/seo/JsonLdScript";
 import { fetchPortfolioBySlug } from "@/app/lib/our-work-api";
 import { fetchWpPageBySlug } from "@/app/lib/wp-page-api";
-import { fetchSeoByUri } from "@/app/lib/home-seo-api";
-import { getJsonLdScriptContent, yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
+import { fetchSeoByUri, type YoastSeo } from "@/app/lib/home-seo-api";
+import { yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
+import { buildDynamicAeoJsonLd } from "@/app/lib/aeo-schema";
 import { sanitizeCmsHtml } from "@/app/lib/sanitize-cms-html";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 3600;
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -29,7 +29,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   try {
     const seo = await fetchSeoByUri(slugNorm);
     return yoastSeoToMetadata(seo);
-  } catch {
+  } catch (error) {
+    console.error(`[${slugNorm}] Failed to generate Yoast metadata:`, error);
     return { title: page.title?.trim() || undefined };
   }
 }
@@ -43,16 +44,25 @@ export default async function RootSlugPage({ params }: PageProps) {
 
   const wpPage = await fetchWpPageBySlug(slugNorm);
   if (wpPage) {
-    let jsonLd: string | null = null;
+    let seo: YoastSeo | null = null;
     try {
-      const seo = await fetchSeoByUri(slugNorm);
-      jsonLd = getJsonLdScriptContent(seo);
-    } catch {
-      jsonLd = null;
+      seo = await fetchSeoByUri(slugNorm);
+    } catch (error) {
+      console.error(`[${slugNorm}] Failed to fetch Yoast SEO graph:`, error);
+      seo = null;
     }
 
     const title = wpPage.title?.trim() || slugNorm;
     const contentHtml = wpPage.content?.trim();
+    const jsonLd = buildDynamicAeoJsonLd({
+      seo,
+      path: `/${slugNorm}/`,
+      pageTitle: title,
+      breadcrumbs: [
+        { name: "Home", path: "/" },
+        { name: title, path: `/${slugNorm}/` },
+      ],
+    });
 
     return (
       <main className="min-h-screen relative bg-black">

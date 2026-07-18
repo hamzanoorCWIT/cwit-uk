@@ -14,7 +14,10 @@
  */
 
 import { BLOG_POST_LISTING_CARD_GQL, type BlogPostNode } from "@/app/lib/blog-api";
-import { getWordPressGraphqlEndpoint } from "@/app/lib/wordpress-graphql";
+import {
+  getWordPressGraphqlEndpoint,
+  WORDPRESS_REVALIDATE_SECONDS,
+} from "@/app/lib/wordpress-graphql";
 
 const HOME_SELECTED_BLOG_POST_FIELDS = `
               databaseId
@@ -180,6 +183,18 @@ const HOME_PAGE_FIELDS_FRAGMENT = `
           }
         }
         portfolioDetails {
+          listingCard {
+            portfolioSubtitle
+            portfolioTitle
+            portfolioDescription
+            portfolioImage {
+              node {
+                sourceUrl
+                mediaItemUrl
+                altText
+              }
+            }
+          }
           portfolioDetails {
             backgroundImage {
               node {
@@ -212,6 +227,62 @@ const HOME_PAGE_FIELDS_FRAGMENT = `
         sourceUrl
         altText
       }
+    }
+  }
+  homeOffersHeading
+  homeOffersDescription
+  homeOffersCtaText
+  homeOffersCtaLink
+  homeOffersSource
+  homeServiceOfferColumns {
+    columnLabel
+    offerCards {
+      serviceCard
+      cardKind
+      isMini
+    }
+  }
+  homeOfferColumns {
+    columnLabel
+    offerCards {
+      cardKind
+      isMini
+      customTitle
+      customDescription
+      customArt {
+        node {
+          sourceUrl
+          mediaItemUrl
+          altText
+        }
+      }
+      customBackground {
+        node {
+          sourceUrl
+          mediaItemUrl
+          altText
+        }
+      }
+      customPopupEnabled
+      popupTitle
+      popupDescription
+      popupImage {
+        node {
+          sourceUrl
+          mediaItemUrl
+          altText
+        }
+      }
+      popupBackground {
+        node {
+          sourceUrl
+          mediaItemUrl
+          altText
+        }
+      }
+      popupCtaText
+      popupCtaLink
+      popupImagePosition
     }
   }
   blogsSectionTitle
@@ -354,6 +425,18 @@ const HOME_PAGE_FIELDS_FRAGMENT_LEGACY = `
           }
         }
         portfolioDetails {
+          listingCard {
+            portfolioSubtitle
+            portfolioTitle
+            portfolioDescription
+            portfolioImage {
+              node {
+                sourceUrl
+                mediaItemUrl
+                altText
+              }
+            }
+          }
           portfolioDetails {
             backgroundImage {
               node {
@@ -587,6 +670,18 @@ export const GET_HOME_PAGE_BY_URI = `
                 }
               }
               portfolioDetails {
+                listingCard {
+                  portfolioSubtitle
+                  portfolioTitle
+                  portfolioDescription
+                  portfolioImage {
+                    node {
+                      sourceUrl
+                      mediaItemUrl
+                      altText
+                    }
+                  }
+                },
                 portfolioDetails {
                   backgroundImage {
                     node {
@@ -774,6 +869,18 @@ const GET_HOME_PAGE_BY_URI_LEGACY = `
                 }
               }
               portfolioDetails {
+                listingCard {
+                  portfolioSubtitle
+                  portfolioTitle
+                  portfolioDescription
+                  portfolioImage {
+                    node {
+                      sourceUrl
+                      mediaItemUrl
+                      altText
+                    }
+                  }
+                },
                 portfolioDetails {
                   backgroundImage {
                     node {
@@ -995,6 +1102,18 @@ const GET_HOME_PAGE_BY_URI_WITH_SELECTED_BLOGS = `
                 }
               }
               portfolioDetails {
+                listingCard {
+                  portfolioSubtitle
+                  portfolioTitle
+                  portfolioDescription
+                  portfolioImage {
+                    node {
+                      sourceUrl
+                      mediaItemUrl
+                      altText
+                    }
+                  }
+                },
                 portfolioDetails {
                   backgroundImage {
                     node {
@@ -1113,6 +1232,18 @@ const GET_HOME_PAGE_CWIT = `
                   }
                 }
                 portfolioDetails {
+                  listingCard {
+                    portfolioSubtitle
+                    portfolioTitle
+                    portfolioDescription
+                    portfolioImage {
+                      node {
+                        sourceUrl
+                        mediaItemUrl
+                        altText
+                      }
+                    }
+                  },
                   portfolioDetails {
                     backgroundImage {
                       node {
@@ -1711,6 +1842,24 @@ export type HomeFeaturedPortfolio = {
     portfolioListingCards?: Array<HomePortfolioListingCard | null> | null;
   } | null;
   portfolioDetails?: {
+    listingCard?: {
+      portfolioSubtitle?: string | null;
+      portfolioTitle?: string | null;
+      portfolioDescription?: string | null;
+      portfolioImage?: {
+        node?: {
+          sourceUrl?: string | null;
+          mediaItemUrl?: string | null;
+          altText?: string | null;
+        } | null;
+      } | null;
+    } | null;
+    portfolioDetails?: {
+      backgroundImage?: {
+        node?: { sourceUrl?: string; mediaItemUrl?: string } | null;
+      } | null;
+      industryTitle?: string | null;
+    } | null;
     backgroundImage?: { node?: { sourceUrl?: string } } | null;
     heroBackgroundImage?: { node?: { sourceUrl?: string } } | null;
   } | null;
@@ -1735,6 +1884,47 @@ type HomePortfolioPostConnection = {
     title?: string | null;
   } | null> | null;
 } | null;
+
+type HomeOfferImage = {
+  node?: {
+    sourceUrl?: string | null;
+    mediaItemUrl?: string | null;
+    altText?: string | null;
+  } | null;
+};
+
+export type HomeOfferCardConfig = {
+  cardKind?: string | string[] | null;
+  isMini?: boolean | null;
+  customTitle?: string | null;
+  customDescription?: string | null;
+  customArt?: HomeOfferImage | null;
+  customBackground?: HomeOfferImage | null;
+  customPopupEnabled?: boolean | null;
+  popupTitle?: string | null;
+  popupDescription?: string | null;
+  popupImage?: HomeOfferImage | null;
+  popupBackground?: HomeOfferImage | null;
+  popupCtaText?: string | null;
+  popupCtaLink?: string | null;
+  popupImagePosition?: string | string[] | null;
+};
+
+export type HomeServiceOfferCardConfig = {
+  serviceCard?: string | string[] | null;
+  cardKind?: string | string[] | null;
+  isMini?: boolean | null;
+};
+
+export type HomeServiceOfferColumnConfig = {
+  columnLabel?: string | null;
+  offerCards?: Array<HomeServiceOfferCardConfig | null> | null;
+};
+
+export type HomeOfferColumnConfig = {
+  columnLabel?: string | null;
+  offerCards?: Array<HomeOfferCardConfig | null> | null;
+};
 
 export type HomePageFields = {
   homeHeroSection?: HomeHeroSection | null;
@@ -1786,6 +1976,13 @@ export type HomePageFields = {
     highlightCompany?: boolean | null;
     testimonialImage?: { node?: { sourceUrl?: string; altText?: string | null } } | null;
   } | null> | null;
+  homeOffersHeading?: string | null;
+  homeOffersDescription?: string | null;
+  homeOffersCtaText?: string | null;
+  homeOffersCtaLink?: string | null;
+  homeOffersSource?: string | string[] | null;
+  homeServiceOfferColumns?: Array<HomeServiceOfferColumnConfig | null> | null;
+  homeOfferColumns?: Array<HomeOfferColumnConfig | null> | null;
   blogsSectionTitle?: string | null;
   /** Selected blogs from Home Page > Blogs Section (relationship, unlimited). */
   homeFeaturedBlogPosts?: {
@@ -2172,7 +2369,7 @@ export async function fetchHomePageByUri(
     logHomeDebug("Trying GetHomePageByUri (with homeFeaturedBlogPosts)", { requestedUri: u, normalizedUri });
     const res = await fetch(getWordPressGraphqlEndpoint(), {
       method: "POST",
-      cache: "no-store",
+      next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         query: GET_HOME_PAGE_BY_URI,
@@ -2198,7 +2395,7 @@ export async function fetchHomePageByUri(
       logHomeDebug("Retrying GetHomePageByUri with legacy homeBlogsSelectedPosts field", { normalizedUri });
       const legacyBlogRes = await fetch(getWordPressGraphqlEndpoint(), {
         method: "POST",
-        cache: "no-store",
+        next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           query: GET_HOME_PAGE_BY_URI_WITH_LEGACY_BLOG_FIELD,
@@ -2218,7 +2415,7 @@ export async function fetchHomePageByUri(
     logHomeDebug("Trying GetHomePageByUri (legacy, no selected blogs field)", { requestedUri: u, normalizedUri });
     const resLegacy = await fetch(getWordPressGraphqlEndpoint(), {
       method: "POST",
-      cache: "no-store",
+      next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         query: GET_HOME_PAGE_BY_URI_LEGACY,
@@ -2238,7 +2435,7 @@ export async function fetchHomePageByUri(
     logHomeDebug("Trying GetHomePageByUri (with page-level homeBlogsSectionOverrides)", { requestedUri: u, normalizedUri });
     const resWithBlogs = await fetch(getWordPressGraphqlEndpoint(), {
       method: "POST",
-      cache: "no-store",
+      next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         query: GET_HOME_PAGE_BY_URI_WITH_SELECTED_BLOGS,
@@ -2258,7 +2455,7 @@ export async function fetchHomePageByUri(
     logHomeDebug("Trying CWIT home fetch by URI", { requestedUri: u, normalizedUri });
     const cwitRes = await fetch(getWordPressGraphqlEndpoint(), {
       method: "POST",
-      cache: "no-store",
+      next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         query: GET_HOME_PAGE_CWIT,
@@ -2304,7 +2501,7 @@ export async function fetchHomePageByUri(
     });
     const res = await fetch(getWordPressGraphqlEndpoint(), {
       method: "POST",
-      cache: "no-store",
+      next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         query,
@@ -2326,6 +2523,8 @@ export async function fetchHomePageByUri(
           m.includes('showcaseDescription') ||
           m.includes('clientLogos') ||
           m.includes('homeTestimonials') ||
+          m.includes('homeOffers') ||
+          m.includes('homeOfferColumns') ||
           m.includes('featuredImage') ||
           m.includes('categories')
         );
@@ -2333,7 +2532,7 @@ export async function fetchHomePageByUri(
       if (shouldRetryLegacy) {
         const legacyRes = await fetch(getWordPressGraphqlEndpoint(), {
           method: "POST",
-          cache: "no-store",
+          next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             query: GET_HOME_PAGE_LEGACY,
@@ -2372,7 +2571,7 @@ export async function fetchHomePageByUri(
 export async function fetchHomePageById(id: number | string): Promise<GraphQLHomeResponse> {
   const res = await fetch(getWordPressGraphqlEndpoint(), {
     method: "POST",
-    cache: "no-store",
+    next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       query: GET_HOME_PAGE_BY_ID,
@@ -2397,7 +2596,7 @@ export async function fetchHomePageById(id: number | string): Promise<GraphQLHom
     if (shouldRetryLegacy) {
       const legacyRes = await fetch(getWordPressGraphqlEndpoint(), {
         method: "POST",
-        cache: "no-store",
+        next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           query: GET_HOME_PAGE_BY_ID_LEGACY,

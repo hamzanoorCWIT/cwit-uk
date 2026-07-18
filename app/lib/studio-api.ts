@@ -6,17 +6,49 @@
  * - `bannerVideoUrl` — preferred over Media `bannerVideo` when set
  */
 
-import { extractPortfolioDetails, resolveImageUrl, resolveMediaVideoUrl } from "@/app/lib/our-work-api";
+import {
+  extractPortfolioListingCard,
+  getListingCardImageUrl,
+  resolveImageUrl,
+  resolveMediaVideoUrl,
+} from "@/app/lib/our-work-api";
 import { portfolioDetailPath } from "@/app/lib/portfolio-url";
-import { getWordPressGraphqlEndpoint } from "@/app/lib/wordpress-graphql";
+import {
+  getWordPressGraphqlEndpoint,
+  WORDPRESS_REVALIDATE_SECONDS,
+} from "@/app/lib/wordpress-graphql";
+import type { StudioServiceCard } from "@/app/components/sections/StudioServiceCards";
 
 // -----------------------------------------------------------------------------
 // GraphQL Query
 // -----------------------------------------------------------------------------
 
+const STUDIO_FEATURED_PORTFOLIO_FIELDS = `
+  ... on Portfolio {
+    databaseId
+    title
+    slug
+    portfolioDetails {
+      listingCard {
+        portfolioSubtitle
+        portfolioTitle
+        portfolioDescription
+        portfolioImage {
+          node {
+            sourceUrl
+            mediaItemUrl
+            altText
+          }
+        }
+      }
+    }
+  }
+`;
+
 const STUDIO_PAGE_FIELDS_FRAGMENT = `
   studioBanner {
     bannerTitle
+    bannerSubtitle
     bannerDescription
     bannerVideo {
       node {
@@ -35,107 +67,53 @@ const STUDIO_PAGE_FIELDS_FRAGMENT = `
       }
     }
   }
-  studioCarouselCards {
-    title
-    subtitle
-    description
-    marketInfo
-    backgroundColor
-    textColor
-  }
-  studioIntroParagraphs {
-    paragraph
-  }
-  studioFullBackgroundImage {
-    node {
-      sourceUrl
-      altText
-    }
-  }
-  studioServiceDetails {
+  studioServiceCards {
+    serviceKey
+    yearLabel
     title
     description
-    bulletPoints {
-      text
-    }
+    industryLabel
+    industryValue
+    ctaText
+    ctaLink
     image {
       node {
         sourceUrl
+        mediaItemUrl
         altText
       }
     }
-    video {
+    backgroundImage {
       node {
-        mediaItemUrl
         sourceUrl
+        mediaItemUrl
+        altText
       }
     }
-    buttonText
-    buttonLink
+    overlayImage {
+      node {
+        sourceUrl
+        mediaItemUrl
+        altText
+      }
+    }
+    imageWidth
+    imageHeight
+    contentMaxWidth
+    imagePosition
+    imageVAlign
+    contentVAlign
+    imageFit
+    gradient
+    borderColor
+    overlayImageWidth
+    overlayImageHeight
+    imageClassName
   }
   studioOurWorkTitle
-  studioPortfolioPerPortfolioItems {
-    portfolioPost {
-      nodes {
-        ... on Portfolio {
-          databaseId
-          slug
-          title
-        }
-      }
-    }
-    sectionSubtitle
-    sectionTitle
-    sectionDescription
-    portfolioSubtitle
-    portfolioTitle
-    portfolioDescription
-    portfolioImage {
-      node {
-        sourceUrl
-        mediaItemUrl
-      }
-    }
-    portfolioCards {
-      cardSubtitle
-      cardTitle
-      cardDescription
-      cardImage {
-        node {
-          sourceUrl
-          mediaItemUrl
-        }
-      }
-    }
-  }
   studioFeaturedPortfolios(first: 100) {
     nodes {
-      ... on Portfolio {
-        databaseId
-        title
-        slug
-        featuredImage {
-          node {
-            sourceUrl
-          }
-        }
-        portfolioDetails {
-          portfolioDetails {
-            backgroundImage {
-              node {
-                sourceUrl
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-  studioShowClients
-  studioClientsLogo {
-    node {
-      sourceUrl
-      altText
+      ${STUDIO_FEATURED_PORTFOLIO_FIELDS}
     }
   }
   studioAccordionTitle
@@ -145,6 +123,10 @@ const STUDIO_PAGE_FIELDS_FRAGMENT = `
   }
 `;
 
+const STUDIO_PAGE_FIELDS_FRAGMENT_WITHOUT_SERVICE_KEY =
+  STUDIO_PAGE_FIELDS_FRAGMENT.replace("\n    serviceKey", "");
+
+/** Legacy fields if CMS not yet re-imported with studioServiceCards / listingCard. */
 const STUDIO_PAGE_FIELDS_FRAGMENT_LEGACY = `
   studioBanner {
     bannerTitle
@@ -166,23 +148,6 @@ const STUDIO_PAGE_FIELDS_FRAGMENT_LEGACY = `
       }
     }
   }
-  studioCarouselCards {
-    title
-    subtitle
-    description
-    marketInfo
-    backgroundColor
-    textColor
-  }
-  studioIntroParagraphs {
-    paragraph
-  }
-  studioFullBackgroundImage {
-    node {
-      sourceUrl
-      altText
-    }
-  }
   studioServiceDetails {
     title
     description
@@ -217,6 +182,18 @@ const STUDIO_PAGE_FIELDS_FRAGMENT_LEGACY = `
           }
         }
         portfolioDetails {
+          listingCard {
+            portfolioSubtitle
+            portfolioTitle
+            portfolioDescription
+            portfolioImage {
+              node {
+                sourceUrl
+                mediaItemUrl
+                altText
+              }
+            }
+          }
           portfolioDetails {
             backgroundImage {
               node {
@@ -226,13 +203,6 @@ const STUDIO_PAGE_FIELDS_FRAGMENT_LEGACY = `
           }
         }
       }
-    }
-  }
-  studioShowClients
-  studioClientsLogo {
-    node {
-      sourceUrl
-      altText
     }
   }
   studioAccordionTitle
@@ -249,6 +219,18 @@ export const GET_STUDIO_PAGE = `
       slug
       studioPage {
         ${STUDIO_PAGE_FIELDS_FRAGMENT}
+      }
+    }
+  }
+`;
+
+const GET_STUDIO_PAGE_WITHOUT_SERVICE_KEY = `
+  query GetStudioPageWithoutServiceKey($id: ID!) {
+    page(id: $id, idType: DATABASE_ID) {
+      title
+      slug
+      studioPage {
+        ${STUDIO_PAGE_FIELDS_FRAGMENT_WITHOUT_SERVICE_KEY}
       }
     }
   }
@@ -272,6 +254,7 @@ export const GET_STUDIO_PAGE_LEGACY = `
 
 export type StudioBanner = {
   bannerTitle?: string | null;
+  bannerSubtitle?: string | null;
   bannerDescription?: string | null;
   /** Media library upload (MediaItem) or plain URL string when ACF return format is URL. */
   bannerVideo?:
@@ -292,23 +275,48 @@ export function resolveStudioBannerVideoUrl(
   );
 }
 
-export type StudioCarouselCard = {
-  title?: string | null;
-  subtitle?: string | null;
-  description?: string | null;
-  marketInfo?: string | null;
-  backgroundColor?: string | null;
-  textColor?: string | null;
-};
-
-export type StudioServiceDetail = {
+export type StudioServiceCardNode = {
+  serviceKey?: string | null;
+  yearLabel?: string | null;
   title?: string | null;
   description?: string | null;
-  bulletPoints?: Array<{ text?: string | null } | null> | null;
-  image?: { node?: { sourceUrl?: string; mediaItemUrl?: string; altText?: string | null } } | null;
-  video?: { node?: { mediaItemUrl?: string; sourceUrl?: string } } | null;
-  buttonText?: string | null;
-  buttonLink?: string | null;
+  industryLabel?: string | null;
+  industryValue?: string | null;
+  ctaText?: string | null;
+  ctaLink?: string | null;
+  image?: {
+    node?: {
+      sourceUrl?: string | null;
+      mediaItemUrl?: string | null;
+      altText?: string | null;
+    } | null;
+  } | null;
+  backgroundImage?: {
+    node?: {
+      sourceUrl?: string | null;
+      mediaItemUrl?: string | null;
+      altText?: string | null;
+    } | null;
+  } | null;
+  overlayImage?: {
+    node?: {
+      sourceUrl?: string | null;
+      mediaItemUrl?: string | null;
+      altText?: string | null;
+    } | null;
+  } | null;
+  imageWidth?: string | null;
+  imageHeight?: string | null;
+  contentMaxWidth?: string | null;
+  imagePosition?: string | string[] | null;
+  imageVAlign?: string | string[] | null;
+  contentVAlign?: string | string[] | null;
+  imageFit?: string | string[] | null;
+  gradient?: string | null;
+  borderColor?: string | null;
+  overlayImageWidth?: string | null;
+  overlayImageHeight?: string | null;
+  imageClassName?: string | null;
 };
 
 export type StudioFeaturedPortfolio = {
@@ -319,43 +327,6 @@ export type StudioFeaturedPortfolio = {
   portfolioDetails?: unknown;
 };
 
-export type StudioPortfolioListingCard = {
-  cardSubtitle?: string | null;
-  cardTitle?: string | null;
-  cardDescription?: string | null;
-  cardImage?: {
-    node?: {
-      sourceUrl?: string | null;
-      mediaItemUrl?: string | null;
-    } | null;
-  } | null;
-};
-
-export type StudioPortfolioPostConnection = {
-  nodes?: Array<{
-    databaseId?: number | null;
-    slug?: string | null;
-    title?: string | null;
-  } | null> | null;
-};
-
-export type StudioPerPortfolioOverride = {
-  portfolioPost?: number | string | StudioPortfolioPostConnection | null;
-  sectionSubtitle?: string | null;
-  sectionTitle?: string | null;
-  sectionDescription?: string | null;
-  portfolioSubtitle?: string | null;
-  portfolioTitle?: string | null;
-  portfolioDescription?: string | null;
-  portfolioImage?: {
-    node?: {
-      sourceUrl?: string | null;
-      mediaItemUrl?: string | null;
-    } | null;
-  } | null;
-  portfolioCards?: Array<StudioPortfolioListingCard | null> | null;
-};
-
 export type StudioAccordionItem = {
   faqTitle?: string | null;
   faqContent?: string | null;
@@ -363,15 +334,19 @@ export type StudioAccordionItem = {
 
 export type StudioPageFields = {
   studioBanner?: StudioBanner | null;
-  studioCarouselCards?: StudioCarouselCard[] | null;
-  studioIntroParagraphs?: Array<{ paragraph?: string | null } | null> | null;
-  studioFullBackgroundImage?: { node?: { sourceUrl?: string; altText?: string | null } } | null;
-  studioServiceDetails?: StudioServiceDetail[] | null;
+  studioServiceCards?: StudioServiceCardNode[] | null;
+  /** Legacy repeater (pre Service Cards redesign). */
+  studioServiceDetails?: Array<{
+    title?: string | null;
+    description?: string | null;
+    bulletPoints?: Array<{ text?: string | null } | null> | null;
+    image?: { node?: { sourceUrl?: string; mediaItemUrl?: string; altText?: string | null } } | null;
+    video?: { node?: { mediaItemUrl?: string; sourceUrl?: string } } | null;
+    buttonText?: string | null;
+    buttonLink?: string | null;
+  } | null> | null;
   studioOurWorkTitle?: string | null;
-  studioPortfolioPerPortfolioItems?: Array<StudioPerPortfolioOverride | null> | null;
   studioFeaturedPortfolios?: { nodes?: (StudioFeaturedPortfolio | null)[] } | null;
-  studioShowClients?: boolean | null;
-  studioClientsLogo?: { node?: { sourceUrl?: string; altText?: string | null } } | null;
   studioAccordionTitle?: string | null;
   studioAccordionItems?: StudioAccordionItem[] | null;
 };
@@ -392,33 +367,33 @@ export type GraphQLStudioResponse = {
 // -----------------------------------------------------------------------------
 
 export async function fetchStudioPage(id: number | string): Promise<GraphQLStudioResponse> {
-  const res = await fetch(getWordPressGraphqlEndpoint(), {
-    method: "POST",
-    cache: "no-store",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      query: GET_STUDIO_PAGE,
-      variables: { id: String(id) },
-    }),
-  });
-  const json = (await res.json()) as GraphQLStudioResponse;
-  const hasUnknownOverridesField = json.errors?.some((e) =>
-    String(e?.message || "").includes('Cannot query field "studioPortfolioPerPortfolioItems"')
+  const run = async (query: string): Promise<GraphQLStudioResponse> => {
+    const res = await fetch(getWordPressGraphqlEndpoint(), {
+      method: "POST",
+      next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query,
+        variables: { id: String(id) },
+      }),
+    });
+    return (await res.json()) as GraphQLStudioResponse;
+  };
+
+  let json = await run(GET_STUDIO_PAGE);
+  if (json.errors?.some((error) => /serviceKey/i.test(error.message))) {
+    json = await run(GET_STUDIO_PAGE_WITHOUT_SERVICE_KEY);
+  }
+  const needsLegacy = json.errors?.some((e) =>
+    /studioServiceCards|bannerSubtitle|listingCard|studioPortfolioPerPortfolioItems/i.test(
+      String(e?.message || "")
+    )
   );
-  if (!hasUnknownOverridesField) {
+  if (!needsLegacy) {
     return json;
   }
 
-  const legacyRes = await fetch(getWordPressGraphqlEndpoint(), {
-    method: "POST",
-    cache: "no-store",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      query: GET_STUDIO_PAGE_LEGACY,
-      variables: { id: String(id) },
-    }),
-  });
-  return (await legacyRes.json()) as GraphQLStudioResponse;
+  return run(GET_STUDIO_PAGE_LEGACY);
 }
 
 /** Extract studioPage fields from response */
@@ -434,96 +409,166 @@ type StudioWorkItem = {
   link?: string;
 };
 
-function normalizeId(value: unknown): string | undefined {
-  if (value == null) return undefined;
-  if (typeof value === "number") return String(value);
-  if (typeof value === "string") {
-    const raw = value.trim();
-    if (!raw) return undefined;
-    if (/^\d+$/.test(raw)) return raw;
-    const digits = raw.match(/(\d+)/g);
-    return digits?.length ? digits[digits.length - 1] : raw;
-  }
-  if (typeof value !== "object") return undefined;
-  const o = value as Record<string, unknown>;
-  return (
-    normalizeId(o.databaseId) ||
-    normalizeId(o.postId) ||
-    normalizeId(o.id) ||
-    normalizeId(o.value) ||
-    normalizeId(o.node) ||
-    (Array.isArray(o.nodes) ? normalizeId(o.nodes[0]) : undefined) ||
-    (Array.isArray(o.edges) ? normalizeId((o.edges[0] as { node?: unknown } | undefined)?.node) : undefined)
-  );
-}
-
-function getOverridePortfolioId(override: StudioPerPortfolioOverride | null | undefined): string | undefined {
-  if (!override) return undefined;
-  return normalizeId(override.portfolioPost);
-}
-
 function getMediaUrl(
   media:
-    | { node?: { sourceUrl?: string | null; mediaItemUrl?: string | null } | null }
+    | { node?: { sourceUrl?: string | null; mediaItemUrl?: string | null; altText?: string | null } | null }
     | null
     | undefined
 ): string | undefined {
   return resolveImageUrl(media?.node?.sourceUrl ?? media?.node?.mediaItemUrl ?? undefined) ?? undefined;
 }
 
-export function getStudioOurWorkTitle(fields: StudioPageFields | null): string | undefined {
-  const overrides = (fields?.studioPortfolioPerPortfolioItems ?? []).filter(Boolean) as StudioPerPortfolioOverride[];
-  const sectionTitle = overrides.find((item) => item?.sectionTitle?.trim())?.sectionTitle?.trim();
-  return sectionTitle || fields?.studioOurWorkTitle?.trim() || undefined;
+function pickSelectValue(value: string | string[] | null | undefined): string | undefined {
+  if (Array.isArray(value)) {
+    const first = value.find((v) => typeof v === "string" && v.trim());
+    return first?.trim() || undefined;
+  }
+  return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
 
+function parseCssLength(value: string | null | undefined): number | string | undefined {
+  const trimmed = value?.trim();
+  if (!trimmed) return undefined;
+  if (/^\d+(\.\d+)?$/.test(trimmed)) return Number(trimmed);
+  return trimmed;
+}
+
+export function getStudioOurWorkTitle(fields: StudioPageFields | null): string | undefined {
+  return fields?.studioOurWorkTitle?.trim() || undefined;
+}
+
+/**
+ * Selected portfolios only → Portfolio Listing Card content.
+ * Empty selection → [] (Our Work section hidden).
+ */
 export function buildStudioOurWorkItems(fields: StudioPageFields | null): StudioWorkItem[] {
-  const selected = (fields?.studioFeaturedPortfolios?.nodes ?? []).filter(Boolean) as StudioFeaturedPortfolio[];
+  const selected = (fields?.studioFeaturedPortfolios?.nodes ?? []).filter(
+    Boolean
+  ) as StudioFeaturedPortfolio[];
   if (!selected.length) return [];
 
-  const overrides = (fields?.studioPortfolioPerPortfolioItems ?? []).filter(Boolean) as StudioPerPortfolioOverride[];
-  const items: StudioWorkItem[] = [];
+  return selected
+    .map((portfolio) => {
+      const listingCard = extractPortfolioListingCard(portfolio);
+      const title =
+        listingCard?.portfolioTitle?.trim() || portfolio.title?.trim() || "";
+      if (!title) return null;
 
-  selected.forEach((portfolio) => {
-    const selectedId = normalizeId(portfolio.databaseId);
-    const matchedOverride = selectedId
-      ? overrides.find((override) => getOverridePortfolioId(override) === selectedId) ?? null
-      : null;
+      const image = getListingCardImageUrl(listingCard) || "";
+      const category = listingCard?.portfolioSubtitle?.trim() || undefined;
+      const description = listingCard?.portfolioDescription?.trim() || "";
+      const link = portfolioDetailPath(portfolio.slug);
 
-    const baseTitle = portfolio.title?.trim() || "";
-    const baseImage =
-      resolveImageUrl(extractPortfolioDetails(portfolio)?.backgroundImage?.node?.sourceUrl) ||
-      resolveImageUrl(portfolio.featuredImage?.node?.sourceUrl) ||
-      "";
-    const link = portfolioDetailPath(portfolio.slug);
+      return {
+        title,
+        description,
+        image,
+        ...(category ? { category } : {}),
+        ...(link ? { link } : {}),
+      };
+    })
+    .filter((item): item is StudioWorkItem => item != null);
+}
 
-    const mainCategory = matchedOverride?.portfolioSubtitle?.trim() || undefined;
-    const mainTitle = matchedOverride?.portfolioTitle?.trim() || baseTitle;
-    const mainDescription = matchedOverride?.portfolioDescription?.trim() || "";
-    const mainImage = getMediaUrl(matchedOverride?.portfolioImage) || baseImage;
+/**
+ * Map CMS Service Cards to StudioServiceCards UI.
+ * Empty CMS → returns [] (section hidden).
+ */
+export function buildStudioServiceCards(
+  fields: StudioPageFields | null
+): StudioServiceCard[] {
+  const rows = (fields?.studioServiceCards ?? []).filter(Boolean) as StudioServiceCardNode[];
+  if (!rows.length) return [];
 
-    const overrideCards = (matchedOverride?.portfolioCards ?? []).filter(Boolean) as StudioPortfolioListingCard[];
-    if (overrideCards.length > 0) {
-      overrideCards.forEach((card) => {
-        items.push({
-          category: card.cardSubtitle?.trim() || mainCategory,
-          title: card.cardTitle?.trim() || mainTitle,
-          description: card.cardDescription?.trim() || mainDescription,
-          image: getMediaUrl(card.cardImage) || mainImage,
-          link,
-        });
-      });
-      return;
-    }
+  return rows
+    .map((row) => {
+      const title = row.title?.trim() || "";
+      if (!title) return null;
 
-    items.push({
-      category: mainCategory,
-      title: mainTitle,
-      description: mainDescription,
-      image: mainImage,
-      link,
-    });
+      const image = getMediaUrl(row.image);
+      const backgroundImage = getMediaUrl(row.backgroundImage);
+      const overlayImage = getMediaUrl(row.overlayImage);
+      const imagePosition = pickSelectValue(row.imagePosition);
+      const imageVAlign = pickSelectValue(row.imageVAlign);
+      const contentVAlign = pickSelectValue(row.contentVAlign);
+      const imageFit = pickSelectValue(row.imageFit);
+
+      const card: StudioServiceCard = {
+        title,
+        ...(row.yearLabel?.trim() ? { yearLabel: row.yearLabel.trim() } : {}),
+        ...(row.description?.trim() ? { description: row.description.trim() } : {}),
+        ...(row.industryLabel?.trim() ? { industryLabel: row.industryLabel.trim() } : {}),
+        ...(row.industryValue?.trim() ? { industryValue: row.industryValue.trim() } : {}),
+        ...(row.ctaText?.trim() ? { ctaText: row.ctaText.trim() } : {}),
+        ...(row.ctaLink?.trim() ? { ctaLink: row.ctaLink.trim() } : {}),
+        ...(image ? { image, imageAlt: row.image?.node?.altText?.trim() || title } : {}),
+        ...(backgroundImage ? { backgroundImage } : {}),
+        ...(overlayImage ? { overlayImage } : {}),
+        ...(parseCssLength(row.imageWidth) != null
+          ? { imageWidth: parseCssLength(row.imageWidth) }
+          : {}),
+        ...(parseCssLength(row.imageHeight) != null
+          ? { imageHeight: parseCssLength(row.imageHeight) }
+          : {}),
+        ...(parseCssLength(row.contentMaxWidth) != null
+          ? { contentMaxWidth: parseCssLength(row.contentMaxWidth) }
+          : {}),
+        ...(parseCssLength(row.overlayImageWidth) != null
+          ? { overlayImageWidth: parseCssLength(row.overlayImageWidth) }
+          : {}),
+        ...(parseCssLength(row.overlayImageHeight) != null
+          ? { overlayImageHeight: parseCssLength(row.overlayImageHeight) }
+          : {}),
+        ...(imagePosition === "left" || imagePosition === "right"
+          ? { imagePosition }
+          : {}),
+        ...(imageVAlign === "bottom" || imageVAlign === "center"
+          ? { imageVAlign }
+          : {}),
+        ...(contentVAlign === "center" || contentVAlign === "top"
+          ? { contentVAlign }
+          : {}),
+        ...(imageFit === "cover" || imageFit === "contain" ? { imageFit } : {}),
+        ...(row.gradient?.trim() ? { gradient: row.gradient.trim() } : {}),
+        ...(row.borderColor?.trim() ? { borderColor: row.borderColor.trim() } : {}),
+        ...(row.imageClassName?.trim()
+          ? { imageClassName: row.imageClassName.trim() }
+          : {}),
+      };
+
+      return card;
+    })
+    .filter((card): card is StudioServiceCard => card != null);
+}
+
+/**
+ * Fill missing layout props from design presets (by card index).
+ * CMS content/media wins; presets only supply placement when CMS left layout empty.
+ */
+export function applyStudioServiceCardLayoutPresets(
+  cards: StudioServiceCard[],
+  presets: Partial<StudioServiceCard>[]
+): StudioServiceCard[] {
+  if (!cards.length || !presets.length) return cards;
+
+  return cards.map((card, index) => {
+    const preset = presets[index];
+    if (!preset) return card;
+
+    return {
+      ...card,
+      imageWidth: card.imageWidth ?? preset.imageWidth,
+      imageHeight: card.imageHeight ?? preset.imageHeight,
+      contentMaxWidth: card.contentMaxWidth ?? preset.contentMaxWidth,
+      imagePosition: card.imagePosition ?? preset.imagePosition,
+      imageVAlign: card.imageVAlign ?? preset.imageVAlign,
+      contentVAlign: card.contentVAlign ?? preset.contentVAlign,
+      imageFit: card.imageFit ?? preset.imageFit,
+      overlayImageWidth: card.overlayImageWidth ?? preset.overlayImageWidth,
+      overlayImageHeight: card.overlayImageHeight ?? preset.overlayImageHeight,
+      gradient: card.gradient ?? preset.gradient,
+      borderColor: card.borderColor ?? preset.borderColor,
+      imageClassName: card.imageClassName ?? preset.imageClassName,
+    };
   });
-
-  return items.filter((item) => item.title || item.image);
 }

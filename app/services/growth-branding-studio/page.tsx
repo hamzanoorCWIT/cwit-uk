@@ -3,12 +3,16 @@ import DigitalExperienceBanner from "@/app/components/sections/DigitalExperience
 // import DigitalExperienceServices from "@/app/components/sections/DigitalExperienceServices";
 // import BackgroundImageSection from "../components/ui/BackgroundImageSection";
 // import ServiceDetailSection from "../components/sections/ServiceDetailSection";
-import StudioServiceCards, { StudioServiceCard } from "@/app/components/sections/StudioServiceCards";
+import StudioServiceCards, {
+  type StudioServiceCard,
+} from "@/app/components/sections/StudioServiceCards";
 import FigmaHomeOurWork from "@/app/components/sections/FigmaHomeOurWork";
 import JsonLdScript from "@/app/components/seo/JsonLdScript";
 import Accordion from "@/app/components/sections/Accordion";
 import {
+  applyStudioServiceCardLayoutPresets,
   buildStudioOurWorkItems,
+  buildStudioServiceCards,
   fetchStudioPage,
   getStudioOurWorkTitle,
   getStudioPageFields,
@@ -16,14 +20,13 @@ import {
 } from "@/app/lib/studio-api";
 import { mapWorkItemsToHomeOurWork } from "@/app/lib/our-work-map";
 import { resolveImageUrl } from "@/app/lib/our-work-api";
-import { fetchSeoByPageId } from "@/app/lib/home-seo-api";
-import { getJsonLdScriptContent, yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
-import type { CarouselCard } from "@/app/components/ui/Carousel";
+import { fetchSeoByPageId, type YoastSeo } from "@/app/lib/home-seo-api";
+import { yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
+import { buildDynamicAeoJsonLd } from "@/app/lib/aeo-schema";
 
 const PAGE_ID = 738;
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
@@ -64,34 +67,16 @@ function renderBannerTitle(title: string) {
   );
 }
 
-function normalizeStudioParagraphs(html: string | null | undefined): string[] {
-  if (!html) return [];
-
-  const paragraphMatches = Array.from(html.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi))
-    .map((match) => match[1]?.replace(/<br\s*\/?>/gi, "\n"))
-    .map((value) => value?.replace(/<[^>]+>/g, " ").replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, " ").trim())
-    .filter(Boolean) as string[];
-
-  if (paragraphMatches.length > 0) {
-    return paragraphMatches;
-  }
-
-  return html
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/(p|div|li|section|article|h[1-6])>/gi, "\n\n")
-    .replace(/<[^>]+>/g, " ")
-    .split(/\n\s*\n/)
-    .map((value) => value.replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, " ").trim())
-    .filter(Boolean);
-}
-
 export default async function GrowthBrandingStudioPage() {
-  let jsonLd: string | null = null;
+  let seo: YoastSeo | null = null;
   try {
-    const seo = await fetchSeoByPageId(PAGE_ID);
-    jsonLd = getJsonLdScriptContent(seo);
-  } catch {
-    jsonLd = null;
+    seo = await fetchSeoByPageId(PAGE_ID);
+  } catch (error) {
+    console.error(
+      "[services/growth-branding-studio] Failed to fetch Yoast SEO:",
+      error
+    );
+    seo = null;
   }
 
   let fields = null;
@@ -102,38 +87,24 @@ export default async function GrowthBrandingStudioPage() {
     fields = null;
   }
 
-  const bannerTitle = fields?.studioBanner?.bannerTitle || "";
-  const bannerDescription = fields?.studioBanner?.bannerDescription || "";
+  const bannerTitle = fields?.studioBanner?.bannerTitle?.trim() || "";
+  // const bannerSubtitle =
+  //   fields?.studioBanner?.bannerSubtitle?.trim() ||
+  //   "Building Brands That Grow Digitally";
+  // const bannerDescription =
+  //   fields?.studioBanner?.bannerDescription?.trim() ||
+  //   "We help businesses build stronger brands, improve visibility, and turn digital activity into measurable growth. From SEO and campaigns to identity, analytics, and reporting, our work connects brand clarity with performance.";
+  const bannerSubtitle = fields?.studioBanner?.bannerSubtitle?.trim() || "";
+  const bannerDescription = fields?.studioBanner?.bannerDescription?.trim() || "";
   const bannerVideoSrc = resolveStudioBannerVideoUrl(fields?.studioBanner);
   const bannerBgUrl = fields?.studioBanner?.bannerBackgroundImage?.node?.sourceUrl;
-  const fullBgUrl = fields?.studioFullBackgroundImage?.node?.sourceUrl;
-  const carouselCards: CarouselCard[] = fields?.studioCarouselCards?.length
-    ? fields.studioCarouselCards
-        .filter(Boolean)
-        .map((card) => ({
-          type: "text" as const,
-          title: card?.title?.trim() || "",
-          subtitle: card?.subtitle?.trim() || undefined,
-          description: card?.description?.trim() || undefined,
-          marketInfo: card?.marketInfo?.trim() || undefined,
-          backgroundColor: card?.backgroundColor?.trim() || undefined,
-          textColor: card?.textColor?.trim() || undefined,
-        }))
-        .filter((card) => card.title || card.subtitle || card.description || card.marketInfo)
-    : [];
-  const introParagraphs = fields?.studioIntroParagraphs?.length
-    ? fields.studioIntroParagraphs
-        .flatMap((item) => normalizeStudioParagraphs(item?.paragraph))
-        .filter((paragraph): paragraph is string => Boolean(paragraph))
-    : [];
-
-  const services = fields?.studioServiceDetails?.length
-    ? fields.studioServiceDetails.map((s) => ({
-        title: s.title || "",
-        description: s.description || "",
-        services: s.bulletPoints?.filter(Boolean).map((bp) => bp?.text || "") || [],
-      }))
-    : [];
+  const resolvedBannerBg = bannerBgUrl ? resolveImageUrl(bannerBgUrl) : undefined;
+  const hasBanner =
+    Boolean(bannerTitle) ||
+    Boolean(bannerSubtitle) ||
+    Boolean(bannerDescription) ||
+    Boolean(bannerVideoSrc) ||
+    Boolean(resolvedBannerBg);
 
   const accordionTitle = fields?.studioAccordionTitle || "";
   const accordionItems = fields?.studioAccordionItems?.length
@@ -143,131 +114,131 @@ export default async function GrowthBrandingStudioPage() {
         content: item.faqContent || "",
       }))
     : undefined;
+  const jsonLd = buildDynamicAeoJsonLd({
+    seo,
+    path: "/services/growth-branding-studio/",
+    pageTitle: bannerTitle || "Growth & Branding Studio",
+    faqs: accordionItems,
+  });
 
   const ourWorkTitle = getStudioOurWorkTitle(fields) || "";
   const ourWorkItems = mapWorkItemsToHomeOurWork(buildStudioOurWorkItems(fields));
 
-  const resolvedBannerBg = bannerBgUrl ? resolveImageUrl(bannerBgUrl) : undefined;
-  const resolvedFullBg = fullBgUrl ? resolveImageUrl(fullBgUrl) : undefined;
-
-  // New design — design-only placeholder content (wire to CMS later).
-  const studioDetailCards: StudioServiceCard[] = [
+  const cmsServiceCards = buildStudioServiceCards(fields);
+  // Design layout presets — CMS content/media wins; fills empty layout fields.
+  const growthCardLayoutPresets: Partial<StudioServiceCard>[] = [
     {
-      // yearLabel: "YEAR 2020",
-      title: "Search Engine Optimisation",
-      description:
-        "Our SEO strategies improve visibility through technical optimisation, quality content, and sustainable organic growth, helping your business get found when it matters most.",
-      // industryLabel: "INDUSTRY",
-      // industryValue: "Education",
-      ctaText: "Get In Touch",
-      ctaLink: "/contact-us",
-      image: "/imgs/growth-card-1-new.png",
       imageHeight: 716,
       contentMaxWidth: 665,
-      backgroundImage: "/imgs/growth-card-bg.png",
       imagePosition: "left",
     },
     {
-      // yearLabel: "YEAR 2020",
-      title: "Content Strategy",
-      description:
-        "We create strategic content that supports SEO, strengthens your brand, and communicates naturally with both people and AI-powered search.",
-      // industryLabel: "INDUSTRY",
-      // industryValue: "Education",
-      ctaText: "Get In Touch",
-      ctaLink: "/contact-us",
-      image: "/imgs/digital-card-3.png",
       imageHeight: 750,
       imageVAlign: "center",
       contentMaxWidth: 665,
-      backgroundImage: "/imgs/growth-card-bg-2-new.png",
       imagePosition: "left",
     },
     {
-      // yearLabel: "YEAR 2020",
-      title: "Branding, Identity & Strategy",
-      description:
-        "We create brand identities and strategies that communicate clearly, build trust, and leave lasting impressions across every customer touchpoint.",
-      // industryLabel: "INDUSTRY",
-      // industryValue: "Education",
-      ctaText: "Get In Touch",
-      ctaLink: "/contact-us",
-      image: "/imgs/growth-card-2-new.png",
       imageHeight: 843,
       contentMaxWidth: 665,
-      // backgroundImage: "/imgs/growth-card-bg-3.png",
       gradient: "#97106594",
       imagePosition: "right",
     },
     {
-      // yearLabel: "YEAR 2020",
-      title: "Digital Marketing",
-      description:
-        "We combine creativity, analytics, and continuous optimisation to attract qualified audiences and improve marketing performance.",
-      // industryLabel: "INDUSTRY",
-      // industryValue: "Education",
-      ctaText: "Get In Touch",
-      ctaLink: "/contact-us",
-      // image: "/imgs/growth-card-3.png",
       contentMaxWidth: 665,
-      backgroundImage: "/imgs/growth-card-3-bg.png",
       borderColor: "#868686",
-      // gradient: "#000000",
       imagePosition: "right",
     },
   ];
+  // const defaultStudioDetailCards: StudioServiceCard[] = [
+  //   {
+  //     // yearLabel: "YEAR 2020",
+  //     title: "Search Engine Optimisation",
+  //     description:
+  //       "Our SEO strategies improve visibility through technical optimisation, quality content, and sustainable organic growth, helping your business get found when it matters most.",
+  //     // industryLabel: "INDUSTRY",
+  //     // industryValue: "Education",
+  //     ctaText: "Get In Touch",
+  //     ctaLink: "/contact-us",
+  //     image: "/imgs/growth-card-1-new.png",
+  //     imageHeight: 716,
+  //     contentMaxWidth: 665,
+  //     backgroundImage: "/imgs/growth-card-bg.png",
+  //     imagePosition: "left",
+  //   },
+  //   {
+  //     // yearLabel: "YEAR 2020",
+  //     title: "Content Strategy",
+  //     description:
+  //       "We create strategic content that supports SEO, strengthens your brand, and communicates naturally with both people and AI-powered search.",
+  //     // industryLabel: "INDUSTRY",
+  //     // industryValue: "Education",
+  //     ctaText: "Get In Touch",
+  //     ctaLink: "/contact-us",
+  //     image: "/imgs/digital-card-3.png",
+  //     imageHeight: 750,
+  //     imageVAlign: "center",
+  //     contentMaxWidth: 665,
+  //     backgroundImage: "/imgs/growth-card-bg-2-new.png",
+  //     imagePosition: "left",
+  //   },
+  //   {
+  //     // yearLabel: "YEAR 2020",
+  //     title: "Branding, Identity & Strategy",
+  //     description:
+  //       "We create brand identities and strategies that communicate clearly, build trust, and leave lasting impressions across every customer touchpoint.",
+  //     // industryLabel: "INDUSTRY",
+  //     // industryValue: "Education",
+  //     ctaText: "Get In Touch",
+  //     ctaLink: "/contact-us",
+  //     image: "/imgs/growth-card-2-new.png",
+  //     imageHeight: 843,
+  //     contentMaxWidth: 665,
+  //     // backgroundImage: "/imgs/growth-card-bg-3.png",
+  //     gradient: "#97106594",
+  //     imagePosition: "right",
+  //   },
+  //   {
+  //     // yearLabel: "YEAR 2020",
+  //     title: "Digital Marketing",
+  //     description:
+  //       "We combine creativity, analytics, and continuous optimisation to attract qualified audiences and improve marketing performance.",
+  //     // industryLabel: "INDUSTRY",
+  //     // industryValue: "Education",
+  //     ctaText: "Get In Touch",
+  //     ctaLink: "/contact-us",
+  //     // image: "/imgs/growth-card-3.png",
+  //     contentMaxWidth: 665,
+  //     backgroundImage: "/imgs/growth-card-3-bg.png",
+  //     borderColor: "#868686",
+  //     // gradient: "#000000",
+  //     imagePosition: "right",
+  //   },
+  // ];
+  // const studioDetailCards =
+  //   cmsServiceCards.length > 0 ? cmsServiceCards : defaultStudioDetailCards;
+  const studioDetailCards = applyStudioServiceCardLayoutPresets(
+    cmsServiceCards,
+    growthCardLayoutPresets
+  );
 
   return (
     <main className="min-h-screen">
       {jsonLd ? <JsonLdScript content={jsonLd} /> : null}
-      <DigitalExperienceBanner
-        title={renderBannerTitle(bannerTitle)}
-        subtitle="Building Brands That Grow Digitally"
-        description="We help businesses build stronger brands, improve visibility, and turn digital activity into measurable growth. From SEO and campaigns to identity, analytics, and reporting, our work connects brand clarity with performance."
-        videoSrc={bannerVideoSrc}
-        videoPosition="top-right"
-        backgroundImage={
-          resolvedBannerBg
-            ? { src: resolvedBannerBg, alt: "Background" }
-            : undefined
-        }
-      />
-      {/* Sections below are kept for the future CMS-driven version — commented out
-          while the new design (StudioServiceCards) is in place.
-      <DigitalExperienceServices
-        cards={carouselCards.length > 0 ? carouselCards : undefined}
-        paragraphs={introParagraphs.length > 0 ? introParagraphs : undefined}
-      />
-      {resolvedFullBg ? (
-        <BackgroundImageSection
-          backgroundImage={resolvedFullBg}
-          alt="Background"
-          className="relative bg-black overflow-hidden h-[300px] md:h-[400px] lg:h-[500px] xl:h-[600px] 2xl:h-[700px]"
+      {hasBanner && (
+        <DigitalExperienceBanner
+          title={renderBannerTitle(bannerTitle)}
+          subtitle={bannerSubtitle}
+          description={bannerDescription}
+          videoSrc={bannerVideoSrc}
+          videoPosition="top-right"
+          backgroundImage={
+            resolvedBannerBg
+              ? { src: resolvedBannerBg, alt: "Background" }
+              : undefined
+          }
         />
-      ) : null}
-      {services.length > 0 &&
-        services.map((service, index) => {
-          const graphic =
-            resolveImageUrl(fields?.studioServiceDetails?.[index]?.image?.node?.sourceUrl) ||
-            resolveImageUrl(fields?.studioServiceDetails?.[index]?.image?.node?.mediaItemUrl);
-          return (
-            <ServiceDetailSection
-              key={index}
-              service={service}
-              {...(graphic ? { graphicImage: graphic } : {})}
-              graphicAlt={fields?.studioServiceDetails?.[index]?.image?.node?.altText || ""}
-              videoSrc={
-                resolveImageUrl(fields?.studioServiceDetails?.[index]?.video?.node?.mediaItemUrl) ||
-                resolveImageUrl(fields?.studioServiceDetails?.[index]?.video?.node?.sourceUrl) ||
-                undefined
-              }
-              imagePosition={index % 2 === 0 ? "right" : "left"}
-              buttonText={fields?.studioServiceDetails?.[index]?.buttonText?.trim() || ""}
-              redirectUrl={fields?.studioServiceDetails?.[index]?.buttonLink || undefined}
-            />
-          );
-        })}
-      */}
+      )}
       <StudioServiceCards cards={studioDetailCards} />
       {ourWorkItems.length > 0 && (
         <FigmaHomeOurWork titleOverride={ourWorkTitle} items={ourWorkItems} />

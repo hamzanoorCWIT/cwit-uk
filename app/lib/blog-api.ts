@@ -1,5 +1,9 @@
+import { cache } from "react";
 import { resolveImageUrl } from "@/app/lib/our-work-api";
-import { getWordPressGraphqlEndpoint } from "@/app/lib/wordpress-graphql";
+import {
+  getWordPressGraphqlEndpoint,
+  WORDPRESS_REVALIDATE_SECONDS,
+} from "@/app/lib/wordpress-graphql";
 
 const BLOG_LISTING_POSTS_LIMIT = 100;
 
@@ -145,7 +149,7 @@ export async function fetchBlogPosts(
   const first = Math.min(Math.max(1, limit), BLOG_LISTING_POSTS_LIMIT);
   const res = await fetch(getWordPressGraphqlEndpoint(), {
     method: "POST",
-    cache: "no-store",
+    next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       query: GET_BLOG_POSTS,
@@ -159,7 +163,7 @@ export async function fetchBlogPosts(
 
   const legacyRes = await fetch(getWordPressGraphqlEndpoint(), {
     method: "POST",
-    cache: "no-store",
+    next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       query: GET_BLOG_POSTS_LEGACY,
@@ -201,7 +205,7 @@ const GET_LATEST_BLOG_POSTS = `
 export async function fetchLatestBlogPosts(limit: number = 6): Promise<GraphQLBlogResponse> {
   const res = await fetch(getWordPressGraphqlEndpoint(), {
     method: "POST",
-    cache: "no-store",
+    next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       query: GET_LATEST_BLOG_POSTS,
@@ -225,6 +229,12 @@ export type BlogDetailItem = {
   title: string;
   slug: string;
   date?: string;
+  modified?: string;
+  authorName?: string;
+  tags?: string[];
+  categories?: string[];
+  featuredImage?: string;
+  featuredImageAlt?: string;
   /** Optional CMS override for the banner H1. Falls back to post title when empty. */
   bannerHeading?: string;
   badge?: string;
@@ -294,6 +304,26 @@ type GraphQLBlogDetailResponse = {
       title?: string | null;
       slug?: string | null;
       date?: string | null;
+      modified?: string | null;
+      excerpt?: string | null;
+      author?: {
+        node?: {
+          name?: string | null;
+        } | null;
+      } | null;
+      tags?: {
+        nodes?: Array<{ name?: string | null } | null> | null;
+      } | null;
+      categories?: {
+        nodes?: Array<{ name?: string | null } | null> | null;
+      } | null;
+      featuredImage?: {
+        node?: {
+          sourceUrl?: string | null;
+          mediaItemUrl?: string | null;
+          altText?: string | null;
+        } | null;
+      } | null;
       blogDetails?: {
         blogDetails?: BlogDetailAcfFields | null;
       } | null;
@@ -350,6 +380,30 @@ const GET_BLOG_DETAIL_BY_SLUG = `
       title
       slug
       date
+      modified
+      excerpt
+      author {
+        node {
+          name
+        }
+      }
+      tags {
+        nodes {
+          name
+        }
+      }
+      categories {
+        nodes {
+          name
+        }
+      }
+      featuredImage {
+        node {
+          sourceUrl
+          mediaItemUrl
+          altText
+        }
+      }
       blogDetails {
         blogDetails {
           ${BLOG_DETAIL_ACF_FIELDS.trim()}
@@ -366,6 +420,30 @@ const GET_BLOG_DETAIL_BY_SLUG_LEGACY = `
       title
       slug
       date
+      modified
+      excerpt
+      author {
+        node {
+          name
+        }
+      }
+      tags {
+        nodes {
+          name
+        }
+      }
+      categories {
+        nodes {
+          name
+        }
+      }
+      featuredImage {
+        node {
+          sourceUrl
+          mediaItemUrl
+          altText
+        }
+      }
       blogDetails {
         blogDetails {
           badge
@@ -388,6 +466,13 @@ function trimOrUndefined(value: string | null | undefined): string | undefined {
   return v ? v : undefined;
 }
 
+function normalizeDate(value: string | null | undefined): string | undefined {
+  const trimmed = value?.trim();
+  if (!trimmed) return undefined;
+  const timestamp = Date.parse(trimmed);
+  return Number.isNaN(timestamp) ? undefined : new Date(timestamp).toISOString();
+}
+
 function hasBlogDetailSchemaError(errors: Array<{ message: string }> | undefined): boolean {
   return (
     errors?.some((error) => {
@@ -408,7 +493,7 @@ function hasBlogDetailSchemaError(errors: Array<{ message: string }> | undefined
 async function fetchBlogDetailQuery(slug: string, query: string): Promise<GraphQLBlogDetailResponse> {
   const res = await fetch(getWordPressGraphqlEndpoint(), {
     method: "POST",
-    cache: "no-store",
+    next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       query,
@@ -418,7 +503,8 @@ async function fetchBlogDetailQuery(slug: string, query: string): Promise<GraphQ
   return res.json();
 }
 
-export async function fetchBlogDetailBySlug(slug: string): Promise<BlogDetailItem | null> {
+export const fetchBlogDetailBySlug = cache(
+  async (slug: string): Promise<BlogDetailItem | null> => {
   const slugNorm = slug?.replace(/^\/+|\/+$/g, "").trim();
   if (!slugNorm) return null;
 
@@ -438,6 +524,11 @@ export async function fetchBlogDetailBySlug(slug: string): Promise<BlogDetailIte
   const bannerBackgroundImage = resolveImageUrl(
     details?.bannerBackgroundImage?.node?.sourceUrl ??
       details?.bannerBackgroundImage?.node?.mediaItemUrl ??
+      undefined
+  );
+  const featuredImage = resolveImageUrl(
+    post.featuredImage?.node?.sourceUrl ??
+      post.featuredImage?.node?.mediaItemUrl ??
       undefined
   );
 
@@ -483,22 +574,35 @@ export async function fetchBlogDetailBySlug(slug: string): Promise<BlogDetailIte
     }))
     .filter((faq) => faq.title && faq.content);
 
-  return {
+    return {
     title: trimOrUndefined(post.title) ?? "",
     slug: post.slug,
-    date: trimOrUndefined(post.date),
+    date: normalizeDate(post.date),
+    modified: normalizeDate(post.modified),
+    authorName: trimOrUndefined(post.author?.node?.name),
+    tags: (post.tags?.nodes ?? [])
+      .map((tag) => trimOrUndefined(tag?.name))
+      .filter((tag): tag is string => Boolean(tag)),
+    categories: (post.categories?.nodes ?? [])
+      .map((category) => trimOrUndefined(category?.name))
+      .filter((category): category is string => Boolean(category)),
+    featuredImage: featuredImage ?? undefined,
+    featuredImageAlt: trimOrUndefined(post.featuredImage?.node?.altText),
     bannerHeading: trimOrUndefined(details?.bannerHeading),
     badge: trimOrUndefined(details?.badge),
     bannerBackgroundImage: bannerBackgroundImage ?? undefined,
     bannerBackgroundImageAlt: trimOrUndefined(details?.bannerBackgroundImage?.node?.altText),
     heroImage: heroImage ?? undefined,
     heroImageAlt: trimOrUndefined(details?.heroImage?.node?.altText),
-    excerpt: trimOrUndefined(details?.excerpt),
+    excerpt:
+      trimOrUndefined(details?.excerpt) ||
+      trimOrUndefined(stripHtmlToText(post.excerpt)),
     articleSections: articleSections.length > 0 ? articleSections : undefined,
     faqTitle: trimOrUndefined(details?.faqTitle),
     faqs: faqs.length > 0 ? faqs : undefined,
-  };
-}
+    };
+  }
+);
 
 // -----------------------------------------------------------------------------
 // Blog Page — hero, listing headings, optional selected blogs
@@ -623,7 +727,7 @@ async function fetchBlogPageQuery(
 }> {
   const res = await fetch(getWordPressGraphqlEndpoint(), {
     method: "POST",
-    cache: "no-store",
+    next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ query, variables }),
   });

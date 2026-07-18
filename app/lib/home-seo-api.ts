@@ -35,6 +35,18 @@ type SeoByPageIdQueryData = {
   } | null;
 };
 
+type SeoByPostSlugQueryData = {
+  post?: {
+    seo?: YoastSeo | null;
+  } | null;
+};
+
+type SeoByPortfolioSlugQueryData = {
+  portfolio?: {
+    seo?: YoastSeo | null;
+  } | null;
+};
+
 export const BLOGS_POSTS_PAGE_DATABASE_ID = "395";
 
 const SEO_FIELDS = `
@@ -87,6 +99,37 @@ const GET_SEO_BY_PAGE_ID = `
   }
 `;
 
+const GET_SEO_BY_POST_SLUG = `
+  query GetPostSeoBySlug($slug: ID!) {
+    post(id: $slug, idType: SLUG) {
+      seo {
+        ${SEO_FIELDS}
+      }
+    }
+  }
+`;
+
+const GET_SEO_BY_PORTFOLIO_SLUG = `
+  query GetPortfolioSeoBySlug($slug: ID!) {
+    portfolio(id: $slug, idType: SLUG) {
+      seo {
+        ${SEO_FIELDS}
+      }
+    }
+  }
+`;
+
+function normalizeSlug(slug: string): string {
+  return slug.replace(/^\/+|\/+$/g, "").trim();
+}
+
+function logSeoErrors(context: string, errors: Array<{ message: string }>): void {
+  console.error(
+    `[yoast:${context}] WPGraphQL errors:`,
+    errors.map((error) => error.message).join("; ")
+  );
+}
+
 export const fetchSeoByUri = cache(async (uri: string): Promise<YoastSeo | null> => {
   try {
     const response = await fetchWordPressGraphQL<SeoByUriQueryData>(GET_SEO_BY_URI, {
@@ -94,11 +137,13 @@ export const fetchSeoByUri = cache(async (uri: string): Promise<YoastSeo | null>
     });
 
     if (response.errors?.length) {
+      logSeoErrors(`uri:${uri}`, response.errors);
       return null;
     }
 
     return response.data?.nodeByUri?.seo ?? null;
-  } catch {
+  } catch (error) {
+    console.error(`[yoast:uri:${uri}] Failed to fetch SEO:`, error);
     return null;
   }
 });
@@ -112,11 +157,61 @@ export const fetchSeoByPageId = cache(
       );
 
       if (response.errors?.length) {
+        logSeoErrors(`page:${id}`, response.errors);
         return null;
       }
 
       return response.data?.page?.seo ?? null;
-    } catch {
+    } catch (error) {
+      console.error(`[yoast:page:${id}] Failed to fetch SEO:`, error);
+      return null;
+    }
+  }
+);
+
+export const fetchSeoByPostSlug = cache(
+  async (slug: string): Promise<YoastSeo | null> => {
+    const slugNorm = normalizeSlug(slug);
+    if (!slugNorm) return null;
+
+    try {
+      const response = await fetchWordPressGraphQL<SeoByPostSlugQueryData>(
+        GET_SEO_BY_POST_SLUG,
+        { slug: slugNorm }
+      );
+
+      if (response.errors?.length) {
+        logSeoErrors(`post:${slugNorm}`, response.errors);
+        return null;
+      }
+
+      return response.data?.post?.seo ?? null;
+    } catch (error) {
+      console.error(`[yoast:post:${slugNorm}] Failed to fetch SEO:`, error);
+      return null;
+    }
+  }
+);
+
+export const fetchSeoByPortfolioSlug = cache(
+  async (slug: string): Promise<YoastSeo | null> => {
+    const slugNorm = normalizeSlug(slug);
+    if (!slugNorm) return null;
+
+    try {
+      const response = await fetchWordPressGraphQL<SeoByPortfolioSlugQueryData>(
+        GET_SEO_BY_PORTFOLIO_SLUG,
+        { slug: slugNorm }
+      );
+
+      if (response.errors?.length) {
+        logSeoErrors(`portfolio:${slugNorm}`, response.errors);
+        return null;
+      }
+
+      return response.data?.portfolio?.seo ?? null;
+    } catch (error) {
+      console.error(`[yoast:portfolio:${slugNorm}] Failed to fetch SEO:`, error);
       return null;
     }
   }

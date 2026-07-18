@@ -3,7 +3,8 @@ import { sanitizeCmsHtml } from "@/app/lib/sanitize-cms-html";
 import { portfolioDetailPath, normalizePortfolioDetailHref } from "@/app/lib/portfolio-url";
 import type { SliderCard } from "@/app/components/ui/HorizontalScrollSlider";
 import type { PortfolioBySlug, PortfolioDetailsFields } from "@/app/lib/our-work-api";
-import { resolveImageUrl, extractPortfolioDetails, resolveMediaVideoUrl } from "@/app/lib/our-work-api";
+import { resolveImageUrl, resolveMediaVideoUrl } from "@/app/lib/our-work-api";
+import { mapPortfolioToOurWorkListingItem } from "@/app/lib/portfolio-listing-card-map";
 
 export type WorkDetailsV2Metric = { title: string; value: string };
 
@@ -223,18 +224,66 @@ function normalizeRelatedHref(link: string | null | undefined): string | undefin
   return portfolioDetailPath(trimmed);
 }
 
+function getRawRelatedWorkNodes(raw: unknown): unknown[] {
+  if (Array.isArray(raw)) return raw.filter(Boolean);
+  if (raw && typeof raw === "object") {
+    if ("nodes" in raw && Array.isArray((raw as { nodes: unknown[] }).nodes)) {
+      return (raw as { nodes: unknown[] }).nodes.filter(Boolean);
+    }
+    if ("edges" in raw && Array.isArray((raw as { edges: { node: unknown }[] }).edges)) {
+      return (raw as { edges: { node: unknown }[] }).edges.map((e) => e?.node).filter(Boolean);
+    }
+  }
+  return [];
+}
+
 function mapRelatedWorkItems(
   pd: ExtendedPortfolioDetails | null | undefined
 ): WorkDetailsV2RelatedItem[] {
-  return (pd?.relatedWorkItems ?? [])
-    .filter(Boolean)
-    .map((item) => {
+  const fromSection = (
+    pd as {
+      moreWorkItemsSection?: { relatedWorkItems?: unknown } | null;
+    } | null
+  )?.moreWorkItemsSection?.relatedWorkItems;
+  const nodes = getRawRelatedWorkNodes(fromSection ?? pd?.relatedWorkItems);
+
+  return nodes
+    .map((raw) => {
+      const item = raw as {
+        slug?: string | null;
+        title?: string | null;
+        portfolioDetails?: unknown;
+        relatedWorkTitle?: string | null;
+        relatedWorkDescription?: string | null;
+        relatedWorkLink?: string | null;
+        relatedWorkImage?: {
+          node?: { sourceUrl?: string | null; mediaItemUrl?: string | null } | null;
+        } | null;
+      };
+
+      // Preferred: selected Portfolio → Listing Card
+      if (item.slug || item.portfolioDetails) {
+        const mapped = mapPortfolioToOurWorkListingItem(item);
+        if (!mapped) return null;
+        const image =
+          typeof mapped.image === "string"
+            ? mapped.image.trim() || undefined
+            : mapped.image?.src?.trim() || undefined;
+        return {
+          title: mapped.title,
+          description: mapped.description || "",
+          image,
+          href: mapped.link,
+        };
+      }
+
+      // Legacy repeater rows (manual title/image/link)
       const image =
-        resolveImageUrl(item?.relatedWorkImage?.node?.sourceUrl) ??
-        resolveImageUrl(item?.relatedWorkImage?.node?.mediaItemUrl);
-      const title = item?.relatedWorkTitle?.trim() || "";
-      const description = item?.relatedWorkDescription?.trim() || "";
-      const href = normalizeRelatedHref(item?.relatedWorkLink);
+        resolveImageUrl(item.relatedWorkImage?.node?.sourceUrl) ??
+        resolveImageUrl(item.relatedWorkImage?.node?.mediaItemUrl);
+      const title = item.relatedWorkTitle?.trim() || "";
+      const description = item.relatedWorkDescription?.trim() || "";
+      const href = normalizeRelatedHref(item.relatedWorkLink);
       if (!title && !description && !image) return null;
       return { title, description, image, href };
     })
@@ -344,42 +393,4 @@ export function normalizeWorkDetailsV2(
     relatedWork: relatedFromCms,
     relatedWorkCtaLabel: "Complete portfolio",
   };
-}
-
-export function mapPortfoliosToRelatedFallback(
-  nodes: Array<{
-    slug?: string | null;
-    title?: string | null;
-    excerpt?: string | null;
-    homePortfolioListing?: {
-      portfolioListingDescription?: string | null;
-    } | null;
-    portfolioDetails?: {
-      backgroundImage?: { node?: { sourceUrl?: string | null } | null } | null;
-      heroBackgroundImage?: { node?: { sourceUrl?: string | null } | null } | null;
-    } | null;
-  } | null> | null | undefined,
-  currentSlug: string,
-  limit = 3
-): WorkDetailsV2RelatedItem[] {
-  return (nodes ?? [])
-    .filter(Boolean)
-    .filter((node) => node?.slug?.trim() && node.slug !== currentSlug)
-    .slice(0, limit)
-    .map((node) => {
-      const slug = node?.slug?.trim() || "";
-      const details = extractPortfolioDetails(node);
-      const image =
-        resolveImageUrl(details?.backgroundImage?.node?.sourceUrl) ??
-        resolveImageUrl(details?.backgroundImage?.node?.mediaItemUrl);
-      return {
-        title: node?.title?.trim() || "",
-        description:
-          node?.homePortfolioListing?.portfolioListingDescription?.trim() ||
-          stripHtml(node?.excerpt || ""),
-        image,
-        href: portfolioDetailPath(slug),
-      };
-    })
-    .filter((item) => item.title || item.image);
 }

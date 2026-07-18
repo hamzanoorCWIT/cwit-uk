@@ -5,22 +5,74 @@ import DigitalExperienceBanner from "@/app/components/sections/DigitalExperience
 import bannerStyles from "@/app/components/sections/digital-experience-banner-tuned.module.css";
 import Showcase from "@/app/components/sections/Showcase";
 import FigmaHomeTestimonials from "@/app/components/sections/FigmaHomeTestimonials";
+import JsonLdScript from "@/app/components/seo/JsonLdScript";
 import ScrollReveal from "@/app/components/ui/ScrollReveal";
-import { fetchAboutUsPage, getAboutUsPageFields } from "@/app/lib/about-us-api";
-import { normalizeAboutUsPage } from "@/app/lib/about-us-normalize";
+import {
+  ABOUT_US_PAGE_URI,
+  fetchAboutUsPage,
+  getAboutUsPageFields,
+} from "@/app/lib/about-us-api";
+import {
+  normalizeAboutUsPage,
+  resolveAboutContentSource,
+} from "@/app/lib/about-us-normalize";
+import { fetchHomePage, getHomePageFields } from "@/app/lib/home-api";
+import { fetchSeoByUri, type YoastSeo } from "@/app/lib/home-seo-api";
+import { getFrontendSiteUrl } from "@/app/lib/seo-url";
+import { yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
+import { buildDynamicAeoJsonLd } from "@/app/lib/aeo-schema";
 
 import styles from "./about-us.module.css";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 3600;
 
-export const metadata: Metadata = {
+const ABOUT_US_METADATA_FALLBACK: Metadata = {
   title: "About Us | CWIT",
   description:
     "CWIT creates digital experiences, products, and systems that move businesses forward.",
 };
 
+function applyAboutUsSeoFallbacks(seo: YoastSeo | null): YoastSeo | null {
+  if (!seo) return null;
+
+  const fallbackUrl = `${getFrontendSiteUrl().replace(/\/+$/, "")}/about-us/`;
+
+  return {
+    ...seo,
+    canonical: seo.canonical?.trim() || fallbackUrl,
+    opengraphUrl: seo.opengraphUrl?.trim() || fallbackUrl,
+  };
+}
+
+async function fetchAboutUsSeo(): Promise<YoastSeo | null> {
+  try {
+    const seo = await fetchSeoByUri(ABOUT_US_PAGE_URI);
+    return applyAboutUsSeoFallbacks(seo);
+  } catch (error) {
+    console.error("[about-us] Failed to fetch Yoast SEO:", error);
+    return null;
+  }
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  try {
+    const seo = await fetchAboutUsSeo();
+    const metadata = yoastSeoToMetadata(seo);
+    if (metadata.title || metadata.description) return metadata;
+  } catch {
+    // fall through
+  }
+  return ABOUT_US_METADATA_FALLBACK;
+}
+
 export default async function AboutUsPage() {
+  const seo = await fetchAboutUsSeo();
+  const jsonLd = buildDynamicAeoJsonLd({
+    seo,
+    path: "/about-us/",
+    pageTitle: "About Us",
+  });
+
   let fields = null;
   try {
     const response = await fetchAboutUsPage();
@@ -29,7 +81,21 @@ export default async function AboutUsPage() {
     fields = null;
   }
 
-  const data = normalizeAboutUsPage(fields);
+  const needsHomeContent =
+    resolveAboutContentSource(fields?.aboutTestimonialsSource) === "from_home" ||
+    resolveAboutContentSource(fields?.aboutClientLogosSource) === "from_home";
+
+  let homeFields = null;
+  if (needsHomeContent) {
+    try {
+      const homeResponse = await fetchHomePage();
+      homeFields = homeResponse.data ? getHomePageFields(homeResponse.data) : null;
+    } catch {
+      homeFields = null;
+    }
+  }
+
+  const data = normalizeAboutUsPage(fields, homeFields);
 
   const hasStory = Boolean(data.story.title || data.story.lead || data.story.body);
   const hasVision = Boolean(data.vision.title || data.vision.text);
@@ -41,6 +107,7 @@ export default async function AboutUsPage() {
 
   return (
     <main className={styles.page}>
+      {jsonLd ? <JsonLdScript content={jsonLd} /> : null}
       {(data.hero.title || data.hero.subtitle || data.hero.backgroundImage) && (
         <DigitalExperienceBanner
           title={data.hero.title}

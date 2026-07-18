@@ -30,14 +30,12 @@ function getCarouselPositionBySlideIndex(entryIndex: number, slideIndex: number)
 }
 
 type WorkCarouselItem = {
-  item: HomeOurWorkItem & { image: string };
+  item: HomeOurWorkItem;
   logicalIndex: number;
   variant: "default" | "lead-clone" | "trail-clone";
 };
 
-function buildCarouselItems(
-  workItems: Array<HomeOurWorkItem & { image: string }>
-): WorkCarouselItem[] {
+function buildCarouselItems(workItems: HomeOurWorkItem[]): WorkCarouselItem[] {
   if (workItems.length <= 1) {
     return workItems.map((item, index) => ({
       item,
@@ -85,11 +83,11 @@ export default function FigmaHomeOurWork({
   const workItems = useMemo(
     () =>
       items
+        .filter((item) => Boolean(item.title?.trim()))
         .map((item) => ({
           ...item,
-          image: resolveImageUrl(item.image) || item.image,
-        }))
-        .filter((item) => Boolean(item.image)),
+          image: resolveImageUrl(item.image) || item.image || "",
+        })),
     [items]
   );
 
@@ -261,15 +259,19 @@ export default function FigmaHomeOurWork({
                     goToSlide(logicalIndex);
                   }}
                 >
-                  <Image
-                    src={item.image}
-                    alt=""
-                    fill
-                    className={styles.image}
-                    sizes="(max-width: 767px) 88vw, (max-width: 1279px) 72vw, 58vw"
-                    unoptimized
-                    onLoad={updateTrackOffset}
-                  />
+                  {item.image ? (
+                    <Image
+                      src={item.image}
+                      alt=""
+                      fill
+                      className={styles.image}
+                      sizes="(max-width: 767px) 88vw, (max-width: 1279px) 72vw, 58vw"
+                      unoptimized
+                      onLoad={updateTrackOffset}
+                    />
+                  ) : (
+                    <span className={styles.imageFallback} aria-hidden />
+                  )}
                   <span className={styles.imageShade} aria-hidden />
                   <span className={styles.cardContent}>
                     {item.subtitle?.trim() ? (

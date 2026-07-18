@@ -25,7 +25,13 @@ import { fetchBlogPosts, type BlogPostNode } from "@/app/lib/blog-api";
 
 import { fetchHomeSeo } from "@/app/lib/home-seo-api";
 
-import { getJsonLdScriptContent, yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
+import { yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
+
+import { buildDynamicAeoJsonLd } from "@/app/lib/aeo-schema";
+
+import { resolveHomeOffers } from "@/app/lib/home-offers";
+
+import type { HomeOffersData } from "@/app/lib/home-offers-types";
 
 import {
 
@@ -59,9 +65,7 @@ const figmaSectionHeading = SECTION_HEADING_CLASS;
 
 
 
-export const dynamic = "force-dynamic";
-
-export const revalidate = 0;
+export const revalidate = 3600;
 
 
 
@@ -73,7 +77,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
     return yoastSeoToMetadata(seo);
 
-  } catch {
+  } catch (error) {
+    console.error("[home] Failed to generate Yoast metadata:", error);
 
     return {};
 
@@ -84,19 +89,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 
 export default async function Home() {
-
-  let jsonLd: string | null = null;
-
+  let seo: Awaited<ReturnType<typeof fetchHomeSeo>> = null;
   try {
-
-    const seo = await fetchHomeSeo();
-
-    jsonLd = getJsonLdScriptContent(seo);
-
-  } catch {
-
-    jsonLd = null;
-
+    seo = await fetchHomeSeo();
+  } catch (error) {
+    console.error("[home] Failed to fetch Yoast SEO graph:", error);
+    seo = null;
   }
 
 
@@ -191,6 +189,25 @@ export default async function Home() {
 
   }
 
+  const jsonLd = buildDynamicAeoJsonLd({
+    seo,
+    path: "/",
+    pageTitle: "CWIT",
+    faqs: accordionProps.items,
+  });
+  let offers: HomeOffersData = {
+    heading: "",
+    description: "",
+    ctaText: "",
+    ctaLink: "",
+    columns: [],
+  };
+  try {
+    offers = await resolveHomeOffers(fields);
+  } catch (error) {
+    console.error("[home] Failed to resolve Selected Expertise cards:", error);
+  }
+
 
 
   return (
@@ -218,6 +235,8 @@ export default async function Home() {
       {studiosProps.studios.length > 0 && <Studios {...studiosProps} />}
 
       <FigmaHomeOffers
+
+        offers={offers}
 
         clientLogos={ourClientsProps.logos}
 

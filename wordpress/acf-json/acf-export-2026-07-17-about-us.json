@@ -1,0 +1,1022 @@
+[
+    {
+        "key": "group_about_us_page",
+        "title": "About Us Page",
+        "fields": [
+            {
+                "key": "field_about_hero_tab",
+                "label": "Hero Section",
+                "name": "",
+                "aria-label": "",
+                "type": "tab",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": false,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "placement": "top",
+                "endpoint": 0,
+                "selected": 0
+            },
+            {
+                "key": "field_about_hero_title",
+                "label": "Hero Title",
+                "name": "about_hero_title",
+                "aria-label": "",
+                "type": "text",
+                "instructions": "Main banner title.",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "About Us",
+                "maxlength": "",
+                "placeholder": "",
+                "prepend": "",
+                "append": "",
+                "show_in_graphql": 1,
+                "graphql_field_name": "aboutHeroTitle"
+            },
+            {
+                "key": "field_about_hero_subtitle",
+                "label": "Hero Subtitle",
+                "name": "about_hero_subtitle",
+                "aria-label": "",
+                "type": "text",
+                "instructions": "Banner supporting line under the title.",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "placeholder": "",
+                "prepend": "",
+                "append": "",
+                "show_in_graphql": 1,
+                "graphql_field_name": "aboutHeroSubtitle"
+            },
+            {
+                "key": "field_about_hero_bg",
+                "label": "Hero Background Image",
+                "name": "about_hero_background_image",
+                "aria-label": "",
+                "type": "image",
+                "instructions": "Full-bleed hero\/banner background.",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "return_format": "array",
+                "library": "all",
+                "min_width": "",
+                "min_height": "",
+                "min_size": "",
+                "max_width": "",
+                "max_height": "",
+                "max_size": "",
+                "mime_types": "",
+                "allow_in_bindings": 0,
+                "preview_size": "medium",
+                "show_in_graphql": 1,
+                "graphql_field_name": "aboutHeroBackgroundImage"
+            },
+            {
+                "key": "field_about_story_tab",
+                "label": "Our Story",
+                "name": "",
+                "aria-label": "",
+                "type": "tab",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": false,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "placement": "top",
+                "endpoint": 0,
+                "selected": 0
+            },
+            {
+                "key": "field_about_story_title",
+                "label": "Section Title",
+                "name": "about_story_title",
+                "aria-label": "",
+                "type": "text",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "Our Story",
+                "maxlength": "",
+                "placeholder": "",
+                "prepend": "",
+                "append": "",
+                "show_in_graphql": 1,
+                "graphql_field_name": "aboutStoryTitle"
+            },
+            {
+                "key": "field_about_story_lead",
+                "label": "Lead Text",
+                "name": "about_story_lead",
+                "aria-label": "",
+                "type": "textarea",
+                "instructions": "Large lead paragraph under the title.",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "rows": 3,
+                "placeholder": "",
+                "new_lines": "",
+                "show_in_graphql": 1,
+                "graphql_field_name": "aboutStoryLead"
+            },
+            {
+                "key": "field_about_story_body",
+                "label": "Body Text",
+                "name": "about_story_body",
+                "aria-label": "",
+                "type": "textarea",
+                "instructions": "Supporting story paragraph.",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "rows": 5,
+                "placeholder": "",
+                "new_lines": "",
+                "show_in_graphql": 1,
+                "graphql_field_name": "aboutStoryBody"
+            },
+            {
+                "key": "field_about_vision_tab",
+                "label": "Vision & Mission",
+                "name": "",
+                "aria-label": "",
+                "type": "tab",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": false,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "placement": "top",
+                "endpoint": 0,
+                "selected": 0
+            },
+            {
+                "key": "field_about_vision_title",
+                "label": "Vision Title",
+                "name": "about_vision_title",
+                "aria-label": "",
+                "type": "text",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "Our Vision",
+                "maxlength": "",
+                "placeholder": "",
+                "prepend": "",
+                "append": "",
+                "show_in_graphql": 1,
+                "graphql_field_name": "aboutVisionTitle"
+            },
+            {
+                "key": "field_about_vision_text",
+                "label": "Vision Text",
+                "name": "about_vision_text",
+                "aria-label": "",
+                "type": "textarea",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "rows": 4,
+                "placeholder": "",
+                "new_lines": "",
+                "show_in_graphql": 1,
+                "graphql_field_name": "aboutVisionText"
+            },
+            {
+                "key": "field_about_mission_title",
+                "label": "Mission Title",
+                "name": "about_mission_title",
+                "aria-label": "",
+                "type": "text",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "Our Mission",
+                "maxlength": "",
+                "placeholder": "",
+                "prepend": "",
+                "append": "",
+                "show_in_graphql": 1,
+                "graphql_field_name": "aboutMissionTitle"
+            },
+            {
+                "key": "field_about_mission_text",
+                "label": "Mission Text",
+                "name": "about_mission_text",
+                "aria-label": "",
+                "type": "textarea",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "maxlength": "",
+                "rows": 4,
+                "placeholder": "",
+                "new_lines": "",
+                "show_in_graphql": 1,
+                "graphql_field_name": "aboutMissionText"
+            },
+            {
+                "key": "field_about_showcase_tab",
+                "label": "Showcase",
+                "name": "",
+                "aria-label": "",
+                "type": "tab",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": false,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "placement": "top",
+                "endpoint": 0,
+                "selected": 0
+            },
+            {
+                "key": "field_about_showcase_logo",
+                "label": "Showcase Logo Image",
+                "name": "about_showcase_logo_image",
+                "aria-label": "",
+                "type": "image",
+                "instructions": "Centered logo overlay in the proof\/showcase section.",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "return_format": "array",
+                "library": "all",
+                "min_width": "",
+                "min_height": "",
+                "min_size": "",
+                "max_width": "",
+                "max_height": "",
+                "max_size": "",
+                "mime_types": "",
+                "allow_in_bindings": 0,
+                "preview_size": "medium",
+                "show_in_graphql": 1,
+                "graphql_field_name": "aboutShowcaseLogoImage"
+            },
+            {
+                "key": "field_about_showcase_cards",
+                "label": "Showcase Cards",
+                "name": "about_showcase_cards",
+                "aria-label": "",
+                "type": "repeater",
+                "instructions": "Stats \/ proof cards (text-only or with image). Same shape as Home Showcase cards.",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "layout": "block",
+                "button_label": "Add Card",
+                "min": 0,
+                "max": 0,
+                "rows_per_page": 20,
+                "collapsed": "field_about_showcase_card_title",
+                "show_in_graphql": 1,
+                "graphql_field_name": "aboutShowcaseCards",
+                "sub_fields": [
+                    {
+                        "key": "field_about_showcase_card_type",
+                        "label": "Card Type",
+                        "name": "card_type",
+                        "aria-label": "",
+                        "type": "select",
+                        "instructions": "",
+                        "required": 0,
+                        "conditional_logic": 0,
+                        "wrapper": {
+                            "width": "",
+                            "class": "",
+                            "id": ""
+                        },
+                        "choices": {
+                            "text": "Text only",
+                            "image": "With image"
+                        },
+                        "default_value": "text",
+                        "return_format": "value",
+                        "multiple": 0,
+                        "allow_null": 0,
+                        "ui": 0,
+                        "ajax": 0,
+                        "placeholder": "",
+                        "show_in_graphql": 1,
+                        "graphql_field_name": "cardType",
+                        "parent_repeater": "field_about_showcase_cards",
+                        "create_options": 0,
+                        "save_options": 0
+                    },
+                    {
+                        "key": "field_about_showcase_card_title",
+                        "label": "Title",
+                        "name": "title",
+                        "aria-label": "",
+                        "type": "text",
+                        "instructions": "",
+                        "required": 0,
+                        "conditional_logic": 0,
+                        "wrapper": {
+                            "width": "",
+                            "class": "",
+                            "id": ""
+                        },
+                        "default_value": "",
+                        "maxlength": "",
+                        "placeholder": "",
+                        "prepend": "",
+                        "append": "",
+                        "show_in_graphql": 1,
+                        "graphql_field_name": "title",
+                        "parent_repeater": "field_about_showcase_cards"
+                    },
+                    {
+                        "key": "field_about_showcase_card_subtitle",
+                        "label": "Subtitle",
+                        "name": "subtitle",
+                        "aria-label": "",
+                        "type": "text",
+                        "instructions": "",
+                        "required": 0,
+                        "conditional_logic": 0,
+                        "wrapper": {
+                            "width": "",
+                            "class": "",
+                            "id": ""
+                        },
+                        "default_value": "",
+                        "maxlength": "",
+                        "placeholder": "",
+                        "prepend": "",
+                        "append": "",
+                        "show_in_graphql": 1,
+                        "graphql_field_name": "subtitle",
+                        "parent_repeater": "field_about_showcase_cards"
+                    },
+                    {
+                        "key": "field_about_showcase_card_description",
+                        "label": "Description",
+                        "name": "description",
+                        "aria-label": "",
+                        "type": "textarea",
+                        "instructions": "",
+                        "required": 0,
+                        "conditional_logic": 0,
+                        "wrapper": {
+                            "width": "",
+                            "class": "",
+                            "id": ""
+                        },
+                        "default_value": "",
+                        "maxlength": "",
+                        "rows": 2,
+                        "placeholder": "",
+                        "new_lines": "",
+                        "show_in_graphql": 1,
+                        "graphql_field_name": "description",
+                        "parent_repeater": "field_about_showcase_cards"
+                    },
+                    {
+                        "key": "field_about_showcase_card_image",
+                        "label": "Image (for image type)",
+                        "name": "image",
+                        "aria-label": "",
+                        "type": "image",
+                        "instructions": "",
+                        "required": 0,
+                        "conditional_logic": 0,
+                        "wrapper": {
+                            "width": "",
+                            "class": "",
+                            "id": ""
+                        },
+                        "return_format": "array",
+                        "library": "all",
+                        "min_width": "",
+                        "min_height": "",
+                        "min_size": "",
+                        "max_width": "",
+                        "max_height": "",
+                        "max_size": "",
+                        "mime_types": "",
+                        "allow_in_bindings": 0,
+                        "preview_size": "medium",
+                        "show_in_graphql": 1,
+                        "graphql_field_name": "image",
+                        "parent_repeater": "field_about_showcase_cards"
+                    },
+                    {
+                        "key": "field_about_showcase_card_bg",
+                        "label": "Background class \/ color",
+                        "name": "background_class",
+                        "aria-label": "",
+                        "type": "text",
+                        "instructions": "Hex color (e.g. #141414) or Tailwind class.",
+                        "required": 0,
+                        "conditional_logic": 0,
+                        "wrapper": {
+                            "width": "",
+                            "class": "",
+                            "id": ""
+                        },
+                        "default_value": "",
+                        "maxlength": "",
+                        "placeholder": "#141414",
+                        "prepend": "",
+                        "append": "",
+                        "show_in_graphql": 1,
+                        "graphql_field_name": "backgroundClass",
+                        "parent_repeater": "field_about_showcase_cards"
+                    },
+                    {
+                        "key": "field_about_showcase_card_text_color",
+                        "label": "Text color class",
+                        "name": "text_color_class",
+                        "aria-label": "",
+                        "type": "text",
+                        "instructions": "e.g. text-white or text-black",
+                        "required": 0,
+                        "conditional_logic": 0,
+                        "wrapper": {
+                            "width": "",
+                            "class": "",
+                            "id": ""
+                        },
+                        "default_value": "",
+                        "maxlength": "",
+                        "placeholder": "text-white",
+                        "prepend": "",
+                        "append": "",
+                        "show_in_graphql": 1,
+                        "graphql_field_name": "textColorClass",
+                        "parent_repeater": "field_about_showcase_cards"
+                    }
+                ]
+            },
+            {
+                "key": "field_about_principles_tab",
+                "label": "Principles",
+                "name": "",
+                "aria-label": "",
+                "type": "tab",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": false,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "placement": "top",
+                "endpoint": 0,
+                "selected": 0
+            },
+            {
+                "key": "field_about_principles_title",
+                "label": "Section Title",
+                "name": "about_principles_title",
+                "aria-label": "",
+                "type": "text",
+                "instructions": "Sticky left-side heading.",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "The Principles Behind Our Work.",
+                "maxlength": "",
+                "placeholder": "",
+                "prepend": "",
+                "append": "",
+                "show_in_graphql": 1,
+                "graphql_field_name": "aboutPrinciplesTitle"
+            },
+            {
+                "key": "field_about_principles",
+                "label": "Principle Cards",
+                "name": "about_principles",
+                "aria-label": "",
+                "type": "repeater",
+                "instructions": "Right-side cards that scroll while the title stays sticky.",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "layout": "block",
+                "button_label": "Add Principle",
+                "min": 0,
+                "max": 0,
+                "rows_per_page": 20,
+                "collapsed": "field_about_principle_title",
+                "show_in_graphql": 1,
+                "graphql_field_name": "aboutPrinciples",
+                "sub_fields": [
+                    {
+                        "key": "field_about_principle_title",
+                        "label": "Title",
+                        "name": "principle_title",
+                        "aria-label": "",
+                        "type": "text",
+                        "instructions": "",
+                        "required": 1,
+                        "conditional_logic": 0,
+                        "wrapper": {
+                            "width": "",
+                            "class": "",
+                            "id": ""
+                        },
+                        "default_value": "",
+                        "maxlength": "",
+                        "placeholder": "",
+                        "prepend": "",
+                        "append": "",
+                        "show_in_graphql": 1,
+                        "graphql_field_name": "principleTitle",
+                        "parent_repeater": "field_about_principles"
+                    },
+                    {
+                        "key": "field_about_principle_description",
+                        "label": "Description",
+                        "name": "principle_description",
+                        "aria-label": "",
+                        "type": "textarea",
+                        "instructions": "",
+                        "required": 0,
+                        "conditional_logic": 0,
+                        "wrapper": {
+                            "width": "",
+                            "class": "",
+                            "id": ""
+                        },
+                        "default_value": "",
+                        "maxlength": "",
+                        "rows": 3,
+                        "placeholder": "",
+                        "new_lines": "",
+                        "show_in_graphql": 1,
+                        "graphql_field_name": "principleDescription",
+                        "parent_repeater": "field_about_principles"
+                    }
+                ]
+            },
+            {
+                "key": "field_about_testimonials_tab",
+                "label": "Testimonials",
+                "name": "",
+                "aria-label": "",
+                "type": "tab",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": false,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "placement": "top",
+                "endpoint": 0,
+                "selected": 0
+            },
+            {
+                "key": "field_about_testimonials_source",
+                "label": "Testimonials Source",
+                "name": "about_testimonials_source",
+                "aria-label": "",
+                "type": "select",
+                "instructions": "Use from Home = same content as Home → Testimonials. Custom = edit testimonials below for this page only.",
+                "required": 0,
+                "conditional_logic": false,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "choices": {
+                    "from_home": "Use from Home",
+                    "custom": "Custom"
+                },
+                "default_value": "from_home",
+                "return_format": "value",
+                "multiple": 0,
+                "allow_null": 0,
+                "ui": 1,
+                "ajax": 0,
+                "placeholder": "",
+                "show_in_graphql": 1,
+                "graphql_field_name": "aboutTestimonialsSource"
+            },
+            {
+                "key": "field_about_testimonials",
+                "label": "Testimonials",
+                "name": "about_testimonials",
+                "aria-label": "",
+                "type": "repeater",
+                "instructions": "Custom carousel slides (photo + quote). Only used when Testimonials Source = Custom. Same field shape as Home.",
+                "required": 0,
+                "conditional_logic": [
+                    [
+                        {
+                            "field": "field_about_testimonials_source",
+                            "operator": "==",
+                            "value": "custom"
+                        }
+                    ]
+                ],
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "layout": "block",
+                "button_label": "Add Testimonial",
+                "min": 0,
+                "max": 0,
+                "rows_per_page": 20,
+                "collapsed": "field_about_testimonial_author",
+                "show_in_graphql": 1,
+                "graphql_field_name": "aboutTestimonials",
+                "sub_fields": [
+                    {
+                        "key": "field_about_testimonial_image",
+                        "label": "Photo",
+                        "name": "testimonial_image",
+                        "aria-label": "",
+                        "type": "image",
+                        "instructions": "",
+                        "required": 0,
+                        "conditional_logic": 0,
+                        "wrapper": {
+                            "width": "",
+                            "class": "",
+                            "id": ""
+                        },
+                        "return_format": "array",
+                        "library": "all",
+                        "min_width": "",
+                        "min_height": "",
+                        "min_size": "",
+                        "max_width": "",
+                        "max_height": "",
+                        "max_size": "",
+                        "mime_types": "",
+                        "allow_in_bindings": 0,
+                        "preview_size": "medium",
+                        "show_in_graphql": 1,
+                        "graphql_field_name": "testimonialImage",
+                        "parent_repeater": "field_about_testimonials"
+                    },
+                    {
+                        "key": "field_about_testimonial_quote",
+                        "label": "Quote",
+                        "name": "testimonial_quote",
+                        "aria-label": "",
+                        "type": "textarea",
+                        "instructions": "",
+                        "required": 1,
+                        "conditional_logic": 0,
+                        "wrapper": {
+                            "width": "",
+                            "class": "",
+                            "id": ""
+                        },
+                        "default_value": "",
+                        "maxlength": "",
+                        "rows": 4,
+                        "placeholder": "",
+                        "new_lines": "",
+                        "show_in_graphql": 1,
+                        "graphql_field_name": "testimonialQuote",
+                        "parent_repeater": "field_about_testimonials"
+                    },
+                    {
+                        "key": "field_about_testimonial_author",
+                        "label": "Author",
+                        "name": "testimonial_author",
+                        "aria-label": "",
+                        "type": "text",
+                        "instructions": "",
+                        "required": 1,
+                        "conditional_logic": 0,
+                        "wrapper": {
+                            "width": "",
+                            "class": "",
+                            "id": ""
+                        },
+                        "default_value": "",
+                        "maxlength": "",
+                        "placeholder": "",
+                        "prepend": "",
+                        "append": "",
+                        "show_in_graphql": 1,
+                        "graphql_field_name": "testimonialAuthor",
+                        "parent_repeater": "field_about_testimonials"
+                    },
+                    {
+                        "key": "field_about_testimonial_role",
+                        "label": "Role Prefix",
+                        "name": "testimonial_role",
+                        "aria-label": "",
+                        "type": "text",
+                        "instructions": "Text before company name, e.g. Founder at",
+                        "required": 0,
+                        "conditional_logic": 0,
+                        "wrapper": {
+                            "width": "",
+                            "class": "",
+                            "id": ""
+                        },
+                        "default_value": "",
+                        "maxlength": "",
+                        "placeholder": "Founder at",
+                        "prepend": "",
+                        "append": "",
+                        "show_in_graphql": 1,
+                        "graphql_field_name": "testimonialRole",
+                        "parent_repeater": "field_about_testimonials"
+                    },
+                    {
+                        "key": "field_about_testimonial_company",
+                        "label": "Company",
+                        "name": "testimonial_company",
+                        "aria-label": "",
+                        "type": "text",
+                        "instructions": "",
+                        "required": 0,
+                        "conditional_logic": 0,
+                        "wrapper": {
+                            "width": "",
+                            "class": "",
+                            "id": ""
+                        },
+                        "default_value": "",
+                        "maxlength": "",
+                        "placeholder": "",
+                        "prepend": "",
+                        "append": "",
+                        "show_in_graphql": 1,
+                        "graphql_field_name": "testimonialCompany",
+                        "parent_repeater": "field_about_testimonials"
+                    },
+                    {
+                        "key": "field_about_testimonial_highlight",
+                        "label": "Highlight Company",
+                        "name": "highlight_company",
+                        "aria-label": "",
+                        "type": "true_false",
+                        "instructions": "Style company name with accent (like home Tinder em).",
+                        "required": 0,
+                        "conditional_logic": 0,
+                        "wrapper": {
+                            "width": "",
+                            "class": "",
+                            "id": ""
+                        },
+                        "message": "",
+                        "default_value": 0,
+                        "ui": 1,
+                        "ui_on_text": "Yes",
+                        "ui_off_text": "No",
+                        "show_in_graphql": 1,
+                        "graphql_field_name": "highlightCompany",
+                        "parent_repeater": "field_about_testimonials"
+                    }
+                ]
+            },
+            {
+                "key": "field_about_logos_tab",
+                "label": "Client Logos",
+                "name": "",
+                "aria-label": "",
+                "type": "tab",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": false,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "placement": "top",
+                "endpoint": 0,
+                "selected": 0
+            },
+            {
+                "key": "field_about_client_logos_source",
+                "label": "Client Logos Source",
+                "name": "about_client_logos_source",
+                "aria-label": "",
+                "type": "select",
+                "instructions": "Use from Home = same logos as Home → Our Clients. Custom = edit logos below for this page only.",
+                "required": 0,
+                "conditional_logic": false,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "choices": {
+                    "from_home": "Use from Home",
+                    "custom": "Custom"
+                },
+                "default_value": "from_home",
+                "return_format": "value",
+                "multiple": 0,
+                "allow_null": 0,
+                "ui": 1,
+                "ajax": 0,
+                "placeholder": "",
+                "show_in_graphql": 1,
+                "graphql_field_name": "aboutClientLogosSource"
+            },
+            {
+                "key": "field_about_client_logos",
+                "label": "Client Logos",
+                "name": "about_client_logos",
+                "aria-label": "",
+                "type": "repeater",
+                "instructions": "Custom logo grid below testimonials. Only used when Client Logos Source = Custom.",
+                "required": 0,
+                "conditional_logic": [
+                    [
+                        {
+                            "field": "field_about_client_logos_source",
+                            "operator": "==",
+                            "value": "custom"
+                        }
+                    ]
+                ],
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "layout": "table",
+                "button_label": "Add Logo",
+                "min": 0,
+                "max": 0,
+                "rows_per_page": 40,
+                "collapsed": "field_about_logo_name",
+                "show_in_graphql": 1,
+                "graphql_field_name": "aboutClientLogos",
+                "sub_fields": [
+                    {
+                        "key": "field_about_logo_image",
+                        "label": "Logo Image",
+                        "name": "logo_image",
+                        "aria-label": "",
+                        "type": "image",
+                        "instructions": "",
+                        "required": 1,
+                        "conditional_logic": 0,
+                        "wrapper": {
+                            "width": "",
+                            "class": "",
+                            "id": ""
+                        },
+                        "return_format": "array",
+                        "library": "all",
+                        "min_width": "",
+                        "min_height": "",
+                        "min_size": "",
+                        "max_width": "",
+                        "max_height": "",
+                        "max_size": "",
+                        "mime_types": "",
+                        "allow_in_bindings": 0,
+                        "preview_size": "medium",
+                        "show_in_graphql": 1,
+                        "graphql_field_name": "logoImage",
+                        "parent_repeater": "field_about_client_logos"
+                    },
+                    {
+                        "key": "field_about_logo_name",
+                        "label": "Client Name",
+                        "name": "logo_name",
+                        "aria-label": "",
+                        "type": "text",
+                        "instructions": "Used for image alt text.",
+                        "required": 0,
+                        "conditional_logic": 0,
+                        "wrapper": {
+                            "width": "",
+                            "class": "",
+                            "id": ""
+                        },
+                        "default_value": "",
+                        "maxlength": "",
+                        "placeholder": "",
+                        "prepend": "",
+                        "append": "",
+                        "show_in_graphql": 1,
+                        "graphql_field_name": "logoName",
+                        "parent_repeater": "field_about_client_logos"
+                    }
+                ]
+            }
+        ],
+        "location": [
+            [
+                {
+                    "param": "page",
+                    "operator": "==",
+                    "value": "4786"
+                }
+            ]
+        ],
+        "menu_order": 0,
+        "position": "normal",
+        "style": "default",
+        "label_placement": "top",
+        "instruction_placement": "label",
+        "hide_on_screen": "",
+        "active": true,
+        "description": "Fields for the About Us page (\/about-us). Testimonials + Client Logos can Use from Home or Custom. Exposed in WPGraphQL as aboutUsPage.",
+        "show_in_rest": 0,
+        "display_title": "",
+        "show_in_graphql": 1,
+        "graphql_field_name": "aboutUsPage",
+        "map_graphql_types_from_location_rules": 0,
+        "graphql_types": ""
+    }
+]

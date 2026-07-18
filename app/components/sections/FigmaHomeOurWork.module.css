@@ -96,6 +96,13 @@
   transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.imageFallback {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(145deg, #2a2a2a 0%, #141414 55%, #1c1c1c 100%);
+}
+
 .cardLink:hover .image {
   transform: scale(1.015);
 }

@@ -4,7 +4,12 @@
  */
 
 import { mapPostToBlogCard, type BlogPostNode } from "@/app/lib/blog-api";
-import { extractPortfolioDetails, resolveImageUrl, resolveVideoUrl } from "@/app/lib/our-work-api";
+import {
+  extractPortfolioListingCard,
+  getListingCardImageUrl,
+  resolveImageUrl,
+  resolveVideoUrl,
+} from "@/app/lib/our-work-api";
 import { portfolioDetailPath } from "@/app/lib/portfolio-url";
 import { splitCmsTextToParagraphs } from "@/app/lib/split-cms-text-to-paragraphs";
 import type { HomePageFields } from "@/app/lib/home-api";
@@ -343,16 +348,16 @@ function toHomeOurWorkItems(raw: unknown): HomeOurWorkItem[] {
     const node = p as Record<string, unknown> | null | undefined;
     const title = (node?.title as string)?.trim() ?? "";
     const slug = (node?.slug as string)?.trim();
-    const excerpt = (node?.excerpt as string)?.trim() ?? "";
-    const details = extractPortfolioDetails(node);
-    const imgNode = (details?.backgroundImage ?? details?.heroBackgroundImage) as {
-      node?: { sourceUrl?: string; mediaItemUrl?: string };
-    } | null | undefined;
-    const image =
-      resolve(imgNode?.node?.sourceUrl ?? imgNode?.node?.mediaItemUrl) ?? "";
+    const listingCard = extractPortfolioListingCard(node);
     const link = portfolioDetailPath(slug);
-    return { title, description: excerpt || undefined, image, link };
-  }).filter((item) => item.title || item.image);
+    return {
+      title: listingCard?.portfolioTitle?.trim() || title,
+      description: listingCard?.portfolioDescription?.trim() || undefined,
+      subtitle: listingCard?.portfolioSubtitle?.trim() || undefined,
+      image: getListingCardImageUrl(listingCard) || "",
+      link,
+    };
+  }).filter((item) => Boolean(item.title));
 }
 
 type NormalizedMediaNode = { node?: { sourceUrl?: string | null; mediaItemUrl?: string | null } | null } | null | undefined;
@@ -514,7 +519,6 @@ export function normalizeOurWork(fields: HomePageFields | null): HomeOurWorkProp
   const globalSubtitle = listing?.homePortfolioListingSubtitle?.trim();
   const globalTitle = listing?.homePortfolioListingTitle?.trim();
   const globalDescription = listing?.homePortfolioListingDescription?.trim();
-  const globalCards = (listing?.homePortfolioListingCards ?? []).filter(Boolean);
   const perPortfolioOverrides = ((listing?.homePortfolioPerPortfolioItems ?? []).filter(Boolean) as PerPortfolioOverride[]);
 
   const unlinkedOverridesQueue = perPortfolioOverrides.filter(
@@ -567,60 +571,23 @@ export function normalizeOurWork(fields: HomePageFields | null): HomeOurWorkProp
     const portfolioSlug = portfolio.slug?.trim();
     const link = portfolioDetailPath(portfolioSlug);
 
-    const portfolioListing = portfolio.homePortfolioListing;
-    const ownCards = (portfolioListing?.portfolioListingCards ?? []).filter(Boolean);
-
-    const baseSubtitle = portfolioListing?.portfolioListingSubtitle?.trim() || globalSubtitle || "";
-    const baseTitle = portfolio.title?.trim() || "";
-    const baseDescription = portfolio.excerpt?.trim() || "";
-    const portfolioDetails = extractPortfolioDetails(portfolio);
-    const baseImage =
-      resolve(
-        portfolioDetails?.backgroundImage?.node?.sourceUrl ??
-        portfolioDetails?.backgroundImage?.node?.mediaItemUrl ??
-        portfolioDetails?.heroBackgroundImage?.node?.sourceUrl ??
-        portfolioDetails?.heroBackgroundImage?.node?.mediaItemUrl ??
-        undefined
-      ) || "";
-
-    const mainSubtitle = matchedOverride?.portfolioSubtitle?.trim() || baseSubtitle;
+    const listingCard = extractPortfolioListingCard(portfolio);
+    const mainSubtitle = listingCard?.portfolioSubtitle?.trim() || "";
     const mainTitle =
-      matchedOverride?.portfolioTitle?.trim() ||
-      portfolioListing?.portfolioListingTitle?.trim() ||
-      baseTitle;
-    const mainDescription =
-      matchedOverride?.portfolioDescription?.trim() ||
-      portfolioListing?.portfolioListingDescription?.trim() ||
-      baseDescription;
-    const mainImage =
-      getImageFromNode(matchedOverride?.portfolioImage) ||
-      baseImage;
+      listingCard?.portfolioTitle?.trim() ||
+      portfolio.title?.trim() ||
+      "";
+    const mainDescription = listingCard?.portfolioDescription?.trim() || "";
+    const mainImage = getListingCardImageUrl(listingCard) || "";
 
-    const overrideCards = (matchedOverride?.portfolioCards ?? []).filter(Boolean);
-    const chosenCards =
-      overrideCards.length > 0
-        ? overrideCards
-        : ownCards.length > 0
-          ? ownCards
-          : globalCards;
+    if (!mainTitle) return;
 
-    if (chosenCards.length > 0) {
-      chosenCards.forEach((card) => {
-        const c = card as {
-          cardSubtitle?: string | null;
-          cardTitle?: string | null;
-          cardDescription?: string | null;
-          cardImage?: NormalizedMediaNode;
-        };
-        builtItems.push({
-          subtitle: c.cardSubtitle?.trim() || mainSubtitle,
-          title: c.cardTitle?.trim() || mainTitle,
-          description: c.cardDescription?.trim() || mainDescription,
-          image: getImageFromNode(c.cardImage) || mainImage,
-          link,
-        });
-      });
-      return;
+    // Keep section title/subtitle overrides from Home when present (selection only).
+    if (matchedOverride?.sectionTitle?.trim() && !out.titleOverride) {
+      out.titleOverride = matchedOverride.sectionTitle.trim();
+    }
+    if (matchedOverride?.sectionSubtitle?.trim() && !out.sectionSubtitle) {
+      out.sectionSubtitle = matchedOverride.sectionSubtitle.trim();
     }
 
     builtItems.push({
@@ -634,27 +601,6 @@ export function normalizeOurWork(fields: HomePageFields | null): HomeOurWorkProp
 
   if (builtItems.length > 0) {
     out.items = builtItems;
-    return out;
-  }
-
-  if (globalCards.length > 0) {
-    out.items = globalCards.map((card) => {
-      const c = card as {
-        cardSubtitle?: string | null;
-        cardTitle?: string | null;
-        cardDescription?: string | null;
-        cardImage?: NormalizedMediaNode;
-      };
-      return {
-        subtitle: c.cardSubtitle?.trim() || globalSubtitle || "",
-        title: c.cardTitle?.trim() || globalTitle || "",
-        description:
-          c.cardDescription?.trim() ||
-          globalDescription ||
-          "",
-        image: getImageFromNode(c.cardImage) || "",
-      };
-    });
     return out;
   }
 

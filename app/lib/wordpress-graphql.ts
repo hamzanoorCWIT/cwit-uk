@@ -15,6 +15,8 @@ export type GraphQLResponse<T> = {
   errors?: Array<{ message: string }>;
 };
 
+export const WORDPRESS_REVALIDATE_SECONDS = 3600;
+
 export async function fetchWordPressGraphQL<T>(
   query: string,
   variables?: Record<string, unknown>
@@ -23,7 +25,7 @@ export async function fetchWordPressGraphQL<T>(
 
   const res = await fetch(endpoint, {
     method: "POST",
-    cache: "no-store",
+    next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ query, variables }),
   });

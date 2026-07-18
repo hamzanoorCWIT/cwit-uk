@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { fetchWordPressGraphQL } from "@/app/lib/wordpress-graphql";
 
 const GET_PAGE_BY_SLUG = `
@@ -18,7 +19,7 @@ export type WpPage = {
   content?: string | null;
 };
 
-export async function fetchWpPageBySlug(slug: string): Promise<WpPage | null> {
+export const fetchWpPageBySlug = cache(async (slug: string): Promise<WpPage | null> => {
   const normalized = slug.replace(/^\/+|\/+$/g, "").trim();
   if (!normalized) return null;
 
@@ -29,7 +30,8 @@ export async function fetchWpPageBySlug(slug: string): Promise<WpPage | null> {
     const page = res.data?.page;
     if (!page?.slug?.trim()) return null;
     return page;
-  } catch {
+  } catch (error) {
+    console.error(`[wp-page:${normalized}] Failed to fetch published page:`, error);
     return null;
   }
-}
+});
