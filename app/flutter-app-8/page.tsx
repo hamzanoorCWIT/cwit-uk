@@ -2,6 +2,7 @@ import OurClients from "../components/sections/OurClients";
 import AppWhyOpt, { ServiceCard } from "@/app/components/sections/AppWhyOpt";
 import Accordion from "../components/sections/Accordion";
 import ProjectContactForm from "../components/sections/ProjectContactForm";
+import { fetchDefaultContactFormProps } from "@/app/lib/contact-api";
 import flutterAppImg8 from "@/app/assets/imgs/flutter_app_8.png";
 import HeroBanner, { StatItem } from "@/app/components/ui/HeroBanner";
 import flutterBannerImg3 from "@/app/assets/imgs/flutter_banner_3.png";
@@ -11,7 +12,7 @@ import Blogs from "../components/sections/blogs";
 import OurWork, { WorkItem } from "../components/sections/OurWork";
 import ourWorkImg from "@/app/assets/imgs/our_work_img.png";
 
-export default function FlutterAppPage8() {
+export default async function FlutterAppPage8() {
 
   // Hero Banner Stats
   const heroStats: StatItem[] = [
@@ -114,6 +115,7 @@ export default function FlutterAppPage8() {
       category: "EDUCATION\nTECH\nWEBSITE",
     },
   ];
+  const contactForm = await fetchDefaultContactFormProps();
 
   return (
     <main className="min-h-screen relative">
@@ -180,7 +182,7 @@ export default function FlutterAppPage8() {
         videoPosition="left"
       />
       <Accordion />
-      <ProjectContactForm />
+      <ProjectContactForm  contactForm={contactForm} />
     </main>
   );
 }

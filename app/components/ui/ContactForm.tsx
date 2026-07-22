@@ -8,6 +8,7 @@ import {
   DEFAULT_CONTACT_SUBMIT_BUTTON_TEXT,
   DEFAULT_CONTACT_SUCCESS_MESSAGE,
   CONTACT_FORM_FIELD_LIMITS,
+  withRequiredIndicator,
 } from "@/app/lib/contact-form-config";
 
 if (typeof window !== "undefined") {
@@ -29,15 +30,6 @@ export type ContactFormFieldConfig = {
   placeholder: string;
   required?: boolean;
 };
-
-function withRequiredIndicator(text: string | undefined, required: boolean | undefined): string | undefined {
-  if (!text) return text;
-
-  const normalizedText = text.replace(/\s*\*+\s*$/, "").trim();
-  if (!normalizedText) return normalizedText;
-
-  return required ? `${normalizedText} *` : normalizedText;
-}
 
 export default function ContactForm({
   className = "",

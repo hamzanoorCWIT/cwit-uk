@@ -2,6 +2,7 @@ import OurClients from "../components/sections/OurClients";
 import AppWhyOpt, { ServiceCard } from "@/app/components/sections/AppWhyOpt";
 import Accordion from "../components/sections/Accordion";
 import ProjectContactForm from "../components/sections/ProjectContactForm";
+import { fetchDefaultContactFormProps } from "@/app/lib/contact-api";
 import flutterAppImg1 from "@/app/assets/imgs/flutter_app_1.png";
 import HeroBanner, { StatItem } from "@/app/components/ui/HeroBanner";
 import flutterBannerImg1 from "@/app/assets/imgs/flutter_banner_1.png";
@@ -11,7 +12,7 @@ import Blogs from "../components/sections/blogs";
 import OurWork, { WorkItem } from "../components/sections/OurWork";
 import ourWorkImg from "@/app/assets/imgs/our_work_img.png";
 
-export default function FlutterAppPage1() {
+export default async function FlutterAppPage1() {
 
   // Hero Banner Stats
   const heroStats: StatItem[] = [
@@ -114,6 +115,7 @@ export default function FlutterAppPage1() {
       category: "EDUCATION\nTECH\nWEBSITE",
     },
   ];
+  const contactForm = await fetchDefaultContactFormProps();
 
   return (
     <main className="min-h-screen relative">
@@ -182,7 +184,7 @@ export default function FlutterAppPage1() {
         // contentMaxWidth="w-[1104px] max-w-[1570px]"
       />
       <Accordion />
-      <ProjectContactForm />
+      <ProjectContactForm  contactForm={contactForm} />
     </main>
   );
 }

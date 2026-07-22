@@ -7,10 +7,11 @@ import ourWorkImg from "@/app/assets/imgs/our_work_img.png";
 import ClientTestimonials from "../components/sections/ClientTestimonials";
 import Accordion from "../components/sections/Accordion";
 import ProjectContactForm from "../components/sections/ProjectContactForm";
+import { fetchDefaultContactFormProps } from "@/app/lib/contact-api";
 import wpVipImg from "@/app/assets/imgs/wp_vip.png";
 import AppStartToEnd, { FeatureCard } from "../components/sections/AppStartToEnd";
 
-export default function WpVipPage() {
+export default async function WpVipPage() {
   const defaultWorkItems: WorkItem[] = [
     {
       title: "The Oxford Institute",
@@ -78,6 +79,7 @@ export default function WpVipPage() {
       description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam porttitor urna eu augue finibus pharetra. Proin faucibus mi eu velit hendrerit.",
     },
   ];
+  const contactForm = await fetchDefaultContactFormProps();
 
   return (
     <main className="min-h-screen relative">
@@ -121,7 +123,7 @@ export default function WpVipPage() {
       />
       <ClientTestimonials />
       <Accordion />
-      <ProjectContactForm />
+      <ProjectContactForm  contactForm={contactForm} />
     </main>
   );
 }

@@ -14,6 +14,8 @@ interface PageBannerProps {
   className?: string;
   minHeight?: string;
   maxWidth?: string;
+  /** Fully replaces the default title classes (incl. the global page-banner-title sizing). */
+  titleClassName?: string;
 }
 
 export default function PageBanner({
@@ -21,6 +23,7 @@ export default function PageBanner({
   className = "",
   minHeight = "300px",
   maxWidth,
+  titleClassName,
 }: PageBannerProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -72,7 +75,10 @@ export default function PageBanner({
         <div className={`${maxWidth} mx-auto page-banner-content-container`}>
           <h1
             ref={headingRef}
-            className="text-[36px] md:text-[60px] lg:text-[72px] xl:text-[84px] 2xl:text-[96px] min-[1440px]:text-[93px] min-[1920px]:text-[96px] font-[700] text-white leading-[1.3] sm:leading-[1.35] md:leading-[1.4] lg:leading-[1.35] xl:leading-[1.3] 2xl:leading-[1.25] page-banner-title"
+            className={
+              titleClassName ??
+              "text-[36px] md:text-[60px] lg:text-[72px] xl:text-[84px] 2xl:text-[96px] min-[1440px]:text-[93px] min-[1920px]:text-[96px] font-[700] text-white leading-[1.3] sm:leading-[1.35] md:leading-[1.4] lg:leading-[1.35] xl:leading-[1.3] 2xl:leading-[1.25] page-banner-title"
+            }
           >
             {title}
           </h1>

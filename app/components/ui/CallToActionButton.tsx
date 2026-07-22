@@ -95,6 +95,22 @@ export default function CallToActionButton({
       currentPath.startsWith('/marketing-app/') ||
       currentPath === '/salesforce' ||
       currentPath.startsWith('/salesforce/') ||
+      currentPath === '/wordpress' ||
+      currentPath.startsWith('/wordpress/') ||
+      currentPath === '/react' ||
+      currentPath.startsWith('/react/') ||
+      currentPath === '/real-estate' ||
+      currentPath.startsWith('/real-estate/') ||
+      currentPath === '/education' ||
+      currentPath.startsWith('/education/') ||
+      currentPath === '/healthcare' ||
+      currentPath.startsWith('/healthcare/') ||
+      currentPath === '/retail-ecommerce' ||
+      currentPath.startsWith('/retail-ecommerce/') ||
+      currentPath === '/banking' ||
+      currentPath.startsWith('/banking/') ||
+      currentPath === '/digital-solutions' ||
+      currentPath.startsWith('/digital-solutions/') ||
       currentPath === '/wp-vip' ||
       currentPath.startsWith('/wp-vip/') ||
       currentPath === '/next-js' ||

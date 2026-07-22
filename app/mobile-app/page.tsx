@@ -1,197 +1,93 @@
 import PageBanner from "@/app/components/ui/PageBanner";
-import AppStartToEnd from "@/app/components/sections/AppStartToEnd";
-import IndustriesSection, { IndustryCard } from "@/app/components/sections/AppIndustriesSection";
-import OurClients from "../components/sections/OurClients";
-import AppWhyOpt, { ServiceCard } from "@/app/components/sections/AppWhyOpt";
-import TechnologiesSection, { TechnologyCard } from "@/app/components/sections/AdvancedTechnologies";
-import MobileAppStats from "@/app/components/sections/AppStatsSection";
-import OurWork, { WorkItem } from "../components/sections/OurWork";
-import ourWorkImg from "@/app/assets/imgs/our_work_img.png";
-import ClientTestimonials from "../components/sections/ClientTestimonials";
-import Accordion from "../components/sections/Accordion";
+import AppFigmaSections from "@/app/components/sections/AppFigmaSections";
 import ProjectContactForm from "../components/sections/ProjectContactForm";
-import flutterIcon from "@/app/assets/imgs/flutter.png";
-import cloudIcon from "@/app/assets/imgs/cloud.png";
-import aiMlIcon from "@/app/assets/imgs/ai-ml.png";
-import blockchainIcon from "@/app/assets/imgs/blockchain.png";
-import arVrMrIcon from "@/app/assets/imgs/ar-vr-mr.png";
-import iotIcon from "@/app/assets/imgs/iot.png";
+import { fetchDefaultContactFormProps } from "@/app/lib/contact-api";
+import Accordion, { AccordionItem } from "../components/sections/Accordion";
+import { mobileAppFigmaContent } from "./mobile-app-content";
+import { fetchAboutProofContent } from "@/app/lib/about-proof";
 
-export default function MobileAppPage() {
-  const defaultWorkItems: WorkItem[] = [
-    {
-      title: "The Oxford Institute",
-      description: "70% increased in digital interaction of potential students looking for information",
-      image: ourWorkImg,
-      category: "EDUCATION\nTECH\nWEBSITE",
-    },
-    {
-      title: "The Oxford Institute",
-      description: "70% increased in digital interaction of potential students looking for information",
-      image: ourWorkImg,
-      category: "EDUCATION\nTECH\nWEBSITE",
-    },
-    {
-      title: "The Oxford Institute",
-      description: "70% increased in digital interaction of potential students looking for information",
-      image: ourWorkImg,
-      category: "EDUCATION\nTECH\nWEBSITE",
-    },
-    {
-      title: "The Oxford Institute",
-      description: "70% increased in digital interaction of potential students looking for information",
-      image: ourWorkImg,
-      category: "EDUCATION\nTECH\nWEBSITE",
-    },
-  ];
+export const revalidate = 3600;
 
-  const title = (<>Start-to-end Mobile App Development Company Saudi Arabia</>);
+const mobileAppFaqItems: AccordionItem[] = [
+  {
+    id: 1,
+    title: "What strategies do you use for optimizing website speed and performance?",
+    content:
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est.",
+  },
+  {
+    id: 2,
+    title: "How do you ensure data security and privacy for websites operating within Dubai’s legal framework?",
+    content:
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est. Vivamus eget nisi in turpis convallis tempor. Morbi bibendum velit vel justo tristique dapibus et nec eros. Etiam lacinia, risus et elementum vehicula, justo justo pulvinar nunc, eu auctor massa turpis vel ex. Integer faucibus dolor nibh, eu aliquet mauris mollis a. Aenean sodales ultricies leo eu elementum.",
+  },
+  {
+    id: 3,
+    title: "What are your capabilities in creating multilingual websites, particularly in Arabic and English?",
+    content:
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est.",
+  },
+  {
+    id: 4,
+    title: "How do you approach search engine optimization (SEO) for the MENA region, particularly?",
+    content:
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est.",
+  },
+  {
+    id: 5,
+    title: "What post-launch support and maintenance services do you offer for websites?",
+    content:
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est.",
+  },
+  {
+    id: 6,
+    title: "What is your experience with creating websites for Dubai’s real estate and tourism sector?",
+    content:
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est.",
+  },
+  {
+    id: 7,
+    title: "How do you tailor e-commerce solutions for the retail and shopping industry?",
+    content:
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est.",
+  },
+  {
+    id: 8,
+    title: "What measures do you take to optimize websites for high traffic during Dubai’s peak tourist seasons?",
+    content:
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est.",
+  },
+];
 
-  const whyOptParagraphs = [
-    "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est. Vivamus eget nisi in turpis convallis tempor. Morbi bibendum velit vel justo tristique dapibus et nec eros. Etiam lacinia, risus et elementum vehicula, justo justo pulvinar nunc, eu auctor massa turpis vel ex.",
-    "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est. Vivamus eget nisi in turpis convallis tempor. Morbi bibendum velit vel justo tristique dapibus et nec eros. Etiam lacinia, risus et elementum vehicula, justo justo pulvinar nunc, eu auctor massa turpis vel ex.",
-    "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est. Vivamus eget nisi in turpis convallis tempor. Morbi bibendum velit vel justo tristique dapibus et nec eros. Etiam lacinia, risus et elementum vehicula, justo justo pulvinar nunc, eu auctor massa turpis vel ex.",
-  ];
-
-  const whyOptServices: ServiceCard[] = [
-    {
-      title: "Product And Market Strategy",
-      description: "Enhancing digital interactions by focusing on intuitive interfaces and user-centric design principles.",
-      textColor: "text-white",
-      bgColor: "bg-[#141414]"
-    },
-    {
-      title: "Native App Development",
-      description: "Enhancing digital interactions by focusing on intuitive interfaces and user-centric design principles.",
-      textColor: "text-black",
-      bgColor: "bg-[#E3E3E3]"
-    },
-    {
-      title: "Ui/Ux Design",
-      description: "Creating visually appealing and functional websites through the process of designing and coding web content.",
-      textColor: "text-white",
-      bgColor: "bg-[#141414]"
-    },
-    {
-      title: "QA And Testing",
-      description: "Developing online marketplaces where businesses can showcase and sell their products or services to a global audience.",
-      textColor: "text-black",
-      bgColor: "bg-[#E3E3E3]"
-    },
-  ];
-
-  const industriesTitle = (<>Mobile App Development <br /> Industries We Cater To</>);
-
-  const industries: IndustryCard[] = [
-    {
-      title: "On-Demand",
-      description: "Enhancing digital interactions by focusing on intuitive interfaces and user-centric design principles.",
-    },
-    {
-      title: "Ecommerce",
-      description: "Creating visually appealing and functional websites through the process of designing and coding web content.",
-    },
-    {
-      title: "Restaurant",
-      description: "Building dynamic and interactive online platforms that enable users to perform specific tasks or access various services.",
-    },
-    {
-      title: "Event",
-      description: "Developing online marketplaces where businesses can showcase and sell their products or services to a global audience.",
-    },
-    {
-      title: "Travel",
-      description: "Implementing measures to protect digital systems, networks, and data from unauthorised access, attacks, and breaches.",
-    },
-    {
-      title: "Game App",
-      description: "Implementing measures to protect digital systems, networks, and data from unauthorised access, attacks, and breaches.",
-    },
-  ];
-
-  const technologiesTitle = "Advanced Technologies We Work With";
-
-  const technologies: TechnologyCard[] = [
-    {
-      icon: cloudIcon,
-      title: "Cloud Computing",
-      description: "Lorem ipsum dolor amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est. Vivamus eget nisi in turpis convallis tempor.",
-      width: "w-[439px]",
-      height: "h-[280px]",
-      offset: "md:mt-0",
-    },
-    {
-      icon: aiMlIcon,
-      title: "AI/ML",
-      description: "Lorem ipsum dolor amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est. Vivamus eget nisi in turpis convallis tempor.",
-      width: "w-[286px]",
-      height: "h-[359px]",
-      offset: "md:-mt-8",
-    },
-    {
-      icon: blockchainIcon,
-      title: "Blockchain",
-      description: "Lorem ipsum dolor amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est. Vivamus eget nisi in turpis convallis tempor.",
-      width: "w-[439px]",
-      height: "h-[280px]",
-      offset: "md:mt-4",
-    },
-    {
-      icon: arVrMrIcon,
-      title: "AR/VR/MR",
-      description: "Lorem ipsum dolor amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est. Vivamus eget nisi in turpis convallis tempor.",
-      width: "w-[286px]",
-      height: "h-[359px]",
-      offset: "md:-mt-12",
-    },
-    {
-      icon: iotIcon,
-      title: "IoT",
-      description: "Lorem ipsum dolor amet, consectetur adi elit. Sed posuere velit aliquet suscipit vol. Curabitur iaculis ornare est. Vivamus ege turpis convallis tempor.",
-      width: "w-[439px]",
-      height: "h-[280px]",
-      offset: "md:mt-6",
-    },
-  ];
+export default async function MobileAppPage() {
+  const { testimonials, clientLogos } =
+    await fetchAboutProofContent("mobile-app");
+  const contactForm = await fetchDefaultContactFormProps();
 
   return (
-    <main className="min-h-screen relative">
-      <PageBanner title="Mobile Apps" minHeight="100vh" />
-      <AppStartToEnd
-        title={title}
-        description="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est. Vivamus eget nisi in turpis convallis tempor. Morbi bibendum velit vel justo tristique dapibus et nec eros. Etiam lacinia, risus et elementum vehicula, justo justo pulvinar nunc, eu auctor massa turpis vel ex."
-        buttonText="CONTACT US"
+    <main className="min-h-screen relative bg-black">
+      {/* Title sized like the about-us banner heading (DigitalExperienceBanner). */}
+      <PageBanner
+        title="Mobile Apps"
+        minHeight="100vh"
+        titleClassName="font-graphik text-[22px] sm:text-[32px] md:text-[50px] lg:text-[65px] xl:text-[80px] font-[300] text-white leading-[1.3] sm:leading-[1.35] md:leading-[1.4] lg:leading-[1.35] xl:leading-[1.3] 2xl:leading-[1.25]"
       />
-      <IndustriesSection
-        title={industriesTitle}
-        industries={industries}
-        buttonText="CONTACT US"
+      <AppFigmaSections
+        content={mobileAppFigmaContent}
+        testimonials={testimonials}
+        clientLogos={clientLogos}
+        showIndustries
+        showWhyCards
+        showTechnologies
       />
-      <OurClients />
-      <AppWhyOpt
-        title="Mobile App Development Saudi Arabia - Why Opt For Element8?"
-        paragraphs={whyOptParagraphs}
-        services={whyOptServices}
-        buttonText="CONTACT US"
-        icon={flutterIcon}
-        iconAlt="flutter icon"
+
+      <ProjectContactForm title={"Have a project? Let's talk about it!"} figmaLayout  contactForm={contactForm} />
+      <Accordion
+        title="FAQs"
+        items={mobileAppFaqItems}
+        className="!min-h-0 !py-[122px]"
+        titleClassName="mx-auto mb-12 max-w-[1518px] px-5 text-left font-graphik text-[32px] font-medium leading-[42px] text-white md:text-[clamp(35px,2.604vw,50px)] md:leading-[1.28]"
       />
-      <OurWork
-        title="OUR WORK"
-        workItems={defaultWorkItems}
-        ctaVariant="outline"
-        className="bg-black"
-        showCTA={true}
-        ctaLabel="Let's Talk"
-      />
-      <TechnologiesSection
-        title={technologiesTitle}
-        technologies={technologies}
-      />
-      <MobileAppStats />
-      <ClientTestimonials />
-      <Accordion />
-      <ProjectContactForm />
     </main>
   );
 }

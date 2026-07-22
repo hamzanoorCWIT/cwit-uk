@@ -7,6 +7,7 @@ import {
   getWordPressGraphqlEndpoint,
   WORDPRESS_REVALIDATE_SECONDS,
 } from "@/app/lib/wordpress-graphql";
+import { resolveContactFormProps, type ResolvedContactFormProps } from "@/app/lib/contact-form-config";
 
 export const CONTACT_PAGE_URI =
   process.env.NEXT_PUBLIC_CONTACT_PAGE_URI || "/contact-us/";
@@ -211,4 +212,16 @@ export async function fetchDefaultContactPage(): Promise<GraphQLContactResponse>
 /** Extract contactPage fields from response */
 export function getContactPageFields(data: GraphQLContactResponse["data"]): ContactPageFields | null {
   return data?.page?.contactPage ?? null;
+}
+
+export async function fetchDefaultContactFormProps(): Promise<ResolvedContactFormProps> {
+  try {
+    const res = await fetchDefaultContactPage();
+    const fields = getContactPageFields(res.data);
+    return resolveContactFormProps(
+      (fields?.contactFormSettings ?? undefined) as Record<string, unknown> | undefined
+    );
+  } catch {
+    return resolveContactFormProps(undefined);
+  }
 }

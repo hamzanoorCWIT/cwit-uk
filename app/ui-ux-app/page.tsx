@@ -9,11 +9,12 @@ import ourWorkImg from "@/app/assets/imgs/our_work_img.png";
 import ClientTestimonials from "../components/sections/ClientTestimonials";
 import Accordion from "../components/sections/Accordion";
 import ProjectContactForm from "../components/sections/ProjectContactForm";
+import { fetchDefaultContactFormProps } from "@/app/lib/contact-api";
 import AppStartToEnd, { FeatureCard } from "../components/sections/AppStartToEnd";
 import UiUxTiltSection from "@/app/components/sections/UiUxTiltSection";
 import animatedClip4 from "@/app/assets/imgs/animated_clip_4.png";
 
-export default function UiUXAppPage() {
+export default async function UiUXAppPage() {
   const defaultWorkItems: WorkItem[] = [
     {
       title: "The Oxford Institute",
@@ -136,6 +137,7 @@ export default function UiUXAppPage() {
       bgColor: "bg-[#E3E3E3]"
     },
   ];
+  const contactForm = await fetchDefaultContactFormProps();
 
   return (
     <main className="min-h-screen relative">
@@ -174,7 +176,7 @@ export default function UiUXAppPage() {
       />
       <ClientTestimonials />
       <Accordion />
-      <ProjectContactForm />
+      <ProjectContactForm  contactForm={contactForm} />
     </main>
   );
 }
