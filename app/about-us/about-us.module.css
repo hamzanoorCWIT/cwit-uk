@@ -240,7 +240,9 @@
 
 .logoGrid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(140px, 1fr));
+  /* minmax(0, 1fr) lets columns shrink on laptop widths instead of
+     overflowing from a 140px floor (same treatment as mobile-app). */
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: clamp(28px, 2vw, 40px) clamp(40px, 4vw, 72px);
   align-items: center;
   width: min(1510px, 100%);
@@ -251,12 +253,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  min-width: 0;
   min-height: clamp(88px, 8.5vw, 140px);
   background: #fff;
 }
 
 .logoItem img {
-  max-width: clamp(180px, 18vw, 280px);
+  max-width: min(100%, clamp(180px, 18vw, 280px));
   max-height: 100%;
   width: auto;
   height: auto;
@@ -290,7 +293,7 @@
   }
 
   .logoGrid {
-    grid-template-columns: repeat(3, minmax(130px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -312,7 +315,7 @@
   }
 
   .logoItem img {
-    max-width: clamp(120px, 28vw, 170px);
+    max-width: min(100%, clamp(120px, 28vw, 170px));
     max-height: 100%;
   }
 }

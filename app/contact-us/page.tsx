@@ -9,10 +9,8 @@ import { fetchSeoByUri, type YoastSeo } from "@/app/lib/home-seo-api";
 import { yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
 import { buildDynamicAeoJsonLd } from "@/app/lib/aeo-schema";
 import {
-  buildContactFormFields,
-  DEFAULT_CONTACT_SUBMIT_BUTTON_TEXT,
-  DEFAULT_CONTACT_SUCCESS_MESSAGE,
   parseNumber,
+  resolveContactFormProps,
   trimString,
 } from "@/app/lib/contact-form-config";
 import { resolveImageUrl } from "@/app/lib/our-work-api";
@@ -49,11 +47,7 @@ export default async function ContactUsPage() {
   const bannerDescription = fields?.contactBanner?.bannerDescription?.trim() || "";
   const bannerBgUrl = fields?.contactBanner?.bannerBackgroundImage?.node?.sourceUrl;
   const formSettings = (fields?.contactFormSettings ?? undefined) as Record<string, unknown> | undefined;
-  const formFields = buildContactFormFields(formSettings);
-  const formSubmitButtonText =
-    trimString(fields?.contactFormSettings?.submitButtonText) || DEFAULT_CONTACT_SUBMIT_BUTTON_TEXT;
-  const formSuccessMessage =
-    trimString(fields?.contactFormSettings?.successMessage) || DEFAULT_CONTACT_SUCCESS_MESSAGE;
+  const contactForm = resolveContactFormProps(formSettings);
 
   const accordionTitle = fields?.contactAccordionTitle?.trim() || "";
   const accordionItems = fields?.contactAccordionItems?.length
@@ -102,9 +96,9 @@ export default async function ContactUsPage() {
         }
         contactForm={
           <ContactForm
-            fields={formFields}
-            submitButtonText={formSubmitButtonText}
-            successMessage={formSuccessMessage}
+            fields={contactForm.fields}
+            submitButtonText={contactForm.submitButtonText}
+            successMessage={contactForm.successMessage}
           />
         }
       />

@@ -1,241 +1,87 @@
+import Accordion, {
+  type AccordionItem,
+} from "@/app/components/sections/Accordion";
+import AppFigmaSections from "@/app/components/sections/AppFigmaSections";
+import ProjectContactForm from "@/app/components/sections/ProjectContactForm";
+import { fetchDefaultContactFormProps } from "@/app/lib/contact-api";
 import PageBanner from "@/app/components/ui/PageBanner";
-import AppStartToEnd from "@/app/components/sections/AppStartToEnd";
-import IndustriesSection, { IndustryCard } from "@/app/components/sections/AppIndustriesSection";
-import OurClients from "../components/sections/OurClients";
-import AppWhyOpt, { ServiceCard } from "@/app/components/sections/AppWhyOpt";
-import TechnologiesSection, { TechnologyCard } from "@/app/components/sections/AdvancedTechnologies";
-import AppStatsSection from "@/app/components/sections/AppStatsSection";
-import OurWork, { WorkItem } from "../components/sections/OurWork";
-import ourWorkImg from "@/app/assets/imgs/our_work_img.png";
-import ClientTestimonials from "../components/sections/ClientTestimonials";
-import Accordion from "../components/sections/Accordion";
-import ProjectContactForm from "../components/sections/ProjectContactForm";
-import web_build_1 from "@/app/assets/imgs/web_build_1.png";
-import wagtailIcon from "@/app/assets/imgs/wagtail.png";
-import nextjsIcon from "@/app/assets/imgs/nextjs.png";
-import wordpressVipIcon from "@/app/assets/imgs/wordpress.png";
-import umbracoIcon from "@/app/assets/imgs/umbraco.png";
-import nodejsIcon from "@/app/assets/imgs/nodejs.png";
-import ProcessSection, { ProcessStep } from "../components/sections/ProcessSection";
+import { fetchAboutProofContent } from "@/app/lib/about-proof";
+import { logoAppFigmaContent } from "./logo-app-content";
 
-export default function LogoAppPage() {
-  const defaultWorkItems: WorkItem[] = [
-    {
-      title: "The Oxford Institute",
-      description: "70% increased in digital interaction of potential students looking for information",
-      image: ourWorkImg,
-      category: "EDUCATION\nTECH\nWEBSITE",
-    },
-    {
-      title: "The Oxford Institute",
-      description: "70% increased in digital interaction of potential students looking for information",
-      image: ourWorkImg,
-      category: "EDUCATION\nTECH\nWEBSITE",
-    },
-    {
-      title: "The Oxford Institute",
-      description: "70% increased in digital interaction of potential students looking for information",
-      image: ourWorkImg,
-      category: "EDUCATION\nTECH\nWEBSITE",
-    },
-    {
-      title: "The Oxford Institute",
-      description: "70% increased in digital interaction of potential students looking for information",
-      image: ourWorkImg,
-      category: "EDUCATION\nTECH\nWEBSITE",
-    },
-  ];
-  const title = (<>We are a creative agency specializing in brand consulting, based in Saudi Arabia.</>);
-  const description = (<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est. Vivamus eget nisi in turpis convallis tempor. Morbi bibendum velit vel justo tristique dapibus et nec eros. Etiam lacinia, risus et elementum vehicula, justo justo pulvinar nunc, eu auctor massa turpis vel ex.</p>);
+export const revalidate = 3600;
 
-  const whyOptParagraphs = [
-    "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est. Vivamus eget nisi in turpis convallis tempor. Morbi bibendum velit vel justo tristique dapibus et nec eros.",
+const logoAppFaqItems: AccordionItem[] = [
+  {
+    id: 1,
+    title: "What does your logo design process look like?",
+    content:
+      "We start with discovery and brand strategy, explore multiple creative directions, refine the chosen mark with you, and deliver final files with clear usage guidelines.",
+  },
+  {
+    id: 2,
+    title: "How many logo concepts and revisions do I get?",
+    content:
+      "Every engagement includes multiple initial concepts and structured revision rounds. We iterate with you until the mark feels right, without compromising the quality of the final identity.",
+  },
+  {
+    id: 3,
+    title: "What files and formats will I receive with my logo?",
+    content:
+      "You receive print-ready and digital-ready packages, including vector source files, transparent PNGs, favicon sizes, and color and mono variations for every use case.",
+  },
+  {
+    id: 4,
+    title: "Can you refresh or modernize our existing logo instead of redesigning it?",
+    content:
+      "Yes. We can evolve your current mark, preserving the recognition you have built while improving clarity, scalability, and consistency across modern digital touchpoints.",
+  },
+  {
+    id: 5,
+    title: "Do you provide full brand identity beyond the logo?",
+    content:
+      "Yes. We deliver complete identity systems including color palettes, typography, stationery, packaging, social media kits, and brand guidelines your team can follow.",
+  },
+  {
+    id: 6,
+    title: "How do you make sure the logo works across all mediums?",
+    content:
+      "Every mark is tested at different sizes and contexts, from app icons and social avatars to signage and print, and delivered with variations built for each medium.",
+  },
+];
 
-    "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est. Vivamus eget nisi in turpis convallis tempor. Morbi bibendum velit vel justo tristique dapibus et nec eros. Etiam lacinia, risus et elementum vehicula, justo justo pulvinar nunc, eu auctor massa turpis vel ex.",
-
-    "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est vivamus eget.",
-  ];
-
-  const whyOptServices: ServiceCard[] = [
-    {
-      title: "Company Logo",
-      description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit cras bibendum imperdiet purus, ut laoreet orci.",
-      textColor: "text-white",
-      bgColor: "bg-[#141414]"
-    },
-    {
-      title: "Packaging Logo",
-      description: "Enhancing digital interactions by focusing on intuitive interfaces and user-centric design principles.",
-      textColor: "text-black",
-      bgColor: "bg-[#E3E3E3]"
-    },
-    {
-      title: "Corporate Identity",
-      description: "Creating visually appealing and functional websites through the process of designing and coding web content.",
-      textColor: "text-white",
-      bgColor: "bg-[#141414]"
-    },
-    {
-      title: "Business card",
-      description: "Developing online marketplaces where businesses can showcase and sell their products or services to a global audience.",
-      textColor: "text-black",
-      bgColor: "bg-[#E3E3E3]"
-    },
-  ];
-
-  const industriesTitle = (<>Logo Design Development <br /> Industries We Cater To</>);
-
-  const industries: IndustryCard[] = [
-    {
-      title: "Travel & Leisure",
-      description: "Enhancing digital interactions by focusing on intuitive interfaces and user-centric design principles.",
-      padding: "pb-6 md:pb-30 pt-6 md:pt-8 px-6 md:px-8",
-    },
-    {
-      title: "Finance",
-      description: "Creating visually appealing and functional websites through the process of designing and coding web content.",
-      padding: "pb-6 md:pb-30 pt-6 md:pt-8 px-6 md:px-8",
-    },
-    {
-      title: "Education",
-      description: "Building dynamic and interactive online platforms that enable users to perform specific tasks or access various services.",
-      padding: "pb-6 md:pb-30 pt-6 md:pt-8 px-6 md:px-8",
-    },
-    {
-      title: "Fashion & Beauty",
-      description: "Developing online marketplaces where businesses can showcase and sell their products or services to a global audience.",
-      padding: "pb-6 md:pb-30 pt-6 md:pt-8 px-6 md:px-8",
-    },
-    {
-      title: "Techs",
-      description: "Implementing measures to protect digital systems, networks, and data from unauthorised access, attacks, and breaches.",
-      padding: "pb-6 md:pb-30 pt-6 md:pt-8 px-6 md:px-8",
-    },
-    {
-      title: "F&B",
-      description: "Implementing measures to protect digital systems, networks, and data from unauthorised access, attacks, and breaches.",
-      padding: "pb-6 md:pb-30 pt-6 md:pt-8 px-6 md:px-8",
-    },
-    {
-      title: "Industrial",
-      description: "Enhancing digital interactions by focusing on intuitive interfaces and user-centric design principles.",
-      padding: "pb-6 md:pb-30 pt-6 md:pt-8 px-6 md:px-8",
-    },
-    {
-      title: "Healthcare",
-      description: "Creating visually appealing and functional websites through the process of designing and coding web content.",
-      padding: "pb-6 md:pb-30 pt-6 md:pt-8 px-6 md:px-8",
-    },
-    {
-      title: "Property & Real Estate",
-      description: "Building dynamic and interactive online platforms that enable users to perform specific tasks or access various services.",
-      padding: "pb-6 md:pb-30 pt-6 md:pt-8 px-6 md:px-8",
-    },
-  ];
-
-  const processSteps: ProcessStep[] = [
-    {
-      number: "1.",
-      title: "Think",
-      description: "We start with strategy, ensuring clearly defined goals and a messaging framework that will serve as the brand’s foundation.",
-    },
-    {
-      number: "2.",
-      title: "Create",
-      description: "We start with strategy, ensuring clearly defined goals and a messaging framework that will serve as the brand’s foundation.",
-    },
-    {
-      number: "3.",
-      title: "Connect",
-      description: "We start with strategy, ensuring clearly defined goals and a messaging framework that will serve as the brand’s foundation.",
-    },
-  ];
-
-  const technologies: TechnologyCard[] = [
-    {
-      icon: wagtailIcon,
-      title: "Wagtail",
-      description: "Lorem ipsum dolor amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est. Vivamus eget nisi in turpis convallis tempor.",
-      width: "w-[439px]",
-      height: "h-[280px]",
-      offset: "md:mt-0",
-    },
-    {
-      icon: nextjsIcon,
-      title: "Next.js",
-      description: "Lorem ipsum dolor amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est. Vivamus eget nisi in turpis convallis tempor.",
-      width: "w-[286px]",
-      height: "h-[359px]",
-      offset: "md:-mt-8",
-    },
-    {
-      icon: wordpressVipIcon,
-      title: "WordPress VIP",
-      description: "Lorem ipsum dolor amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est. Vivamus eget nisi in turpis convallis tempor.",
-      width: "w-[439px]",
-      height: "h-[280px]",
-      offset: "md:mt-4",
-    },
-    {
-      icon: umbracoIcon,
-      title: "Umbraco",
-      description: "Lorem ipsum dolor amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est. Vivamus eget nisi in turpis convallis tempor.",
-      width: "w-[286px]",
-      height: "h-[359px]",
-      offset: "md:-mt-12",
-    },
-    {
-      icon: nodejsIcon,
-      title: "Node.js",
-      description: "Lorem ipsum dolor amet, consectetur adi elit. Sed posuere velit aliquet suscipit vol. Curabitur iaculis ornare est. Vivamus ege turpis convallis tempor.",
-      width: "w-[439px]",
-      height: "h-[280px]",
-      offset: "md:mt-6",
-    },
-  ];
+export default async function LogoAppPage() {
+  const { testimonials, clientLogos } =
+    await fetchAboutProofContent("logo-app");
+  const contactForm = await fetchDefaultContactFormProps();
 
   return (
-    <main className="min-h-screen relative">
-      <PageBanner title="Logo Design" minHeight="100vh" />
-      <AppStartToEnd
-        title={title}
-        description={description}
-        buttonText="CONTACT US"
+    <main className="relative min-h-screen bg-black">
+      <PageBanner
+        title="Logo Design"
+        minHeight="100vh"
+        titleClassName="font-graphik text-[22px] font-[300] leading-[1.3] text-white sm:text-[32px] sm:leading-[1.35] md:text-[50px] md:leading-[1.4] lg:text-[65px] lg:leading-[1.35] xl:text-[80px] xl:leading-[1.3] 2xl:leading-[1.25]"
       />
-      <IndustriesSection
-        title={industriesTitle}
-        industries={industries}
-        buttonText="CONTACT US"
+
+      <AppFigmaSections
+        content={logoAppFigmaContent}
+        testimonials={testimonials}
+        clientLogos={clientLogos}
+        showIndustries
+        showWhyCards
+        showProcess
       />
-      <OurClients />
-      <AppWhyOpt
-        title="We are a Brand Consulting and Creative Agency Saudi Arabia - Why Opt or Element8?"
-        paragraphs={whyOptParagraphs}
-        services={whyOptServices}
-        buttonText="CONTACT US"
-        icon={web_build_1}
-        iconAlt="web development icon"
+
+      <ProjectContactForm
+        title="Have a brand project? Let's talk about it!"
+        figmaLayout
+        contactForm={contactForm}
       />
-      <OurWork
-        title="OUR WORK"
-        workItems={defaultWorkItems}
-        ctaVariant="outline"
-        className="bg-black"
-        showCTA={true}
-        ctaLabel="Let's Talk"
+      <Accordion
+        title="FAQs"
+        items={logoAppFaqItems}
+        className="!min-h-0 !py-[122px]"
+        titleClassName="mx-auto mb-12 max-w-[1518px] px-5 text-left font-graphik text-[32px] font-medium leading-[42px] text-white md:text-[clamp(35px,2.604vw,50px)] md:leading-[1.28]"
       />
-      {/* <TechnologiesSection
-                title={technologiesTitle}
-                technologies={technologies}
-            /> */}
-      <ProcessSection
-        title="Our Process"
-        steps={processSteps}
-      />
-      <AppStatsSection />
-      <ClientTestimonials />
-      <Accordion />
-      <ProjectContactForm />
     </main>
   );
 }

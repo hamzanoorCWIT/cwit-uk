@@ -15,6 +15,18 @@ export function trimString(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
 
+export function withRequiredIndicator(
+  text: string | undefined,
+  required: boolean | undefined
+): string | undefined {
+  if (!text) return text;
+
+  const normalizedText = text.replace(/\s*\*+\s*$/, "").trim();
+  if (!normalizedText) return normalizedText;
+
+  return required ? `${normalizedText} *` : normalizedText;
+}
+
 export function parseBooleanLike(value: unknown): boolean | undefined {
   if (typeof value === "boolean") return value;
   if (typeof value === "number") return value !== 0;

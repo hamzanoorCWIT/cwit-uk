@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { adminContactTemplate } from "@/app/emails/adminContactTemplate";
 import { userConfirmationTemplate } from "@/app/emails/userConfirmationTemplate";
 import { sendBrevoEmail } from "@/app/lib/brevo-email";
-import { buildContactFormFields } from "@/app/lib/contact-form-config";
+import { resolveContactFormProps } from "@/app/lib/contact-form-config";
 import { fetchDefaultContactPage, getContactPageFields } from "@/app/lib/contact-api";
 import {
   checkContactEmailRateLimit,
@@ -131,14 +131,14 @@ export async function POST(req: Request) {
     }
 
     let cmsRecipientEmail: string | undefined;
-    let configuredFields = buildContactFormFields(undefined);
+    let configuredFields = resolveContactFormProps(undefined).fields;
     try {
       const contactPageRes = await fetchDefaultContactPage();
       const contactFields = getContactPageFields(contactPageRes.data);
       cmsRecipientEmail = contactFields?.contactFormSettings?.recipientEmail?.trim() || undefined;
-      configuredFields = buildContactFormFields(
+      configuredFields = resolveContactFormProps(
         (contactFields?.contactFormSettings ?? undefined) as Record<string, unknown> | undefined
-      );
+      ).fields;
     } catch {
       cmsRecipientEmail = undefined;
     }

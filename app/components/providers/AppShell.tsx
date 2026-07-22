@@ -27,7 +27,27 @@ export default function AppShell({ children, siteSettings }: AppShellProps) {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const pathname = usePathname();
   const showGetStarted =
-    USE_COMPACT_FOOTER && !isWorkDetailsPage(pathname ?? "");
+    USE_COMPACT_FOOTER &&
+    !isWorkDetailsPage(pathname ?? "") &&
+    ![
+      "/mobile-app",
+      "/web-app",
+      "/logo-app",
+      "/seo-app",
+      "/security-app",
+      "/marketing-app",
+      "/salesforce",
+      "/ecommerce-app",
+      "/wordpress",
+      "/react",
+      "/flutter-app",
+      "/real-estate",
+      "/education",
+      "/healthcare",
+      "/retail-ecommerce",
+      "/banking",
+      "/digital-solutions",
+    ].some((route) => (pathname ?? "").startsWith(route));
 
   return (
     <SmoothScrollProvider>

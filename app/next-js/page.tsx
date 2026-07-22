@@ -8,10 +8,11 @@ import ourWorkImg from "@/app/assets/imgs/our_work_img.png";
 import ClientTestimonials from "../components/sections/ClientTestimonials";
 import Accordion from "../components/sections/Accordion";
 import ProjectContactForm from "../components/sections/ProjectContactForm";
+import { fetchDefaultContactFormProps } from "@/app/lib/contact-api";
 import nextjssrc from "@/app/assets/imgs/next_js.png";
 import AppStartToEnd, { FeatureCard } from "../components/sections/AppStartToEnd";
 
-export default function NextJsPage() {
+export default async function NextJsPage() {
   const defaultWorkItems: WorkItem[] = [
     {
       title: "The Oxford Institute",
@@ -149,6 +150,7 @@ export default function NextJsPage() {
       bgColor: "bg-[#E3E3E3]"
     },
   ];
+  const contactForm = await fetchDefaultContactFormProps();
 
   return (
     <main className="min-h-screen relative">
@@ -197,7 +199,7 @@ export default function NextJsPage() {
       />
       <ClientTestimonials />
       <Accordion />
-      <ProjectContactForm />
+      <ProjectContactForm  contactForm={contactForm} />
     </main>
   );
 }
