@@ -32,7 +32,7 @@ const STUDIO_PAGE_IDS: Record<StudioKey, number> = {
   digital: 734,
   application: 736,
   growth: 738,
-  ai: 4869,
+  ai: 4627,
 };
 
 function pickValue(value: string | string[] | null | undefined): string {
