@@ -108,6 +108,15 @@ export const uiUxFigmaContent = {
       },
     ],
   },
+  whyFullImage: {
+    title: "UI/UX Design Services in Saudi Arabia",
+    description:
+      "We design product experiences that feel clear, usable, and consistent across every screen and journey.",
+    ctaLabel: "Contact us",
+    maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
+    image:
+      "/figma-assets/67064913-d634-4196-81be-b0b3765990e3.png",
+  },
   augmentedSection: {
     title:
       "UI/UX Trends: Designing Experiences Users Keep Coming Back To",
@@ -130,6 +139,23 @@ export const uiUxFigmaContent = {
         description:
           "Shared components and tokens turn scattered screens into a coherent, maintainable experience across every product.",
         ctaLabel: "Read Post",
+      },
+    ],
+  },
+  process: {
+    title: "Our Process",
+    cards: [
+      {
+        title: "Discover",
+        text: "We research users, flows, and brand requirements to define the experience strategy.",
+      },
+      {
+        title: "Build",
+        text: "We design systems, prototypes, and interaction patterns ready for engineering handoff.",
+      },
+      {
+        title: "Launch",
+        text: "We validate with testing, refine details, and support implementation through launch.",
       },
     ],
   },

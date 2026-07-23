@@ -109,6 +109,15 @@ export const retailEcommerceFigmaContent = {
       },
     ],
   },
+  whyFullImage: {
+    title: "Retail and Ecommerce Digital Solutions in Saudi Arabia",
+    description:
+      "We help retail brands build digital experiences that turn browsing into buying across online and store channels.",
+    ctaLabel: "Contact us",
+    maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
+    image:
+      "/figma-assets/67064913-d634-4196-81be-b0b3765990e3.png",
+  },
   augmentedSection: {
     title:
       "Retail & Ecommerce Trends: Building Storefronts That Convert Across Channels",
@@ -134,6 +143,23 @@ export const retailEcommerceFigmaContent = {
         description:
           "Connected stock, POS, and fulfillment workflows help retailers deliver reliable shopping experiences across every channel.",
         ctaLabel: "Read Post",
+      },
+    ],
+  },
+  process: {
+    title: "Our Process",
+    cards: [
+      {
+        title: "Discover",
+        text: "We define catalog, checkout, and omnichannel goals before design and development begin.",
+      },
+      {
+        title: "Build",
+        text: "We build storefronts, payments, and retail integrations focused on conversion and operations.",
+      },
+      {
+        title: "Launch",
+        text: "We launch, optimize performance, and grow retention with ongoing commerce support.",
       },
     ],
   },

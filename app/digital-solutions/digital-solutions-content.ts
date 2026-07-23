@@ -109,6 +109,15 @@ export const digitalSolutionsFigmaContent = {
       },
     ],
   },
+  whyFullImage: {
+    title: "Digital Solutions in Saudi Arabia",
+    description:
+      "We help businesses transform with end-to-end digital solutions—strategy, design, engineering, and growth.",
+    ctaLabel: "Contact us",
+    maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
+    image:
+      "/figma-assets/67064913-d634-4196-81be-b0b3765990e3.png",
+  },
   augmentedSection: {
     title:
       "Digital Transformation in Practice: Solutions That Connect Strategy, Product, and Growth",
@@ -134,6 +143,23 @@ export const digitalSolutionsFigmaContent = {
         description:
           "Connecting CRM, CMS, payments, and analytics turns fragmented tools into a coherent platform for growth and delivery.",
         ctaLabel: "Read Post",
+      },
+    ],
+  },
+  process: {
+    title: "Our Process",
+    cards: [
+      {
+        title: "Discover",
+        text: "We prioritize opportunities across customer experience and operations with a clear roadmap.",
+      },
+      {
+        title: "Build",
+        text: "We design and build platforms, integrations, and experiences matched to business outcomes.",
+      },
+      {
+        title: "Launch",
+        text: "We launch, measure impact, and optimize so digital investment keeps compounding.",
       },
     ],
   },

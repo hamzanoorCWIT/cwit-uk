@@ -109,6 +109,15 @@ export const reactFigmaContent = {
       },
     ],
   },
+  whyFullImage: {
+    title: "React Development in Saudi Arabia",
+    description:
+      "We build high-performance React applications with modern architecture that teams can ship and evolve confidently.",
+    ctaLabel: "Contact us",
+    maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
+    image:
+      "/figma-assets/67064913-d634-4196-81be-b0b3765990e3.png",
+  },
   augmentedSection: {
     title:
       "React Application Architecture: Building Interfaces Teams Can Ship and Evolve",
@@ -133,6 +142,23 @@ export const reactFigmaContent = {
         description:
           "SSR, hybrid rendering, and app routing decisions should follow SEO, performance, and product requirements—not trends alone.",
         ctaLabel: "Read Post",
+      },
+    ],
+  },
+  process: {
+    title: "Our Process",
+    cards: [
+      {
+        title: "Discover",
+        text: "We clarify product requirements, UX priorities, and architecture choices before development.",
+      },
+      {
+        title: "Build",
+        text: "We engineer component systems, integrations, and quality checks with TypeScript and modern tooling.",
+      },
+      {
+        title: "Launch",
+        text: "We release, measure performance, and iterate with ongoing feature and maintenance support.",
       },
     ],
   },

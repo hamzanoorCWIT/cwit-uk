@@ -109,6 +109,15 @@ export const wordpressFigmaContent = {
       },
     ],
   },
+  whyFullImage: {
+    title: "WordPress Development in Saudi Arabia",
+    description:
+      "We build high-performance WordPress websites that put content, speed, and editor-friendly workflows first.",
+    ctaLabel: "Contact us",
+    maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
+    image:
+      "/figma-assets/67064913-d634-4196-81be-b0b3765990e3.png",
+  },
   augmentedSection: {
     title:
       "WordPress Done Right: Flexible CMS Experiences Built for Editors and Growth",
@@ -133,6 +142,23 @@ export const wordpressFigmaContent = {
         description:
           "API-driven front ends can keep WordPress as the CMS while delivering modern app experiences where they are needed.",
         ctaLabel: "Read Post",
+      },
+    ],
+  },
+  process: {
+    title: "Our Process",
+    cards: [
+      {
+        title: "Discover",
+        text: "We define content models, editorial needs, and platform requirements before build begins.",
+      },
+      {
+        title: "Build",
+        text: "We develop themes, plugins, and integrations with performance and security built in.",
+      },
+      {
+        title: "Launch",
+        text: "We launch, train editors, and support ongoing optimization as your site grows.",
       },
     ],
   },

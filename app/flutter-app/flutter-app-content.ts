@@ -109,6 +109,15 @@ export const flutterAppFigmaContent = {
       },
     ],
   },
+  whyFullImage: {
+    title: "Flutter App Development in Saudi Arabia",
+    description:
+      "We build cross-platform Flutter apps that feel native, ship from one codebase, and stay maintainable over time.",
+    ctaLabel: "Contact us",
+    maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
+    image:
+      "/figma-assets/67064913-d634-4196-81be-b0b3765990e3.png",
+  },
   augmentedSection: {
     title:
       "Flutter App Development: One Codebase, Native-Quality Experiences Across Platforms",
@@ -133,6 +142,23 @@ export const flutterAppFigmaContent = {
         description:
           "Phased migration preserves important user journeys while modernizing the stack for long-term maintainability.",
         ctaLabel: "Read Post",
+      },
+    ],
+  },
+  process: {
+    title: "Our Process",
+    cards: [
+      {
+        title: "Discover",
+        text: "We define product goals, platforms, and UX requirements for a clear Flutter roadmap.",
+      },
+      {
+        title: "Build",
+        text: "We design and develop with Dart, integrations, and quality assurance across target devices.",
+      },
+      {
+        title: "Launch",
+        text: "We release to stores, monitor performance, and support ongoing features and maintenance.",
       },
     ],
   },

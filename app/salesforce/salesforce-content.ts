@@ -109,6 +109,15 @@ export const salesforceFigmaContent = {
       },
     ],
   },
+  whyFullImage: {
+    title: "Salesforce Development in Saudi Arabia",
+    description:
+      "We design, customize, and scale Salesforce solutions that connect sales, service, marketing, and operations.",
+    ctaLabel: "Contact us",
+    maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
+    image:
+      "/figma-assets/67064913-d634-4196-81be-b0b3765990e3.png",
+  },
   augmentedSection: {
     title:
       "Salesforce Delivery That Turns CRM Into a Growth Operating System",
@@ -133,6 +142,23 @@ export const salesforceFigmaContent = {
         description:
           "Reliable connections to ERP, billing, and marketing systems keep CRM data actionable across the business.",
         ctaLabel: "Read Post",
+      },
+    ],
+  },
+  process: {
+    title: "Our Process",
+    cards: [
+      {
+        title: "Discover",
+        text: "We map processes and Salesforce clouds to your operating model before configuration begins.",
+      },
+      {
+        title: "Build",
+        text: "We customize, integrate, and automate so Salesforce matches how your teams actually work.",
+      },
+      {
+        title: "Launch",
+        text: "We train users, refine workflows, and support ongoing optimization after go-live.",
       },
     ],
   },

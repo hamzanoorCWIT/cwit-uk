@@ -131,6 +131,15 @@ export const webAppFigmaContent = {
       },
     ],
   },
+  whyFullImage: {
+    title: "Web Design and Development in Saudi Arabia",
+    description:
+      "We create high-performance websites and web applications that turn complex requirements into clear, conversion-focused digital experiences.",
+    ctaLabel: "Contact us",
+    maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
+    image:
+      "/figma-assets/67064913-d634-4196-81be-b0b3765990e3.png",
+  },
   augmentedSection: {
     title:
       "Web Design and Development: Creating High-Performance Experiences That Convert",
@@ -155,6 +164,23 @@ export const webAppFigmaContent = {
         description:
           "Fast, inclusive, and discoverable websites are no longer extras—they are baseline requirements for modern digital brands.",
         ctaLabel: "Read Post",
+      },
+    ],
+  },
+  process: {
+    title: "Our Process",
+    cards: [
+      {
+        title: "Discover",
+        text: "We align audience needs, content, and conversion goals before design and engineering begin.",
+      },
+      {
+        title: "Build",
+        text: "We design and develop responsive, accessible websites with the stack that fits your requirements.",
+      },
+      {
+        title: "Launch",
+        text: "We launch, optimize performance, and support ongoing improvements as your business grows.",
       },
     ],
   },

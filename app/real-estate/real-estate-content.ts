@@ -109,6 +109,15 @@ export const realEstateFigmaContent = {
       },
     ],
   },
+  whyFullImage: {
+    title: "Real Estate Digital Solutions in Saudi Arabia",
+    description:
+      "We help real estate brands go digital with property platforms, listing experiences, and lead systems built for conversion.",
+    ctaLabel: "Contact us",
+    maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
+    image:
+      "/figma-assets/67064913-d634-4196-81be-b0b3765990e3.png",
+  },
   augmentedSection: {
     title:
       "Augmented and Virtual Reality in Healthcare: Transforming Practice and Training",
@@ -133,6 +142,23 @@ export const realEstateFigmaContent = {
         description:
           "In the rapidly evolving landscape of digital innovation, the past 24 months have witnessed remarkable strides, with artificial intelligence",
         ctaLabel: "Read Post",
+      },
+    ],
+  },
+  process: {
+    title: "Our Process",
+    cards: [
+      {
+        title: "Discover",
+        text: "We clarify listing, lead, and buyer journey goals before design and development begin.",
+      },
+      {
+        title: "Build",
+        text: "We build portals, CRM workflows, and media experiences tailored to your inventory.",
+      },
+      {
+        title: "Launch",
+        text: "We launch, optimize conversion, and support ongoing improvements across channels.",
       },
     ],
   },

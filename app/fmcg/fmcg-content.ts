@@ -109,6 +109,15 @@ export const fmcgFigmaContent = {
       },
     ],
   },
+  whyFullImage: {
+    title: "FMCG Digital Solutions in Saudi Arabia",
+    description:
+      "We help FMCG brands go digital with commerce, content, and engagement experiences built for growth.",
+    ctaLabel: "Contact us",
+    maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
+    image:
+      "/figma-assets/67064913-d634-4196-81be-b0b3765990e3.png",
+  },
   augmentedSection: {
     title:
       "FMCG in Practice: Digital Solutions That Connect Brand, Commerce, and Trade",
@@ -134,6 +143,23 @@ export const fmcgFigmaContent = {
         description:
           "Connecting distributor portals, order apps, and analytics turns fragmented trade operations into a coherent growth engine.",
         ctaLabel: "Read Post",
+      },
+    ],
+  },
+  process: {
+    title: "Our Process",
+    cards: [
+      {
+        title: "Discover",
+        text: "We define brand, retail, and shopper goals for a clear digital growth plan.",
+      },
+      {
+        title: "Build",
+        text: "We build storefronts, campaigns, and content experiences that support discovery and conversion.",
+      },
+      {
+        title: "Launch",
+        text: "We launch, optimize performance, and refine journeys across channels.",
       },
     ],
   },
