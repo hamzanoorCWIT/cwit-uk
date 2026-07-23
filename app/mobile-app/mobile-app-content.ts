@@ -110,6 +110,15 @@ export const mobileAppFigmaContent = {
       },
     ],
   },
+  whyFullImage: {
+    title: "Mobile App Development in Saudi Arabia",
+    description:
+      "We design and build mobile experiences that feel native, ship faster, and stay maintainable as your product grows across iOS and Android.",
+    ctaLabel: "Contact us",
+    maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
+    image:
+      "/figma-assets/67064913-d634-4196-81be-b0b3765990e3.png",
+  },
   augmentedSection: {
     title:
       "Mobile App Trends: Building Cross-Platform Experiences Users Keep Coming Back To",
@@ -134,6 +143,23 @@ export const mobileAppFigmaContent = {
         description:
           "Clear audience insight and roadmap priorities help teams ship features that drive adoption instead of unused complexity.",
         ctaLabel: "Read Post",
+      },
+    ],
+  },
+  process: {
+    title: "Our Process",
+    cards: [
+      {
+        title: "Discover",
+        text: "We clarify product goals, users, and platform needs so the roadmap is grounded in real outcomes.",
+      },
+      {
+        title: "Build",
+        text: "We design and develop the app with reusable components, integrations, and quality checks built in.",
+      },
+      {
+        title: "Launch",
+        text: "We release to the stores, monitor performance, and iterate with ongoing support and feature delivery.",
       },
     ],
   },

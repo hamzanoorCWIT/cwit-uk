@@ -109,6 +109,15 @@ export const educationFigmaContent = {
       },
     ],
   },
+  whyFullImage: {
+    title: "Education Digital Solutions in Saudi Arabia",
+    description:
+      "We help schools and learning brands go digital with platforms that engage students and streamline admissions.",
+    ctaLabel: "Contact us",
+    maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
+    image:
+      "/figma-assets/67064913-d634-4196-81be-b0b3765990e3.png",
+  },
   augmentedSection: {
     title:
       "Digital Learning Experiences: How Education Brands Attract and Engage Students Online",
@@ -133,6 +142,23 @@ export const educationFigmaContent = {
         description:
           "Program pages, admissions paths, and trust signals remain essential for converting interest into inquiries across schools and universities.",
         ctaLabel: "Read Post",
+      },
+    ],
+  },
+  process: {
+    title: "Our Process",
+    cards: [
+      {
+        title: "Discover",
+        text: "We map learner and institutional goals into a clear digital experience roadmap.",
+      },
+      {
+        title: "Build",
+        text: "We design and develop portals, websites, and enrollment journeys with accessibility in mind.",
+      },
+      {
+        title: "Launch",
+        text: "We launch, train teams, and refine engagement based on real usage and outcomes.",
       },
     ],
   },

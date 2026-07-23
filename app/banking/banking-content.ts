@@ -109,6 +109,15 @@ export const bankingFigmaContent = {
       },
     ],
   },
+  whyFullImage: {
+    title: "Banking Digital Solutions in Saudi Arabia",
+    description:
+      "We help banks and fintechs go digital with platforms that build trust, streamline journeys, and support secure growth.",
+    ctaLabel: "Contact us",
+    maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
+    image:
+      "/figma-assets/67064913-d634-4196-81be-b0b3765990e3.png",
+  },
   augmentedSection: {
     title:
       "Digital Banking Experiences: Building Trust Across Onboarding and Everyday Journeys",
@@ -134,6 +143,23 @@ export const bankingFigmaContent = {
         description:
           "Clear value communication and conversion-focused funnels remain essential for cards, accounts, and lending products.",
         ctaLabel: "Read Post",
+      },
+    ],
+  },
+  process: {
+    title: "Our Process",
+    cards: [
+      {
+        title: "Discover",
+        text: "We clarify product, compliance, and customer-journey priorities before build begins.",
+      },
+      {
+        title: "Build",
+        text: "We design and develop portals, onboarding, and product experiences with security in mind.",
+      },
+      {
+        title: "Launch",
+        text: "We launch, measure funnel performance, and refine journeys for trust and conversion.",
       },
     ],
   },

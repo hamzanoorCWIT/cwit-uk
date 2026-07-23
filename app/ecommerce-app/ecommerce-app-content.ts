@@ -109,6 +109,15 @@ export const ecommerceAppFigmaContent = {
       },
     ],
   },
+  whyFullImage: {
+    title: "Ecommerce Web Design in Saudi Arabia",
+    description:
+      "We design and develop online stores that look distinctive, sell smoothly, and stay maintainable as you grow.",
+    ctaLabel: "Contact us",
+    maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
+    image:
+      "/figma-assets/67064913-d634-4196-81be-b0b3765990e3.png",
+  },
   augmentedSection: {
     title:
       "Ecommerce Store Design That Puts Brand Control and Conversion First",
@@ -153,4 +162,74 @@ export const ecommerceAppFigmaContent = {
       },
     ],
   },
+  technologies: {
+    title: "Advanced Technologies We Work With",
+    cards: [
+      {
+        title: "Cloud Computing",
+        text: "Scalable cloud infrastructure that keeps digital products reliable under growth and peak demand.",
+        variant: "dark",
+        dark: true,
+        titleClassName: "left-[16px] top-[26px] md:left-[6.63%] md:top-[9.06%]",
+        textClassName:
+          "left-[16px] top-[200px] w-[204px] md:left-[6.63%] md:top-[70.17%] md:h-[23.68%] md:w-[82.95%]",
+      },
+      {
+        title: "AI/ML",
+        text: "Intelligent automation and insights that personalize experiences and reduce manual work.",
+        variant: "ai",
+        bg: "bg-[#7222dd]",
+        image: "/figma-assets/b476ac20-6350-4abb-a8d9-284d91f612a6.png",
+        titleClassName: "left-[22px] top-[26px] md:left-[9.17%] md:top-[9.06%]",
+        textClassName:
+          "left-[22px] top-[56px] w-[192px] md:left-[9.17%] md:top-[18.54%] md:w-[85.6%]",
+      },
+      {
+        title: "Blockchain",
+        text: "Secure, transparent systems for identity, transactions, and trusted digital records.",
+        variant: "light",
+        titleClassName: "left-[22px] top-[26px] md:left-[9.17%] md:top-[9.06%]",
+        textClassName:
+          "left-[22px] top-[200px] w-[192px] md:left-[9.17%] md:top-[70.17%] md:h-[23.68%] md:w-[85%]",
+      },
+      {
+        title: "AR/VR/MR",
+        text: "Immersive experiences that help brands demonstrate products, places, and complex ideas.",
+        variant: "ar",
+        bg: "bg-[#b351db]",
+        image: "/figma-assets/96420064-b6f8-447a-8120-3d5df850ddf3.png",
+        titleClassName: "left-[22px] top-[26px] md:left-[9.2%] md:top-[9.06%]",
+        textClassName:
+          "left-[22px] top-[56px] w-[192px] md:left-[9.2%] md:top-[18.54%] md:w-[81.6%]",
+      },
+      {
+        title: "IoT",
+        text: "Connected device experiences that extend digital products into real-world operations.",
+        variant: "dark",
+        dark: true,
+        titleClassName: "left-[22px] top-[26px] md:left-[9.17%] md:top-[9.06%]",
+        textClassName:
+          "left-[18px] top-[200px] w-[192px] md:left-[7.64%] md:top-[70.17%] md:h-[23.68%] md:w-[81.6%]",
+      },
+      {
+        title: "Metaverse",
+        text: "Spatial and immersive platforms for brand presence, training, and next-generation engagement.",
+        variant: "metaverse",
+        bg: "bg-[#01062c]",
+        baseImage: "/figma-assets/1096bc0a-302e-4e97-b867-87cc1ddcaf69.png",
+        image: "/figma-assets/915c23e7-6ff4-4cf4-b8e5-69867ee64547.png",
+        titleClassName: "left-[19px] top-[26px] md:left-[8.04%] md:top-[9.06%]",
+        textClassName:
+          "left-[19px] top-[56px] w-[196px] md:left-[8.04%] md:top-[18.54%] md:w-[81.6%]",
+      },
+      {
+        title: "Data Science and Analytics",
+        text: "Measurement systems that reveal performance, conversion, and opportunities for continuous improvement.",
+        variant: "light",
+        titleClassName: "left-[22px] top-[26px] md:left-[9.17%] md:top-[9.06%]",
+        textClassName:
+          "left-[22px] top-[200px] w-[192px] md:left-[9.17%] md:top-[70.17%] md:h-[23.68%] md:w-[85%]",
+      },
+    ],
+  }
 } satisfies AppFigmaSectionsContent;

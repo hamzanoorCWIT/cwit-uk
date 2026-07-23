@@ -69,6 +69,46 @@ export const seoAppFigmaContent = {
       },
     ],
   },
+  whyCards: {
+    title: "SEO Agency Saudi Arabia - Why Opt for CWIT?",
+    description:
+      "We combine technical SEO, content, and authority building so your brand earns sustainable visibility and measurable ROI across search.",
+    ctaLabel: "Contact us",
+    maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
+    cards: [
+      {
+        title: "Technical SEO",
+        text: "We fix crawl, indexation, and Core Web Vitals issues that block organic growth.",
+        variant: "product",
+        bg: "/figma-assets/27607d02-3420-42f0-888d-66a7f3a0a350.png",
+        art: "/figma-assets/dc4bb700-df8a-4cf2-b884-d1cfe4af6644.png",
+      },
+      {
+        title: "On-Page Optimization",
+        text: "We structure titles, content, and internal links for visibility and conversions.",
+        variant: "native",
+        bg: "/figma-assets/2cd9d504-ec67-441d-bdfe-630965914040.png",
+        art: "/figma-assets/c6de75af-8cf8-46aa-8d29-a6c9fe545cb7.png",
+      },
+      {
+        title: "Content Strategy",
+        text: "We plan content that matches search intent and supports long-term ranking growth.",
+        variant: "qa",
+        bg: "/figma-assets/9942377e-1306-4e2c-8779-b9e13574b659.png",
+        art: "/figma-assets/53bd7706-08b8-496c-a388-59185bf5c295.png",
+      },
+      {
+        title: "Authority Building",
+        text: "We strengthen domain presence with strategic off-page and digital PR signals.",
+        variant: "ui",
+        bg: "/figma-assets/27607d02-3420-42f0-888d-66a7f3a0a350.png",
+        art: "/figma-assets/276dbfe3-ebd5-434c-ad1f-0b44abda8fda.png",
+        foreground:
+          "/figma-assets/36ac6298-db2f-41fb-b58b-65265e3abdaf.png",
+        exact: "/figma-assets/1a4fda07-8f89-45cb-a12c-4077cdc66a64.png",
+      },
+    ],
+  },
   whyFullImage: {
     title: "SEO Services in Saudi Arabia",
     description:
@@ -102,6 +142,23 @@ export const seoAppFigmaContent = {
         description:
           "Authority building and purposeful content help brands earn visibility that lasts beyond short-term ranking spikes.",
         ctaLabel: "Read Post",
+      },
+    ],
+  },
+  process: {
+    title: "Our Process",
+    cards: [
+      {
+        title: "Discover",
+        text: "We audit your site, competitors, and keyword opportunities to set a clear SEO roadmap.",
+      },
+      {
+        title: "Build",
+        text: "We implement technical fixes, on-page improvements, and content initiatives in prioritized sprints.",
+      },
+      {
+        title: "Launch",
+        text: "We track rankings, traffic, and conversions, then refine the strategy for continuous growth.",
       },
     ],
   },

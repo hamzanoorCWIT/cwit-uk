@@ -109,6 +109,15 @@ export const healthcareFigmaContent = {
       },
     ],
   },
+  whyFullImage: {
+    title: "Healthcare Digital Solutions in Saudi Arabia",
+    description:
+      "We help hospitals and clinics go digital with platforms that improve patient experience and streamline care access.",
+    ctaLabel: "Contact us",
+    maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
+    image:
+      "/figma-assets/67064913-d634-4196-81be-b0b3765990e3.png",
+  },
   augmentedSection: {
     title:
       "Augmented and Virtual Reality in Healthcare: Transforming Practice and Training",
@@ -134,6 +143,23 @@ export const healthcareFigmaContent = {
         description:
           "Portals that balance privacy, usability, and reliability help providers deliver digital care experiences patients can depend on.",
         ctaLabel: "Read Post",
+      },
+    ],
+  },
+  process: {
+    title: "Our Process",
+    cards: [
+      {
+        title: "Discover",
+        text: "We map patient and provider journeys to prioritize access, trust, and operational clarity.",
+      },
+      {
+        title: "Build",
+        text: "We build websites, portals, and booking experiences with security and usability built in.",
+      },
+      {
+        title: "Launch",
+        text: "We launch, monitor adoption, and improve journeys based on patient and care-team feedback.",
       },
     ],
   },

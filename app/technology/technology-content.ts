@@ -109,6 +109,15 @@ export const technologyFigmaContent = {
       },
     ],
   },
+  whyFullImage: {
+    title: "Technology Digital Solutions in Saudi Arabia",
+    description:
+      "We help technology brands build product platforms and digital experiences ready for scale.",
+    ctaLabel: "Contact us",
+    maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
+    image:
+      "/figma-assets/67064913-d634-4196-81be-b0b3765990e3.png",
+  },
   augmentedSection: {
     title:
       "Technology in Practice: Solutions That Connect Product, Cloud, and Growth",
@@ -134,6 +143,23 @@ export const technologyFigmaContent = {
         description:
           "Designing for scale early turns fragile services into resilient systems that grow with demand and traffic.",
         ctaLabel: "Read Post",
+      },
+    ],
+  },
+  process: {
+    title: "Our Process",
+    cards: [
+      {
+        title: "Discover",
+        text: "We clarify product vision, users, and technical constraints before delivery begins.",
+      },
+      {
+        title: "Build",
+        text: "We design and engineer platforms with modern architecture and quality practices.",
+      },
+      {
+        title: "Launch",
+        text: "We launch, measure product performance, and iterate with ongoing delivery support.",
       },
     ],
   },

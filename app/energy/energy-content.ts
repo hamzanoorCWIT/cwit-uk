@@ -109,6 +109,15 @@ export const energyFigmaContent = {
       },
     ],
   },
+  whyFullImage: {
+    title: "Energy Digital Solutions in Saudi Arabia",
+    description:
+      "We help energy organizations go digital with platforms that improve operations, engagement, and service delivery.",
+    ctaLabel: "Contact us",
+    maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
+    image:
+      "/figma-assets/67064913-d634-4196-81be-b0b3765990e3.png",
+  },
   augmentedSection: {
     title:
       "Energy in Practice: Digital Solutions That Connect Operations, Data, and Customers",
@@ -134,6 +143,23 @@ export const energyFigmaContent = {
         description:
           "Connecting SCADA, ERP, and IoT data turns fragmented systems into a coherent platform for reliability and growth.",
         ctaLabel: "Read Post",
+      },
+    ],
+  },
+  process: {
+    title: "Our Process",
+    cards: [
+      {
+        title: "Discover",
+        text: "We map operational and customer priorities into a practical digital roadmap.",
+      },
+      {
+        title: "Build",
+        text: "We design and develop platforms, portals, and integrations matched to energy workflows.",
+      },
+      {
+        title: "Launch",
+        text: "We launch, monitor adoption, and refine systems for reliability and growth.",
       },
     ],
   },
