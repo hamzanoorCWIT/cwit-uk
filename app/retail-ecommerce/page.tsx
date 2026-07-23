@@ -10,6 +10,8 @@ import { retailEcommerceFigmaContent } from "./retail-ecommerce-content";
 
 import { buildStaticPageMetadata } from "@/app/lib/static-page-metadata";
 import LandingOurWork from "@/app/components/sections/LandingOurWork";
+import JsonLdScript from "@/app/components/seo/JsonLdScript";
+import { buildLandingPageJsonLd } from "@/app/lib/landing-aeo";
 
 export const revalidate = 3600;
 
@@ -63,8 +65,15 @@ export default async function RetailEcommercePage() {
     await fetchAboutProofContent("retail-ecommerce");
   const contactForm = await fetchDefaultContactFormProps();
 
+  const jsonLd = buildLandingPageJsonLd({
+    path: "/retail-ecommerce/",
+    pageTitle: "Retail & Ecommerce",
+    faqs: retailEcommerceFaqItems,
+  });
+
   return (
     <main className="relative min-h-screen bg-black">
+      {jsonLd ? <JsonLdScript content={jsonLd} /> : null}
       <PageBanner
         title="Retail & Ecommerce"
         minHeight="100vh"

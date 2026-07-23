@@ -10,6 +10,8 @@ import { securityAppFigmaContent } from "./security-app-content";
 
 import { buildStaticPageMetadata } from "@/app/lib/static-page-metadata";
 import LandingOurWork from "@/app/components/sections/LandingOurWork";
+import JsonLdScript from "@/app/components/seo/JsonLdScript";
+import { buildLandingPageJsonLd } from "@/app/lib/landing-aeo";
 
 export const revalidate = 3600;
 
@@ -63,8 +65,15 @@ export default async function SecurityAppPage() {
     await fetchAboutProofContent("security-app");
   const contactForm = await fetchDefaultContactFormProps();
 
+  const jsonLd = buildLandingPageJsonLd({
+    path: "/security-app/",
+    pageTitle: "Security",
+    faqs: securityAppFaqItems,
+  });
+
   return (
     <main className="relative min-h-screen bg-black">
+      {jsonLd ? <JsonLdScript content={jsonLd} /> : null}
       <PageBanner
         title="Security"
         minHeight="100vh"

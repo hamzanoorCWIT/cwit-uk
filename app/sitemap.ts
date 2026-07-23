@@ -40,6 +40,10 @@ const STATIC_PATHS: Array<{ path: string; changeFrequency: MetadataRoute.Sitemap
   { path: "/retail-ecommerce", changeFrequency: "monthly", priority: 0.7 },
   { path: "/banking", changeFrequency: "monthly", priority: 0.7 },
   { path: "/digital-solutions", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/fmcg", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/technology", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/energy", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/ui-ux-app", changeFrequency: "monthly", priority: 0.7 },
 ];
 
 function absoluteUrl(base: string, path: string): string {

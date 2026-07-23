@@ -8,6 +8,8 @@ import { fetchAboutProofContent } from "@/app/lib/about-proof";
 
 import { buildStaticPageMetadata } from "@/app/lib/static-page-metadata";
 import LandingOurWork from "@/app/components/sections/LandingOurWork";
+import JsonLdScript from "@/app/components/seo/JsonLdScript";
+import { buildLandingPageJsonLd } from "@/app/lib/landing-aeo";
 
 export const revalidate = 3600;
 
@@ -73,8 +75,15 @@ export default async function MobileAppPage() {
     await fetchAboutProofContent("mobile-app");
   const contactForm = await fetchDefaultContactFormProps();
 
+  const jsonLd = buildLandingPageJsonLd({
+    path: "/mobile-app/",
+    pageTitle: "Mobile Apps",
+    faqs: mobileAppFaqItems,
+  });
+
   return (
     <main className="min-h-screen relative bg-black">
+      {jsonLd ? <JsonLdScript content={jsonLd} /> : null}
       {/* Title sized like the about-us banner heading (DigitalExperienceBanner). */}
       <PageBanner
         title="Mobile Apps"
