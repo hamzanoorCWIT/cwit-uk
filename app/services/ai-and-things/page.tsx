@@ -24,7 +24,7 @@ import { buildDynamicAeoJsonLd } from "@/app/lib/aeo-schema";
 export const revalidate = 3600;
 
 /** WP Studio Page (Ai And Things) — same ACF group as other studios. */
-const PAGE_ID = 4869;
+const PAGE_ID = 4627;
 
 // const DEFAULT_BANNER_TITLE = "AI & Things";
 // const DEFAULT_BANNER_SUBTITLE = "Practical AI for Everyday Business";
