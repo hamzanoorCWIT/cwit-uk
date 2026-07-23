@@ -10,6 +10,8 @@ import { realEstateFigmaContent } from "./real-estate-content";
 
 import { buildStaticPageMetadata } from "@/app/lib/static-page-metadata";
 import LandingOurWork from "@/app/components/sections/LandingOurWork";
+import JsonLdScript from "@/app/components/seo/JsonLdScript";
+import { buildLandingPageJsonLd } from "@/app/lib/landing-aeo";
 
 export const revalidate = 3600;
 
@@ -63,8 +65,15 @@ export default async function RealEstatePage() {
     await fetchAboutProofContent("real-estate");
   const contactForm = await fetchDefaultContactFormProps();
 
+  const jsonLd = buildLandingPageJsonLd({
+    path: "/real-estate/",
+    pageTitle: "Real Estate",
+    faqs: realEstateFaqItems,
+  });
+
   return (
     <main className="relative min-h-screen bg-black">
+      {jsonLd ? <JsonLdScript content={jsonLd} /> : null}
       <PageBanner
         title="Real Estate"
         minHeight="100vh"

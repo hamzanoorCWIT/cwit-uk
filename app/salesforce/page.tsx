@@ -10,6 +10,8 @@ import { salesforceFigmaContent } from "./salesforce-content";
 
 import { buildStaticPageMetadata } from "@/app/lib/static-page-metadata";
 import LandingOurWork from "@/app/components/sections/LandingOurWork";
+import JsonLdScript from "@/app/components/seo/JsonLdScript";
+import { buildLandingPageJsonLd } from "@/app/lib/landing-aeo";
 
 export const revalidate = 3600;
 
@@ -63,8 +65,15 @@ export default async function SalesforcePage() {
     await fetchAboutProofContent("salesforce");
   const contactForm = await fetchDefaultContactFormProps();
 
+  const jsonLd = buildLandingPageJsonLd({
+    path: "/salesforce/",
+    pageTitle: "Salesforce",
+    faqs: salesforceFaqItems,
+  });
+
   return (
     <main className="relative min-h-screen bg-black">
+      {jsonLd ? <JsonLdScript content={jsonLd} /> : null}
       <PageBanner
         title="Salesforce"
         minHeight="100vh"

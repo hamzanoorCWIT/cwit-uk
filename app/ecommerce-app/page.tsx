@@ -10,6 +10,8 @@ import { ecommerceAppFigmaContent } from "./ecommerce-app-content";
 
 import { buildStaticPageMetadata } from "@/app/lib/static-page-metadata";
 import LandingOurWork from "@/app/components/sections/LandingOurWork";
+import JsonLdScript from "@/app/components/seo/JsonLdScript";
+import { buildLandingPageJsonLd } from "@/app/lib/landing-aeo";
 
 export const revalidate = 3600;
 
@@ -63,8 +65,15 @@ export default async function EcommerceAppPage() {
     await fetchAboutProofContent("ecommerce-app");
   const contactForm = await fetchDefaultContactFormProps();
 
+  const jsonLd = buildLandingPageJsonLd({
+    path: "/ecommerce-app/",
+    pageTitle: "Ecommerce",
+    faqs: ecommerceAppFaqItems,
+  });
+
   return (
     <main className="relative min-h-screen bg-black">
+      {jsonLd ? <JsonLdScript content={jsonLd} /> : null}
       <PageBanner
         title="Ecommerce"
         minHeight="100vh"

@@ -1,182 +1,99 @@
 import PageBanner from "@/app/components/ui/PageBanner";
-import SplitContentSection from "@/app/components/sections/SplitContentSection";
-import IndustriesSection, { IndustryCard } from "@/app/components/sections/AppIndustriesSection";
-import OurClients from "../components/sections/OurClients";
-import AppWhyOpt, { ServiceCard } from "@/app/components/sections/AppWhyOpt";
-import BusinessFeaturesSection, { BusinessFeature } from "@/app/components/sections/BusinessFeaturesSection";
-import OurWork, { WorkItem } from "../components/sections/OurWork";
-import ourWorkImg from "@/app/assets/imgs/our_work_img.png";
-import ClientTestimonials from "../components/sections/ClientTestimonials";
-import Accordion from "../components/sections/Accordion";
+import AppFigmaSections from "@/app/components/sections/AppFigmaSections";
 import ProjectContactForm from "../components/sections/ProjectContactForm";
 import { fetchDefaultContactFormProps } from "@/app/lib/contact-api";
-import AppStartToEnd, { FeatureCard } from "../components/sections/AppStartToEnd";
-import UiUxTiltSection from "@/app/components/sections/UiUxTiltSection";
-import animatedClip4 from "@/app/assets/imgs/animated_clip_4.png";
+import Accordion, { AccordionItem } from "../components/sections/Accordion";
+import { uiUxFigmaContent } from "./ui-ux-app-content";
+import { fetchAboutProofContent } from "@/app/lib/about-proof";
 
-export default async function UiUXAppPage() {
-  const defaultWorkItems: WorkItem[] = [
-    {
-      title: "The Oxford Institute",
-      description: "70% increased in digital interaction of potential students looking for information",
-      image: ourWorkImg,
-      category: "EDUCATION\nTECH\nWEBSITE",
-    },
-    {
-      title: "The Oxford Institute",
-      description: "70% increased in digital interaction of potential students looking for information",
-      image: ourWorkImg,
-      category: "EDUCATION\nTECH\nWEBSITE",
-    },
-    {
-      title: "The Oxford Institute",
-      description: "70% increased in digital interaction of potential students looking for information",
-      image: ourWorkImg,
-      category: "EDUCATION\nTECH\nWEBSITE",
-    },
-    {
-      title: "The Oxford Institute",
-      description: "70% increased in digital interaction of potential students looking for information",
-      image: ourWorkImg,
-      category: "EDUCATION\nTECH\nWEBSITE",
-    },
-  ];
+import { buildStaticPageMetadata } from "@/app/lib/static-page-metadata";
+import LandingOurWork from "@/app/components/sections/LandingOurWork";
+import JsonLdScript from "@/app/components/seo/JsonLdScript";
+import { buildLandingPageJsonLd } from "@/app/lib/landing-aeo";
 
-  const industriesTitle = (<>Crafting Exceptional Digital <br /> Experiences in Saudi:</>);
+export const revalidate = 3600;
 
-  const industries: IndustryCard[] = [
-    {
-      title: "User Experience (UX)",
-      description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras bibendum imperdiet purus, ut laoreet orci vivamus.",
-      padding: "pb-6 md:pb-30 pt-6 md:pt-8 px-6 md:px-8",
-    },
-    {
-      title: "User Interface (UI)",
-      description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras bibendum imperdiet purus, ut laoreet orci vivamus.",
-      padding: "pb-6 md:pb-30 pt-6 md:pt-8 px-6 md:px-8",
-    },
-    {
-      title: "Cross-platform Experience",
-      description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras bibendum imperdiet purus, ut laoreet orci vivamus.",
-      padding: "pb-6 md:pb-30 pt-6 md:pt-8 px-6 md:px-8",
-    },
-    {
-      title: "Interaction Design",
-      description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras bibendum imperdiet purus, ut laoreet orci vivamus.",
-      padding: "pb-6 md:pb-30 pt-6 md:pt-8 px-6 md:px-8",
-    },
-    {
-      title: "Consulting & Auditing",
-      description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras bibendum imperdiet purus, ut laoreet orci vivamus.",
-      padding: "pb-6 md:pb-30 pt-6 md:pt-8 px-6 md:px-8",
-    },
-    {
-      title: "Design System",
-      description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras bibendum imperdiet purus, ut laoreet orci vivamus.",
-      padding: "pb-6 md:pb-30 pt-6 md:pt-8 px-6 md:px-8",
-    },
-  ];
+export const metadata = buildStaticPageMetadata({
+  path: "/ui-ux-app/",
+  title: "UI/UX Design Company in Saudi Arabia | CWIT",
+  description:
+    "CWIT is a UI/UX design company in Saudi Arabia — user research, wireframes, high-fidelity UI, and design systems that make products effortless and engaging.",
+});
 
-  const businessFeaturesTitle = "UI/UX Design Services To Your Businesses For Enhanced User Retention";
+const uiUxFaqItems: AccordionItem[] = [
+  {
+    id: 1,
+    title: "What UI/UX design services do you offer?",
+    content:
+      "We cover user research, UX strategy, wireframing, prototyping, visual UI design, design systems, usability testing, and design QA.",
+  },
+  {
+    id: 2,
+    title: "Do you start with research or jump straight to design?",
+    content:
+      "We start with research and discovery to understand users and goals, then move into wireframes, UI, and testing so decisions are evidence-based.",
+  },
+  {
+    id: 3,
+    title: "Can you build a design system for our product?",
+    content:
+      "Yes. We create scalable component libraries and design tokens that keep your product consistent and faster to build across teams.",
+  },
+  {
+    id: 4,
+    title: "Do you redesign existing products?",
+    content:
+      "Yes. We run UX audits to uncover friction and opportunities, then redesign flows and interfaces to improve usability and conversion.",
+  },
+  {
+    id: 5,
+    title: "How do you hand off designs to developers?",
+    content:
+      "We provide developer-ready specs, assets, and prototypes, and run design QA so the built product stays true to the design intent.",
+  },
+  {
+    id: 6,
+    title: "Do you test designs with real users?",
+    content:
+      "Yes. We run usability testing and use analytics to validate designs and keep refining the experience after launch.",
+  },
+];
 
-  const businessFeatures: BusinessFeature[] = [
-    {
-      heading: "",
-      description: "Supercharge your digital experiences with an end-to-end suite of digital  marketing tools built on the only platform designed for personalization  at scale. With Adobe Experience Cloud, generative AI and real-time  insights power seamless content management and one-to-one activation.  That’s why enterprise experience runs on Adobe.",
-    },
-  ];
-
-  const title_2 = (<>Next js website development Services <br /> to match your needs</>);
-
-  const featureCards_2: FeatureCard[] = [
-    {
-      title: "website design",
-      description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam porttitor urna eu augue finibus pharetra. Proin faucibus mi eu velit hendrerit.",
-    },
-    {
-      title: "Web App development",
-      description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam porttitor urna eu augue finibus pharetra. Proin faucibus mi eu velit hendrerit.",
-    },
-    {
-      title: "Marketing Landing Pages",
-      description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam porttitor urna eu augue finibus pharetra. Proin faucibus mi eu velit hendrerit.",
-    },
-  ];
-
-  const title_3 = (<>Why We Should Consider Next Js?</>);
-
-  const whyOptParagraphs = [
-    "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est. Vivamus eget nisi in turpis convallis tempor. Morbi bibendum velit vel justo tristique dapibus et nec eros. Etiam lacinia, risus et elementum vehicula, justo justo pulvinar nunc, eu auctor massa turpis vel ex.",
-
-    "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere velit aliquet suscipit volutpat. Curabitur iaculis ornare est. Vivamus eget nisi in turpis convallis tempor. Morbi bibendum velit vel justo tristique dapibus et nec eros. Etiam lacinia, risus et elementum vehicula, justo justo pulvinar nunc, eu auctor massa turpis vel ex.",
-  ];
-
-  const whyOptServices: ServiceCard[] = [
-    {
-      title: "Ideation / Brainstorming",
-      description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit cras bibendum imperdiet purus, ut laoreet orci.",
-      textColor: "text-white",
-      bgColor: "bg-[#141414]"
-    },
-    {
-      title: "Wireframes",
-      description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit cras bibendum imperdiet purus, ut laoreet orci.",
-      textColor: "text-black",
-      bgColor: "bg-[#E3E3E3]"
-    },
-    {
-      title: "High-Fidelity Prototyping",
-      description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit cras bibendum imperdiet purus, ut laoreet orci.",
-      textColor: "text-white",
-      bgColor: "bg-[#141414]"
-    },
-    {
-      title: "Analysis and integration",
-      description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit cras bibendum imperdiet purus, ut laoreet orci.",
-      textColor: "text-black",
-      bgColor: "bg-[#E3E3E3]"
-    },
-  ];
+export default async function UiUxAppPage() {
+  const { testimonials, clientLogos } = await fetchAboutProofContent("ui-ux-app");
   const contactForm = await fetchDefaultContactFormProps();
 
+  const jsonLd = buildLandingPageJsonLd({
+    path: "/ui-ux-app/",
+    pageTitle: "UI/UX Design",
+    faqs: uiUxFaqItems,
+  });
+
   return (
-    <main className="min-h-screen relative">
-      <PageBanner title="UI/ UX" minHeight="100vh" />
-      <SplitContentSection
-        title={businessFeaturesTitle}
-        description="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam porttitor urna eu augue finibus pharetra. Proin faucibus mi eu velit hendrerit."
-        buttonText="CONTACT US"
-        image={animatedClip4}
-        imageAlt="UI/UX App"
-        layout="content-left"
-        imageMaxWidth="max-w-full"
-        imageClassName="md:max-w-full object-cover object-center_top rounded-[20px] md:rounded-[30px]"
+    <main className="min-h-screen relative bg-black">
+      {jsonLd ? <JsonLdScript content={jsonLd} /> : null}
+      <PageBanner
+        title="UI/UX Design"
+        minHeight="100vh"
+        titleClassName="font-graphik text-[22px] sm:text-[32px] md:text-[50px] lg:text-[65px] xl:text-[80px] font-[300] text-white leading-[1.3] sm:leading-[1.35] md:leading-[1.4] lg:leading-[1.35] xl:leading-[1.3] 2xl:leading-[1.25]"
       />
-      <IndustriesSection
-        title={industriesTitle}
-        industries={industries}
+      <AppFigmaSections
+        content={uiUxFigmaContent}
+        testimonials={testimonials}
+        clientLogos={clientLogos}
+        showIndustries
+        showWhyCards
+        showTechnologies
       />
-      <UiUxTiltSection />
-      <OurWork
-        title="OUR WORK"
-        workItems={defaultWorkItems}
-        ctaVariant="outline"
-        className="bg-black"
-        showCTA={true}
-        ctaLabel="Let's Talk"
+
+      <LandingOurWork />
+      <ProjectContactForm title={"Have a project? Let's talk about it!"} figmaLayout contactForm={contactForm} />
+      <Accordion
+        title="FAQs"
+        items={uiUxFaqItems}
+        className="!min-h-0 !py-[122px]"
+        titleClassName="mx-auto mb-12 max-w-[1518px] px-5 text-left font-graphik text-[32px] font-medium leading-[42px] text-white md:text-[clamp(35px,2.604vw,50px)] md:leading-[1.28]"
       />
-      <AppWhyOpt
-        title={title_3}
-        paragraphs={whyOptParagraphs}
-        services={whyOptServices}
-        videoSrc="/videos/animated_clip_2.mp4"
-        videoTopOffset="-top-100"
-        videoRightOffset="right-0 md:-left-70"
-        videoPosition="left"
-      />
-      <ClientTestimonials />
-      <Accordion />
-      <ProjectContactForm  contactForm={contactForm} />
     </main>
   );
 }
