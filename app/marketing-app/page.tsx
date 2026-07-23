@@ -8,7 +8,16 @@ import PageBanner from "@/app/components/ui/PageBanner";
 import { fetchAboutProofContent } from "@/app/lib/about-proof";
 import { marketingAppFigmaContent } from "./marketing-app-content";
 
+import { buildStaticPageMetadata } from "@/app/lib/static-page-metadata";
+import LandingOurWork from "@/app/components/sections/LandingOurWork";
+
 export const revalidate = 3600;
+
+export const metadata = buildStaticPageMetadata({
+  path: "/marketing-app/",
+  title: "Digital Marketing Agency in Saudi Arabia | CWIT",
+  description: "CWIT is a leading digital marketing agency in Saudi Arabia, driving growth through performance marketing, social media, content, and paid campaigns.",
+});
 
 const marketingAppFaqItems: AccordionItem[] = [
   {
@@ -70,8 +79,9 @@ export default async function MarketingAppPage() {
         showProcess
       />
 
+      <LandingOurWork />
       <ProjectContactForm
-        title="Have a marketing project? Let's talk about it!"
+        title="Have a project? Let's talk about it!"
         figmaLayout
         contactForm={contactForm}
       />

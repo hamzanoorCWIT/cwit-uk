@@ -8,7 +8,7 @@ export const marketingAppFigmaContent = {
   intro: {
     title: "Best Digital Marketing Agency in Saudi Arabia",
     description:
-      "We help brands grow with strategy-led digital marketing across social, search, paid media, and content. From audience insight and campaign planning through creative execution and performance optimization, Element8 builds marketing systems that drive visibility, engagement, and measurable business results.",
+      "We help brands grow with strategy-led digital marketing across social, search, paid media, and content. From audience insight and campaign planning through creative execution and performance optimization, CWIT builds marketing systems that drive visibility, engagement, and measurable business results.",
     ctaLabel: "Contact us",
   },
   stats: [
@@ -70,7 +70,7 @@ export const marketingAppFigmaContent = {
     ],
   },
   whyCards: {
-    title: "Digital Marketing Agency Saudi Arabia - Why Opt for Element8?",
+    title: "Digital Marketing Agency Saudi Arabia - Why Opt for CWIT?",
     description:
       "We combine strategy, storytelling, and performance so every channel works together. From social and search to paid media and content, our campaigns are built to engage the right audiences, grow trust, and convert attention into measurable business outcomes.",
     ctaLabel: "Contact us",

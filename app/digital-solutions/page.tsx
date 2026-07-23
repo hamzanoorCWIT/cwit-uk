@@ -8,7 +8,16 @@ import PageBanner from "@/app/components/ui/PageBanner";
 import { fetchAboutProofContent } from "@/app/lib/about-proof";
 import { digitalSolutionsFigmaContent } from "./digital-solutions-content";
 
+import { buildStaticPageMetadata } from "@/app/lib/static-page-metadata";
+import LandingOurWork from "@/app/components/sections/LandingOurWork";
+
 export const revalidate = 3600;
+
+export const metadata = buildStaticPageMetadata({
+  path: "/digital-solutions/",
+  title: "Digital Solutions Company in Saudi Arabia | CWIT",
+  description: "CWIT is a digital solutions company in Saudi Arabia, delivering web, mobile, and software products that help businesses transform and grow.",
+});
 
 const digitalSolutionsFaqItems: AccordionItem[] = [
   {
@@ -71,8 +80,9 @@ export default async function DigitalSolutionsPage() {
         showTechnologies
       />
 
+      <LandingOurWork />
       <ProjectContactForm
-        title="Have a digital solutions project? Let's talk about it!"
+        title="Have a project? Let's talk about it!"
         figmaLayout
         contactForm={contactForm}
       />

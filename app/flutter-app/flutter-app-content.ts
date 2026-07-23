@@ -8,7 +8,7 @@ export const flutterAppFigmaContent = {
   intro: {
     title: "Top Flutter App Development Company in Riyadh, Saudi",
     description:
-      "Flutter app development enables visually stunning, natively compiled applications for mobile, web, and desktop from a single codebase. Backed by Google, Flutter delivers fast development cycles, expressive UI, and seamless multi-platform performance. Element8 builds Flutter apps tailored to your product goals across iOS, Android, and beyond.",
+      "Flutter app development enables visually stunning, natively compiled applications for mobile, web, and desktop from a single codebase. Backed by Google, Flutter delivers fast development cycles, expressive UI, and seamless multi-platform performance. CWIT builds Flutter apps tailored to your product goals across iOS, Android, and beyond.",
     ctaLabel: "Contact us",
   },
   stats: [
@@ -70,9 +70,9 @@ export const flutterAppFigmaContent = {
     ],
   },
   whyCards: {
-    title: "Flutter App Development Saudi Arabia - Why Opt for Element8?",
+    title: "Flutter App Development Saudi Arabia - Why Opt for CWIT?",
     description:
-      "We combine UI craft, Dart engineering, and cross-platform delivery so your Flutter app feels native everywhere it runs. From design and migration through Firebase, APIs, and ongoing maintenance, Element8 builds Flutter products that ship faster without sacrificing quality.",
+      "We combine UI craft, Dart engineering, and cross-platform delivery so your Flutter app feels native everywhere it runs. From design and migration through Firebase, APIs, and ongoing maintenance, CWIT builds Flutter products that ship faster without sacrificing quality.",
     ctaLabel: "Contact us",
     maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
     cards: [

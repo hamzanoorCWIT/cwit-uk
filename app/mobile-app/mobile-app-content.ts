@@ -72,7 +72,7 @@ export const mobileAppFigmaContent = {
     ],
   },
   whyCards: {
-    title: "App Development Saudi Arabia - Why Opt for Element8?",
+    title: "App Development Saudi Arabia - Why Opt for CWIT?",
     description: `${copy} risus et elementum vehicula, justo`,
     ctaLabel: "Contact us",
     maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",

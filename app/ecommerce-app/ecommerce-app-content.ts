@@ -8,7 +8,7 @@ export const ecommerceAppFigmaContent = {
   intro: {
     title: "Ecommerce Web Design Saudi Arabia: Online Store Design & Development",
     description:
-      "Design and develop your dream ecommerce website in Saudi Arabia with Element8. We specialize in store design, development, and functionality while giving you full control over layout, visuals, and content. Whether we build on Magento, WooCommerce, or a custom stack, your store remains an extension of your brand and ideas.",
+      "Design and develop your dream ecommerce website in Saudi Arabia with CWIT. We specialize in store design, development, and functionality while giving you full control over layout, visuals, and content. Whether we build on Magento, WooCommerce, or a custom stack, your store remains an extension of your brand and ideas.",
     ctaLabel: "Contact us",
   },
   stats: [
@@ -70,9 +70,9 @@ export const ecommerceAppFigmaContent = {
     ],
   },
   whyCards: {
-    title: "Ecommerce Web Design Company Saudi Arabia - Why Opt for Element8?",
+    title: "Ecommerce Web Design Company Saudi Arabia - Why Opt for CWIT?",
     description:
-      "We design and develop online stores that look distinctive, sell smoothly, and stay maintainable as you grow. From brand identity and UX through payments, SEO, and operations, Element8 builds ecommerce experiences that put your brand in control.",
+      "We design and develop online stores that look distinctive, sell smoothly, and stay maintainable as you grow. From brand identity and UX through payments, SEO, and operations, CWIT builds ecommerce experiences that put your brand in control.",
     ctaLabel: "Contact us",
     maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
     cards: [

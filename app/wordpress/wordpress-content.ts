@@ -8,7 +8,7 @@ export const wordpressFigmaContent = {
   intro: {
     title: "WordPress Development Company in Saudi Arabia",
     description:
-      "We design and build high-performance WordPress websites that put content, speed, and scalability first. From custom themes and plugins through WooCommerce, headless setups, and enterprise WordPress VIP, Element8 delivers WordPress solutions tailored to how your teams publish and grow.",
+      "We design and build high-performance WordPress websites that put content, speed, and scalability first. From custom themes and plugins through WooCommerce, headless setups, and enterprise WordPress VIP, CWIT delivers WordPress solutions tailored to how your teams publish and grow.",
     ctaLabel: "Contact us",
   },
   stats: [
@@ -70,7 +70,7 @@ export const wordpressFigmaContent = {
     ],
   },
   whyCards: {
-    title: "WordPress Development Company Saudi Arabia - Why Opt for Element8?",
+    title: "WordPress Development Company Saudi Arabia - Why Opt for CWIT?",
     description:
       "We combine WordPress expertise with design, performance, and security so your CMS stays fast, editable, and ready to scale. From custom theme development and plugins through WooCommerce and enterprise hosting, we build WordPress platforms that work for editors and business goals alike.",
     ctaLabel: "Contact us",

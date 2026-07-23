@@ -8,7 +8,16 @@ import PageBanner from "@/app/components/ui/PageBanner";
 import { fetchAboutProofContent } from "@/app/lib/about-proof";
 import { ecommerceAppFigmaContent } from "./ecommerce-app-content";
 
+import { buildStaticPageMetadata } from "@/app/lib/static-page-metadata";
+import LandingOurWork from "@/app/components/sections/LandingOurWork";
+
 export const revalidate = 3600;
+
+export const metadata = buildStaticPageMetadata({
+  path: "/ecommerce-app/",
+  title: "Ecommerce Web Design & Development in Saudi Arabia | CWIT",
+  description: "CWIT builds high-converting ecommerce websites and online stores in Saudi Arabia, with custom design, development, and secure payment integrations.",
+});
 
 const ecommerceAppFaqItems: AccordionItem[] = [
   {
@@ -71,6 +80,7 @@ export default async function EcommerceAppPage() {
         showProcess
       />
 
+      <LandingOurWork />
       <ProjectContactForm
         title="Have a project? Let's talk about it!"
         figmaLayout

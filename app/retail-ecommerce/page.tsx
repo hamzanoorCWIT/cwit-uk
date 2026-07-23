@@ -8,7 +8,16 @@ import PageBanner from "@/app/components/ui/PageBanner";
 import { fetchAboutProofContent } from "@/app/lib/about-proof";
 import { retailEcommerceFigmaContent } from "./retail-ecommerce-content";
 
+import { buildStaticPageMetadata } from "@/app/lib/static-page-metadata";
+import LandingOurWork from "@/app/components/sections/LandingOurWork";
+
 export const revalidate = 3600;
+
+export const metadata = buildStaticPageMetadata({
+  path: "/retail-ecommerce/",
+  title: "Retail & Ecommerce Digital Solutions in Saudi Arabia | CWIT",
+  description: "CWIT revolutionises retail and ecommerce with digital solutions — online stores, apps, and platforms that boost sales and customer experience.",
+});
 
 const retailEcommerceFaqItems: AccordionItem[] = [
   {
@@ -71,8 +80,9 @@ export default async function RetailEcommercePage() {
         showTechnologies
       />
 
+      <LandingOurWork />
       <ProjectContactForm
-        title="Have a Retail & Ecommerce project? Let's talk about it!"
+        title="Have a project? Let's talk about it!"
         figmaLayout
         contactForm={contactForm}
       />

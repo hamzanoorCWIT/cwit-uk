@@ -8,7 +8,16 @@ import PageBanner from "@/app/components/ui/PageBanner";
 import { fetchAboutProofContent } from "@/app/lib/about-proof";
 import { healthcareFigmaContent } from "./healthcare-content";
 
+import { buildStaticPageMetadata } from "@/app/lib/static-page-metadata";
+import LandingOurWork from "@/app/components/sections/LandingOurWork";
+
 export const revalidate = 3600;
+
+export const metadata = buildStaticPageMetadata({
+  path: "/healthcare/",
+  title: "Healthcare Digital Solutions Company in Saudi Arabia | CWIT",
+  description: "CWIT delivers healthcare digital solutions in Saudi Arabia — secure platforms, apps, and systems that improve patient care and clinical workflows.",
+});
 
 const healthcareFaqItems: AccordionItem[] = [
   {
@@ -71,8 +80,9 @@ export default async function HealthcarePage() {
         showTechnologies
       />
 
+      <LandingOurWork />
       <ProjectContactForm
-        title="Have a healthcare project? Let's talk about it!"
+        title="Have a project? Let's talk about it!"
         figmaLayout
         contactForm={contactForm}
       />

@@ -218,7 +218,7 @@ export async function POST(req: Request) {
     await sendBrevoEmail({
       to: resolvedRecipientEmail,
       replyTo,
-      subject: "New Contact Form Submission – Cwit For Future",
+      subject: "New Contact Form Submission – Cwit",
       text: adminText,
       html,
     });

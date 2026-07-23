@@ -8,7 +8,7 @@ export const seoAppFigmaContent = {
   intro: {
     title: "Increase Your Revenue with a Winning SEO Agency in Saudi Arabia",
     description:
-      "Element8 is a leading SEO agency in Saudi Arabia offering fresh, innovative, and effective digital solutions that generate a high ROI. If you have reached our website in a sea of hundreds and thousands of other websites, our search engine optimization in Saudi Arabia must be really good!",
+      "CWIT is a leading SEO agency in Saudi Arabia offering fresh, innovative, and effective digital solutions that generate a high ROI. If you have reached our website in a sea of hundreds and thousands of other websites, our search engine optimization in Saudi Arabia must be really good!",
     ctaLabel: "Contact us",
   },
   stats: [
@@ -72,7 +72,7 @@ export const seoAppFigmaContent = {
   whyFullImage: {
     title: "SEO Services in Saudi Arabia",
     description:
-      "SEO, if done right, can lead the path to marketing success and high ROI. Instead of producing results only as fancy numbers, Element8 specializes in providing the best SEO services in Saudi Arabia, focusing on establishing your brand in the market by optimizing your website and incorporating customized, effective SEO strategies. Resultantly, the clients of Element8 have registered tremendous growth — and so have we. With an enthusiastic team of search marketing experts, we cater to multiple businesses globally across varying niches and languages.",
+      "SEO, if done right, can lead the path to marketing success and high ROI. Instead of producing results only as fancy numbers, CWIT specializes in providing the best SEO services in Saudi Arabia, focusing on establishing your brand in the market by optimizing your website and incorporating customized, effective SEO strategies. Resultantly, the clients of CWIT have registered tremendous growth — and so have we. With an enthusiastic team of search marketing experts, we cater to multiple businesses globally across varying niches and languages.",
     ctaLabel: "Contact us",
     maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
     image:

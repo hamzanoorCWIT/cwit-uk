@@ -8,7 +8,7 @@ export const digitalSolutionsFigmaContent = {
   intro: {
     title: "Digital Solutions Company in Saudi Arabia",
     description:
-      "We help growing businesses transform with end-to-end digital solutions—strategy, design, engineering, and growth. From websites and apps through platforms, integrations, and ongoing optimization, Element8 builds digital systems that clarify your brand, improve operations, and create measurable business outcomes.",
+      "We help growing businesses transform with end-to-end digital solutions—strategy, design, engineering, and growth. From websites and apps through platforms, integrations, and ongoing optimization, CWIT builds digital systems that clarify your brand, improve operations, and create measurable business outcomes.",
     ctaLabel: "Contact us",
   },
   stats: [
@@ -70,9 +70,9 @@ export const digitalSolutionsFigmaContent = {
     ],
   },
   whyCards: {
-    title: "Digital Solutions Saudi Arabia - Why Opt for Element8?",
+    title: "Digital Solutions Saudi Arabia - Why Opt for CWIT?",
     description:
-      "We combine strategy, design, and engineering so digital transformation becomes practical and measurable. From product discovery and UX through development, integrations, and growth, Element8 builds digital solutions that strengthen your brand and improve how customers and teams work.",
+      "We combine strategy, design, and engineering so digital transformation becomes practical and measurable. From product discovery and UX through development, integrations, and growth, CWIT builds digital solutions that strengthen your brand and improve how customers and teams work.",
     ctaLabel: "Contact us",
     maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
     cards: [

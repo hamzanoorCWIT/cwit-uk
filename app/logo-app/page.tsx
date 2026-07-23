@@ -8,7 +8,16 @@ import PageBanner from "@/app/components/ui/PageBanner";
 import { fetchAboutProofContent } from "@/app/lib/about-proof";
 import { logoAppFigmaContent } from "./logo-app-content";
 
+import { buildStaticPageMetadata } from "@/app/lib/static-page-metadata";
+import LandingOurWork from "@/app/components/sections/LandingOurWork";
+
 export const revalidate = 3600;
+
+export const metadata = buildStaticPageMetadata({
+  path: "/logo-app/",
+  title: "Logo Design & Brand Consulting Agency in Saudi Arabia | CWIT",
+  description: "CWIT is a creative agency specialising in logo design and brand consulting in Saudi Arabia, crafting memorable identities that set your business apart.",
+});
 
 const logoAppFaqItems: AccordionItem[] = [
   {
@@ -71,8 +80,9 @@ export default async function LogoAppPage() {
         showProcess
       />
 
+      <LandingOurWork />
       <ProjectContactForm
-        title="Have a brand project? Let's talk about it!"
+        title="Have a project? Let's talk about it!"
         figmaLayout
         contactForm={contactForm}
       />

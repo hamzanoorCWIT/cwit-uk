@@ -8,7 +8,7 @@ export const educationFigmaContent = {
   intro: {
     title: "Education Digital Solutions Company in Saudi Arabia",
     description:
-      "We help schools, universities, and learning brands go digital with platforms that engage students, support educators, and streamline admissions. From learning websites and portals through enrollment journeys and student experiences, Element8 builds education technology that makes learning clearer, more accessible, and easier to grow.",
+      "We help schools, universities, and learning brands go digital with platforms that engage students, support educators, and streamline admissions. From learning websites and portals through enrollment journeys and student experiences, CWIT builds education technology that makes learning clearer, more accessible, and easier to grow.",
     ctaLabel: "Contact us",
   },
   stats: [
@@ -70,9 +70,9 @@ export const educationFigmaContent = {
     ],
   },
   whyCards: {
-    title: "Education Digital Solutions Saudi Arabia - Why Opt for Element8?",
+    title: "Education Digital Solutions Saudi Arabia - Why Opt for CWIT?",
     description:
-      "We combine learning experience design, product engineering, and growth strategy so education brands attract students and support them better online. From websites and portals through enrollment and engagement journeys, Element8 builds digital systems that make education clearer, more accessible, and easier to scale.",
+      "We combine learning experience design, product engineering, and growth strategy so education brands attract students and support them better online. From websites and portals through enrollment and engagement journeys, CWIT builds digital systems that make education clearer, more accessible, and easier to scale.",
     ctaLabel: "Contact us",
     maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
     cards: [

@@ -8,7 +8,16 @@ import PageBanner from "@/app/components/ui/PageBanner";
 import { fetchAboutProofContent } from "@/app/lib/about-proof";
 import { securityAppFigmaContent } from "./security-app-content";
 
+import { buildStaticPageMetadata } from "@/app/lib/static-page-metadata";
+import LandingOurWork from "@/app/components/sections/LandingOurWork";
+
 export const revalidate = 3600;
+
+export const metadata = buildStaticPageMetadata({
+  path: "/security-app/",
+  title: "Cyber Security Consulting Company in Saudi Arabia | CWIT",
+  description: "CWIT provides cyber security consulting in Saudi Arabia — protecting your systems, networks, and data with assessments, monitoring, and threat defence.",
+});
 
 const securityAppFaqItems: AccordionItem[] = [
   {
@@ -70,8 +79,9 @@ export default async function SecurityAppPage() {
         showWhyCards
       />
 
+      <LandingOurWork />
       <ProjectContactForm
-        title="Have a security project? Let's talk about it!"
+        title="Have a project? Let's talk about it!"
         figmaLayout
         contactForm={contactForm}
       />

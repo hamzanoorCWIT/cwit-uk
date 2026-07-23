@@ -8,7 +8,7 @@ export const bankingFigmaContent = {
   intro: {
     title: "Banking Digital Solutions Company in Saudi Arabia",
     description:
-      "We help banks, fintechs, and financial institutions go digital with platforms that build trust, streamline journeys, and support secure growth. From banking websites and customer portals through onboarding, payments, and product experiences, Element8 builds digital solutions designed for clarity, compliance, and conversion.",
+      "We help banks, fintechs, and financial institutions go digital with platforms that build trust, streamline journeys, and support secure growth. From banking websites and customer portals through onboarding, payments, and product experiences, CWIT builds digital solutions designed for clarity, compliance, and conversion.",
     ctaLabel: "Contact us",
   },
   stats: [
@@ -70,9 +70,9 @@ export const bankingFigmaContent = {
     ],
   },
   whyCards: {
-    title: "Banking Digital Solutions Saudi Arabia - Why Opt for Element8?",
+    title: "Banking Digital Solutions Saudi Arabia - Why Opt for CWIT?",
     description:
-      "We combine financial UX, secure engineering, and product strategy so banking brands earn trust and convert with confidence. From websites and portals through onboarding, payments, and customer journeys, Element8 builds digital systems that feel clear, reliable, and ready to scale.",
+      "We combine financial UX, secure engineering, and product strategy so banking brands earn trust and convert with confidence. From websites and portals through onboarding, payments, and customer journeys, CWIT builds digital systems that feel clear, reliable, and ready to scale.",
     ctaLabel: "Contact us",
     maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
     cards: [

@@ -90,7 +90,7 @@ export const webAppFigmaContent = {
     ],
   },
   whyCards: {
-    title: "Website Design Company in Saudi Arabia - Why Opt for Element8?",
+    title: "Website Design Company in Saudi Arabia - Why Opt for CWIT?",
     description:
       "Our multidisciplinary team combines strategy, design, engineering, and growth expertise to create websites that are distinctive, maintainable, and ready to scale. We work with modern frameworks and enterprise content platforms while keeping usability, performance, accessibility, and measurable business outcomes at the center.",
     ctaLabel: "Contact us",

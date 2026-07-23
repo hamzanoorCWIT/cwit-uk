@@ -8,7 +8,16 @@ import PageBanner from "@/app/components/ui/PageBanner";
 import { fetchAboutProofContent } from "@/app/lib/about-proof";
 import { reactFigmaContent } from "./react-content";
 
+import { buildStaticPageMetadata } from "@/app/lib/static-page-metadata";
+import LandingOurWork from "@/app/components/sections/LandingOurWork";
+
 export const revalidate = 3600;
+
+export const metadata = buildStaticPageMetadata({
+  path: "/react/",
+  title: "React Development Company in Saudi Arabia | CWIT",
+  description: "CWIT is a React development company in Saudi Arabia, building fast, scalable web apps and interfaces with React and modern JavaScript.",
+});
 
 const reactFaqItems: AccordionItem[] = [
   {
@@ -70,8 +79,9 @@ export default async function ReactPage() {
         showTechnologies
       />
 
+      <LandingOurWork />
       <ProjectContactForm
-        title="Have a React project? Let's talk about it!"
+        title="Have a project? Let's talk about it!"
         figmaLayout
         contactForm={contactForm}
       />
