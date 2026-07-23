@@ -8,7 +8,7 @@ export const retailEcommerceFigmaContent = {
   intro: {
     title: "Revolutionizing Retail & Ecommerce with Digital Solutions",
     description:
-      "We help retail brands and online stores build digital experiences that turn browsing into buying. From ecommerce storefronts and omnichannel journeys through payments, inventory, and growth systems, Element8 delivers Retail & Ecommerce platforms designed for conversion, operations, and scale across Saudi Arabia.",
+      "We help retail brands and online stores build digital experiences that turn browsing into buying. From ecommerce storefronts and omnichannel journeys through payments, inventory, and growth systems, CWIT delivers Retail & Ecommerce platforms designed for conversion, operations, and scale across Saudi Arabia.",
     ctaLabel: "Contact us",
   },
   stats: [
@@ -70,9 +70,9 @@ export const retailEcommerceFigmaContent = {
     ],
   },
   whyCards: {
-    title: "Retail & Ecommerce Digital Solutions Saudi Arabia - Why Opt for Element8?",
+    title: "Retail & Ecommerce Digital Solutions Saudi Arabia - Why Opt for CWIT?",
     description:
-      "We combine storefront design, commerce engineering, and growth thinking so retail brands sell more with less friction. From product discovery and checkout through payments, inventory, and omnichannel workflows, Element8 builds Retail & Ecommerce systems that convert and scale.",
+      "We combine storefront design, commerce engineering, and growth thinking so retail brands sell more with less friction. From product discovery and checkout through payments, inventory, and omnichannel workflows, CWIT builds Retail & Ecommerce systems that convert and scale.",
     ctaLabel: "Contact us",
     maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
     cards: [

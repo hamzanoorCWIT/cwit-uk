@@ -8,7 +8,16 @@ import PageBanner from "@/app/components/ui/PageBanner";
 import { fetchAboutProofContent } from "@/app/lib/about-proof";
 import { seoAppFigmaContent } from "./seo-app-content";
 
+import { buildStaticPageMetadata } from "@/app/lib/static-page-metadata";
+import LandingOurWork from "@/app/components/sections/LandingOurWork";
+
 export const revalidate = 3600;
+
+export const metadata = buildStaticPageMetadata({
+  path: "/seo-app/",
+  title: "SEO Agency in Saudi Arabia | CWIT",
+  description: "Grow your revenue with CWIT, a results-driven SEO agency in Saudi Arabia offering technical SEO, content, and search strategies that rank and convert.",
+});
 
 const seoAppFaqItems: AccordionItem[] = [
   {
@@ -71,8 +80,9 @@ export default async function SeoAppPage() {
         showTechnologies
       />
 
+      <LandingOurWork />
       <ProjectContactForm
-        title="Have an SEO project? Let's talk about it!"
+        title="Have a project? Let's talk about it!"
         figmaLayout
         contactForm={contactForm}
       />

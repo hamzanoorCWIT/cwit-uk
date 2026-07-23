@@ -8,7 +8,7 @@ export const healthcareFigmaContent = {
   intro: {
     title: "Healthcare Digital Solutions Company in Saudi Arabia",
     description:
-      "We help hospitals, clinics, and health brands go digital with platforms that improve patient experience, streamline operations, and support care teams. From healthcare websites and patient portals through booking journeys and clinical workflows, Element8 builds digital solutions that make care clearer, safer, and easier to access.",
+      "We help hospitals, clinics, and health brands go digital with platforms that improve patient experience, streamline operations, and support care teams. From healthcare websites and patient portals through booking journeys and clinical workflows, CWIT builds digital solutions that make care clearer, safer, and easier to access.",
     ctaLabel: "Contact us",
   },
   stats: [
@@ -70,9 +70,9 @@ export const healthcareFigmaContent = {
     ],
   },
   whyCards: {
-    title: "Healthcare Digital Solutions Saudi Arabia - Why Opt for Element8?",
+    title: "Healthcare Digital Solutions Saudi Arabia - Why Opt for CWIT?",
     description:
-      "We combine patient experience design, secure engineering, and healthcare operations insight so providers can serve patients better online. From websites and portals through booking, telehealth, and care workflows, Element8 builds digital systems that improve access, clarity, and trust.",
+      "We combine patient experience design, secure engineering, and healthcare operations insight so providers can serve patients better online. From websites and portals through booking, telehealth, and care workflows, CWIT builds digital systems that improve access, clarity, and trust.",
     ctaLabel: "Contact us",
     maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
     cards: [

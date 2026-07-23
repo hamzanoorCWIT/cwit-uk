@@ -70,7 +70,7 @@ export const logoAppFigmaContent = {
     ],
   },
   whyCards: {
-    title: "Brand Consulting and Creative Agency Saudi Arabia - Why Opt for Element8?",
+    title: "Brand Consulting and Creative Agency Saudi Arabia - Why Opt for CWIT?",
     description:
       "A logo is only the beginning. We treat every identity as a strategic asset: grounded in research, designed with craft, and delivered with the guidelines and assets your team needs to apply it consistently across print, digital, packaging, and beyond.",
     ctaLabel: "Contact us",

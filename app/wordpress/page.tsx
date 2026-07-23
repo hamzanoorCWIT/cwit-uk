@@ -8,7 +8,16 @@ import PageBanner from "@/app/components/ui/PageBanner";
 import { fetchAboutProofContent } from "@/app/lib/about-proof";
 import { wordpressFigmaContent } from "./wordpress-content";
 
+import { buildStaticPageMetadata } from "@/app/lib/static-page-metadata";
+import LandingOurWork from "@/app/components/sections/LandingOurWork";
+
 export const revalidate = 3600;
+
+export const metadata = buildStaticPageMetadata({
+  path: "/wordpress/",
+  title: "WordPress Development Company in Saudi Arabia | CWIT",
+  description: "CWIT is a WordPress development company in Saudi Arabia, building fast, secure, and scalable WordPress websites, themes, and custom plugins.",
+});
 
 const wordpressFaqItems: AccordionItem[] = [
   {
@@ -70,8 +79,9 @@ export default async function WordpressPage() {
         showTechnologies
       />
 
+      <LandingOurWork />
       <ProjectContactForm
-        title="Have a WordPress project? Let's talk about it!"
+        title="Have a project? Let's talk about it!"
         figmaLayout
         contactForm={contactForm}
       />

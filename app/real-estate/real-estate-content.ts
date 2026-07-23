@@ -8,7 +8,7 @@ export const realEstateFigmaContent = {
   intro: {
     title: "Empowering the Real Estate Industry with Cutting-Edge Digital Solutions",
     description:
-      "We help real estate brands, developers, and agencies go digital with property platforms, listing experiences, CRM workflows, and marketing systems built for buyers and sellers. From property websites and apps through lead capture and virtual tours, Element8 delivers real estate technology that drives inquiries and closes deals.",
+      "We help real estate brands, developers, and agencies go digital with property platforms, listing experiences, CRM workflows, and marketing systems built for buyers and sellers. From property websites and apps through lead capture and virtual tours, CWIT delivers real estate technology that drives inquiries and closes deals.",
     ctaLabel: "Contact us",
   },
   stats: [
@@ -70,9 +70,9 @@ export const realEstateFigmaContent = {
     ],
   },
   whyCards: {
-    title: "Real Estate Digital Solutions Saudi Arabia - Why Opt for Element8?",
+    title: "Real Estate Digital Solutions Saudi Arabia - Why Opt for CWIT?",
     description:
-      "We combine property marketing, product design, and engineering so your real estate brand stands out online and converts serious buyers. From listing platforms and CRM to virtual experiences and lead automation, Element8 builds digital systems that support every stage of the property journey.",
+      "We combine property marketing, product design, and engineering so your real estate brand stands out online and converts serious buyers. From listing platforms and CRM to virtual experiences and lead automation, CWIT builds digital systems that support every stage of the property journey.",
     ctaLabel: "Contact us",
     maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
     cards: [

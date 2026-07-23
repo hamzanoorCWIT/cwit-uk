@@ -8,7 +8,16 @@ import PageBanner from "@/app/components/ui/PageBanner";
 import { fetchAboutProofContent } from "@/app/lib/about-proof";
 import { webAppFigmaContent } from "./web-app-content";
 
+import { buildStaticPageMetadata } from "@/app/lib/static-page-metadata";
+import LandingOurWork from "@/app/components/sections/LandingOurWork";
+
 export const revalidate = 3600;
+
+export const metadata = buildStaticPageMetadata({
+  path: "/web-app/",
+  title: "Web Design & Development Company in Saudi Arabia | CWIT",
+  description: "CWIT delivers custom web design and development in Saudi Arabia — fast, responsive, SEO-ready websites and web apps built to grow your business.",
+});
 
 const webAppFaqItems: AccordionItem[] = [
   {
@@ -71,8 +80,9 @@ export default async function WebAppPage() {
         showTechnologies
       />
 
+      <LandingOurWork />
       <ProjectContactForm
-        title="Have a web project? Let's talk about it!"
+        title="Have a project? Let's talk about it!"
         figmaLayout
         contactForm={contactForm}
       />

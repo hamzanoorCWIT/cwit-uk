@@ -70,7 +70,7 @@ export const salesforceFigmaContent = {
     ],
   },
   whyCards: {
-    title: "Salesforce Development Company in Saudi Arabia - Why Opt for Element8?",
+    title: "Salesforce Development Company in Saudi Arabia - Why Opt for CWIT?",
     description:
       "We combine Salesforce architecture, customization, integration, and change management so your CRM becomes a growth system—not just another tool. From discovery through go-live and ongoing support, we align Sales Cloud, Service Cloud, Marketing Cloud, and custom apps to your processes.",
     ctaLabel: "Contact us",

@@ -335,7 +335,7 @@ export function normalizeGenai(fields: HomePageFields | null): HomeGenaiProps {
   };
 }
 
-function toHomeOurWorkItems(raw: unknown): HomeOurWorkItem[] {
+export function toHomeOurWorkItems(raw: unknown): HomeOurWorkItem[] {
   let list: unknown[] = [];
   if (Array.isArray(raw)) {
     list = raw;

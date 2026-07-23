@@ -8,7 +8,7 @@ export const securityAppFigmaContent = {
   intro: {
     title: "Cyber Security Consulting Company in Saudi Arabia",
     description:
-      "We’ll keep your data safe and help you feel at ease with our extensive cyber defense services. In addition, we’ll assess your vulnerabilities and craft appropriate security measures to protect your IT infrastructure. We provide expert solutions to safeguard your digital assets with Element8, one of the leading cyber security companies in Saudi Arabia. Protect your business with us today.",
+      "We’ll keep your data safe and help you feel at ease with our extensive cyber defense services. In addition, we’ll assess your vulnerabilities and craft appropriate security measures to protect your IT infrastructure. We provide expert solutions to safeguard your digital assets with CWIT, one of the leading cyber security companies in Saudi Arabia. Protect your business with us today.",
     ctaLabel: "Contact us",
   },
   stats: [
@@ -70,9 +70,9 @@ export const securityAppFigmaContent = {
     ],
   },
   whyCards: {
-    title: "Cyber Security Services in Saudi Arabia - Why Opt for Element8?",
+    title: "Cyber Security Services in Saudi Arabia - Why Opt for CWIT?",
     description:
-      "We assess your vulnerabilities and craft security measures that protect your IT infrastructure end to end. From discovery and hardening through monitoring and response, Element8 helps you stay ahead of threats with practical, business-focused cyber defense.",
+      "We assess your vulnerabilities and craft security measures that protect your IT infrastructure end to end. From discovery and hardening through monitoring and response, CWIT helps you stay ahead of threats with practical, business-focused cyber defense.",
     ctaLabel: "Contact us",
     maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
     cards: [

@@ -8,7 +8,16 @@ import PageBanner from "@/app/components/ui/PageBanner";
 import { fetchAboutProofContent } from "@/app/lib/about-proof";
 import { salesforceFigmaContent } from "./salesforce-content";
 
+import { buildStaticPageMetadata } from "@/app/lib/static-page-metadata";
+import LandingOurWork from "@/app/components/sections/LandingOurWork";
+
 export const revalidate = 3600;
+
+export const metadata = buildStaticPageMetadata({
+  path: "/salesforce/",
+  title: "Salesforce Development & Consulting Services | CWIT",
+  description: "CWIT delivers Salesforce development and consulting services for partners and customers — implementation, customisation, and integration that scale.",
+});
 
 const salesforceFaqItems: AccordionItem[] = [
   {
@@ -70,6 +79,7 @@ export default async function SalesforcePage() {
         showTechnologies
       />
 
+      <LandingOurWork />
       <ProjectContactForm
         title="Have a project? Let's talk about it!"
         figmaLayout

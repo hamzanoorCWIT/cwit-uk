@@ -8,7 +8,7 @@ export const reactFigmaContent = {
   intro: {
     title: "React Development Company in Saudi Arabia",
     description:
-      "We design and build high-performance React applications that turn complex product requirements into fast, maintainable user interfaces. From component architecture and state management through APIs, testing, and launch, Element8 delivers React experiences tailored to your product goals.",
+      "We design and build high-performance React applications that turn complex product requirements into fast, maintainable user interfaces. From component architecture and state management through APIs, testing, and launch, CWIT delivers React experiences tailored to your product goals.",
     ctaLabel: "Contact us",
   },
   stats: [
@@ -70,9 +70,9 @@ export const reactFigmaContent = {
     ],
   },
   whyCards: {
-    title: "React Development Company Saudi Arabia - Why Opt for Element8?",
+    title: "React Development Company Saudi Arabia - Why Opt for CWIT?",
     description:
-      "We combine product thinking, UI engineering, and modern React patterns so your front end stays fast, testable, and ready to scale. From component systems and state architecture through API integration and performance optimization, Element8 builds React apps that teams can ship and evolve confidently.",
+      "We combine product thinking, UI engineering, and modern React patterns so your front end stays fast, testable, and ready to scale. From component systems and state architecture through API integration and performance optimization, CWIT builds React apps that teams can ship and evolve confidently.",
     ctaLabel: "Contact us",
     maskImage: "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg",
     cards: [

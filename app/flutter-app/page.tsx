@@ -8,7 +8,16 @@ import PageBanner from "@/app/components/ui/PageBanner";
 import { fetchAboutProofContent } from "@/app/lib/about-proof";
 import { flutterAppFigmaContent } from "./flutter-app-content";
 
+import { buildStaticPageMetadata } from "@/app/lib/static-page-metadata";
+import LandingOurWork from "@/app/components/sections/LandingOurWork";
+
 export const revalidate = 3600;
+
+export const metadata = buildStaticPageMetadata({
+  path: "/flutter-app/",
+  title: "Flutter App Development Company in Riyadh, Saudi Arabia | CWIT",
+  description: "CWIT is a top Flutter app development company in Riyadh, building high-performance cross-platform iOS and Android apps from a single codebase.",
+});
 
 const flutterAppFaqItems: AccordionItem[] = [
   {
@@ -70,8 +79,9 @@ export default async function FlutterAppPage() {
         showTechnologies
       />
 
+      <LandingOurWork />
       <ProjectContactForm
-        title="Have a Flutter project? Let's talk about it!"
+        title="Have a project? Let's talk about it!"
         figmaLayout
         contactForm={contactForm}
       />

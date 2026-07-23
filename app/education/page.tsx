@@ -8,7 +8,16 @@ import PageBanner from "@/app/components/ui/PageBanner";
 import { fetchAboutProofContent } from "@/app/lib/about-proof";
 import { educationFigmaContent } from "./education-content";
 
+import { buildStaticPageMetadata } from "@/app/lib/static-page-metadata";
+import LandingOurWork from "@/app/components/sections/LandingOurWork";
+
 export const revalidate = 3600;
+
+export const metadata = buildStaticPageMetadata({
+  path: "/education/",
+  title: "Education Digital Solutions Company in Saudi Arabia | CWIT",
+  description: "CWIT builds digital solutions for the education sector in Saudi Arabia — e-learning platforms, apps, and systems that modernise teaching and learning.",
+});
 
 const educationFaqItems: AccordionItem[] = [
   {
@@ -71,8 +80,9 @@ export default async function EducationPage() {
         showTechnologies
       />
 
+      <LandingOurWork />
       <ProjectContactForm
-        title="Have an education project? Let's talk about it!"
+        title="Have a project? Let's talk about it!"
         figmaLayout
         contactForm={contactForm}
       />

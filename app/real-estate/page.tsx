@@ -8,7 +8,16 @@ import PageBanner from "@/app/components/ui/PageBanner";
 import { fetchAboutProofContent } from "@/app/lib/about-proof";
 import { realEstateFigmaContent } from "./real-estate-content";
 
+import { buildStaticPageMetadata } from "@/app/lib/static-page-metadata";
+import LandingOurWork from "@/app/components/sections/LandingOurWork";
+
 export const revalidate = 3600;
+
+export const metadata = buildStaticPageMetadata({
+  path: "/real-estate/",
+  title: "Real Estate Digital Solutions in Saudi Arabia | CWIT",
+  description: "CWIT empowers the real estate industry with cutting-edge digital solutions — portals, apps, and platforms that streamline sales and property management.",
+});
 
 const realEstateFaqItems: AccordionItem[] = [
   {
@@ -72,8 +81,9 @@ export default async function RealEstatePage() {
         realEstateSpacing
       />
 
+      <LandingOurWork />
       <ProjectContactForm
-        title="Have a real estate project? Let's talk about it!"
+        title="Have a project? Let's talk about it!"
         figmaLayout
         contactForm={contactForm}
       />

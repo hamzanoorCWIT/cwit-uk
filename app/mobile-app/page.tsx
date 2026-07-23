@@ -6,7 +6,16 @@ import Accordion, { AccordionItem } from "../components/sections/Accordion";
 import { mobileAppFigmaContent } from "./mobile-app-content";
 import { fetchAboutProofContent } from "@/app/lib/about-proof";
 
+import { buildStaticPageMetadata } from "@/app/lib/static-page-metadata";
+import LandingOurWork from "@/app/components/sections/LandingOurWork";
+
 export const revalidate = 3600;
+
+export const metadata = buildStaticPageMetadata({
+  path: "/mobile-app/",
+  title: "Mobile App Development Company in Saudi Arabia | CWIT",
+  description: "CWIT is a start-to-end mobile app development company in Saudi Arabia, building high-performance native iOS and Android apps from product strategy to launch.",
+});
 
 const mobileAppFaqItems: AccordionItem[] = [
   {
@@ -81,6 +90,7 @@ export default async function MobileAppPage() {
         showTechnologies
       />
 
+      <LandingOurWork />
       <ProjectContactForm title={"Have a project? Let's talk about it!"} figmaLayout  contactForm={contactForm} />
       <Accordion
         title="FAQs"
