@@ -111,30 +111,8 @@ export default function CallToActionButton({
       currentPath.startsWith('/banking/') ||
       currentPath === '/digital-solutions' ||
       currentPath.startsWith('/digital-solutions/') ||
-      currentPath === '/wp-vip' ||
-      currentPath.startsWith('/wp-vip/') ||
-      currentPath === '/next-js' ||
-      currentPath.startsWith('/next-js/') ||
       currentPath === '/flutter-app' ||
       currentPath.startsWith('/flutter-app/') ||
-      currentPath === '/flutter-app-1' ||
-      currentPath.startsWith('/flutter-app-1/') ||
-      currentPath === '/flutter-app-2' ||
-      currentPath.startsWith('/flutter-app-2/') ||
-      currentPath === '/flutter-app-3' ||
-      currentPath.startsWith('/flutter-app-3/') ||
-      currentPath === '/flutter-app-4' ||
-      currentPath.startsWith('/flutter-app-4/') ||
-      currentPath === '/flutter-app-5' ||
-      currentPath.startsWith('/flutter-app-5/') ||
-      currentPath === '/flutter-app-6' ||
-      currentPath.startsWith('/flutter-app-6/') ||
-      currentPath === '/flutter-app-7' ||
-      currentPath.startsWith('/flutter-app-7/') ||
-      currentPath === '/flutter-app-8' ||
-      currentPath.startsWith('/flutter-app-8/') ||
-      currentPath === '/flutter-app-9' ||
-      currentPath.startsWith('/flutter-app-9/') ||
       currentPath === '/ui-ux-app' ||
       currentPath.startsWith('/ui-ux-app/')
     ) {

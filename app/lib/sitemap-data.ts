@@ -31,7 +31,6 @@ const EXCLUDED_WP_PAGE_SLUGS = new Set([
   "logo-app",
   "marketing-app",
   "mobile-app",
-  "next-js",
   "salesforce",
   "security-app",
   "seo-app",
@@ -39,7 +38,6 @@ const EXCLUDED_WP_PAGE_SLUGS = new Set([
   "web-app",
   "wordpress",
   "new-home",
-  "wp-vip",
 ]);
 
 export type SitemapPathEntry = {

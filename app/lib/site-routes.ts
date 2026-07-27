@@ -21,7 +21,6 @@ const STATIC_ROOT_SLUGS = new Set([
   "marketing-app",
   "mobile-app",
   "new-home",
-  "next-js",
   "our-work",
   "portfolio",
   "react",
@@ -36,7 +35,6 @@ const STATIC_ROOT_SLUGS = new Set([
   "wordpress",
   "work",
   "work-details",
-  "wp-vip",
 ]);
 
 export function normalizeRootSlug(pathOrSlug: string): string {
