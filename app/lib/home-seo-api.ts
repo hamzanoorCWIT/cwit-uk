@@ -47,6 +47,12 @@ type SeoByPortfolioSlugQueryData = {
   } | null;
 };
 
+type SeoByLeadingServiceQueryData = {
+  leadingService?: {
+    seo?: YoastSeo | null;
+  } | null;
+};
+
 export const BLOGS_POSTS_PAGE_DATABASE_ID = "395";
 
 const SEO_FIELDS = `
@@ -112,6 +118,26 @@ const GET_SEO_BY_POST_SLUG = `
 const GET_SEO_BY_PORTFOLIO_SLUG = `
   query GetPortfolioSeoBySlug($slug: ID!) {
     portfolio(id: $slug, idType: SLUG) {
+      seo {
+        ${SEO_FIELDS}
+      }
+    }
+  }
+`;
+
+const GET_SEO_BY_LEADING_SERVICE_ID = `
+  query GetLeadingServiceSeoById($id: ID!) {
+    leadingService(id: $id, idType: DATABASE_ID) {
+      seo {
+        ${SEO_FIELDS}
+      }
+    }
+  }
+`;
+
+const GET_SEO_BY_LEADING_SERVICE_SLUG = `
+  query GetLeadingServiceSeoBySlug($id: ID!) {
+    leadingService(id: $id, idType: SLUG) {
       seo {
         ${SEO_FIELDS}
       }
@@ -212,6 +238,57 @@ export const fetchSeoByPortfolioSlug = cache(
       return response.data?.portfolio?.seo ?? null;
     } catch (error) {
       console.error(`[yoast:portfolio:${slugNorm}] Failed to fetch SEO:`, error);
+      return null;
+    }
+  }
+);
+
+export const fetchSeoByLeadingServiceId = cache(
+  async (id: string | number): Promise<YoastSeo | null> => {
+    const idNorm = String(id || "").trim();
+    if (!idNorm) return null;
+
+    try {
+      const response = await fetchWordPressGraphQL<SeoByLeadingServiceQueryData>(
+        GET_SEO_BY_LEADING_SERVICE_ID,
+        { id: idNorm }
+      );
+
+      if (response.errors?.length) {
+        logSeoErrors(`leadingService:id:${idNorm}`, response.errors);
+        return null;
+      }
+
+      return response.data?.leadingService?.seo ?? null;
+    } catch (error) {
+      console.error(`[yoast:leadingService:id:${idNorm}] Failed to fetch SEO:`, error);
+      return null;
+    }
+  }
+);
+
+export const fetchSeoByLeadingServiceSlug = cache(
+  async (slug: string): Promise<YoastSeo | null> => {
+    const slugNorm = normalizeSlug(slug);
+    if (!slugNorm) return null;
+
+    try {
+      const response = await fetchWordPressGraphQL<SeoByLeadingServiceQueryData>(
+        GET_SEO_BY_LEADING_SERVICE_SLUG,
+        { id: slugNorm }
+      );
+
+      if (response.errors?.length) {
+        logSeoErrors(`leadingService:slug:${slugNorm}`, response.errors);
+        return null;
+      }
+
+      return response.data?.leadingService?.seo ?? null;
+    } catch (error) {
+      console.error(
+        `[yoast:leadingService:slug:${slugNorm}] Failed to fetch SEO:`,
+        error
+      );
       return null;
     }
   }

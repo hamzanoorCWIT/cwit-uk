@@ -244,6 +244,21 @@ export function buildDynamicAeoJsonLd({
   const graph = normalizeGraph(getYoastJsonLdData(seo));
   const siteUrl = pageUrl("/");
   const url = pageUrl(path);
+  const normalizedPageTitle = toPlainText(pageTitle);
+
+  // Default Home → page trail when callers omit breadcrumbs (landings already pass their own).
+  const resolvedBreadcrumbs: AeoBreadcrumbItem[] =
+    breadcrumbs && breadcrumbs.length > 0
+      ? breadcrumbs
+      : path === "/" || path === ""
+        ? [{ name: normalizedPageTitle || SEO_ORGANIZATION.name, path: "/" }]
+        : [
+            { name: "Home", path: "/" },
+            {
+              name: normalizedPageTitle || path.replace(/^\/|\/$/g, "") || "Page",
+              path,
+            },
+          ];
 
   const defaultOrganizationId = `${siteUrl}#organization`;
   upsertNode(
@@ -301,12 +316,11 @@ export function buildDynamicAeoJsonLd({
     url,
     isPartOf: { "@id": websiteId },
   };
-  if (breadcrumbs?.length) {
+  if (resolvedBreadcrumbs.length) {
     webPage.breadcrumb = {
       "@id": `${url.replace(/#.*$/, "")}#breadcrumb`,
     };
   }
-  const normalizedPageTitle = toPlainText(pageTitle);
   if (normalizedPageTitle) webPage.name = normalizedPageTitle;
   upsertNode(
     graph,
@@ -330,7 +344,7 @@ export function buildDynamicAeoJsonLd({
     );
   }
 
-  const breadcrumbNode = buildBreadcrumbNode(breadcrumbs ?? [], url);
+  const breadcrumbNode = buildBreadcrumbNode(resolvedBreadcrumbs, url);
   if (breadcrumbNode) {
     upsertNode(
       graph,

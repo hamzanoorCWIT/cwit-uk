@@ -43,6 +43,7 @@ export const webAppFigmaContent = {
       {
         title: "On-Demand",
         text: industryCopy.onDemand,
+        layout: "tall",
         variant: "on-demand",
         size: "h-[299px] w-[300px] md:h-[clamp(362px,29.375vw,564px)] md:w-[clamp(364px,29.479vw,566px)]",
         image: "/figma-assets/5652554e-1fad-491e-9c86-4117a73aae42.png",
@@ -66,6 +67,7 @@ export const webAppFigmaContent = {
       {
         title: "Event",
         text: industryCopy.event,
+        layout: "tall",
         variant: "event",
         size: "h-[299px] w-[300px] md:h-[clamp(362px,29.375vw,564px)] md:w-[clamp(364px,29.479vw,566px)]",
         image: "/figma-assets/cb30c4f4-9a46-4e61-b48f-4b6b54fe6c02.png",

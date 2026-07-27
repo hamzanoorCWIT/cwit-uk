@@ -9,6 +9,11 @@ import CallToActionButton from "@/app/components/ui/CallToActionButton";
 import BeforeImage from "@/app/components/ui/BeforeImage";
 import FigmaHomeTestimonials from "@/app/components/sections/FigmaHomeTestimonials";
 import type { HomeClientLogo, HomeTestimonialItem } from "@/app/lib/home-normalize";
+import type { AppWhyForegroundPosition } from "@/app/lib/why-foreground-position";
+import {
+  resolveWhyForegroundPosition,
+  WHY_FOREGROUND_POSITION_CLASS,
+} from "@/app/lib/why-foreground-position";
 import aboutStyles from "@/app/about-us/about-us.module.css";
 
 export interface AppFigmaStat {
@@ -25,16 +30,100 @@ export type AppIndustryVariant =
   | "game"
   | "travel";
 
+/** CMS choice — which card chrome to use. Frontend owns the actual sizes. */
+export type AppIndustryCardLayout = "tall" | "compact";
+
 export interface AppFigmaIndustryCard {
   title: string;
   text: string;
-  variant: AppIndustryVariant;
-  size: string;
+  /** CMS: tall or compact. Defaults to compact when omitted. */
+  layout?: AppIndustryCardLayout;
+  /**
+   * Optional image-crop/style hint. If omitted, frontend picks a default
+   * matching tall (on-demand) or compact (ecommerce).
+   */
+  variant?: AppIndustryVariant;
+  /** @deprecated Ignored — size comes from `layout` presets on the frontend. */
+  size?: string;
+  /**
+   * Flattened / exact card export (legacy Figma composite).
+   * Prefer `bg` + `art`/`foreground` when separate assets exist.
+   * Cards with no images still render (dark fill + title/text).
+   */
   image?: string;
+  bg?: string;
+  art?: string;
+  foreground?: string;
+  /** @deprecated Ignored — shadow comes from `layout` presets on the frontend. */
   shadow?: string;
 }
 
+/** Frontend-only size/shadow for tall vs compact industry cards. */
+export const INDUSTRY_LAYOUT_PRESETS: Record<
+  AppIndustryCardLayout,
+  {
+    size: string;
+    shadow: string;
+    defaultVariant: AppIndustryVariant;
+    compact: boolean;
+  }
+> = {
+  tall: {
+    size: "h-[299px] w-[300px] md:h-[clamp(362px,29.375vw,564px)] md:w-[clamp(364px,29.479vw,566px)]",
+    shadow: "shadow-[34px_34px_60px_1px_rgba(48,86,202,0.2)]",
+    defaultVariant: "on-demand",
+    compact: false,
+  },
+  compact: {
+    size: "h-[140px] w-[300px] md:h-[clamp(169px,13.698vw,263px)] md:w-[clamp(364px,29.479vw,566px)]",
+    shadow: "shadow-[34px_34px_60px_1px_rgba(0,0,0,0.2)]",
+    defaultVariant: "ecommerce",
+    compact: true,
+  },
+};
+
+export function resolveIndustryCardLayout(
+  layout?: AppIndustryCardLayout | string | null,
+): AppIndustryCardLayout {
+  return layout === "tall" ? "tall" : "compact";
+}
+
+/**
+ * Group industries for the horizontal track like the static Figma layout:
+ * - tall → its own column
+ * - two consecutive compact → one stacked column
+ * - leftover single compact → its own column
+ */
+export function groupIndustryCards(
+  cards: AppFigmaIndustryCard[],
+): AppFigmaIndustryCard[][] {
+  const groups: AppFigmaIndustryCard[][] = [];
+  let i = 0;
+  while (i < cards.length) {
+    const card = cards[i];
+    const layout = resolveIndustryCardLayout(card.layout);
+    if (layout === "compact") {
+      const next = cards[i + 1];
+      if (next && resolveIndustryCardLayout(next.layout) === "compact") {
+        groups.push([card, next]);
+        i += 2;
+        continue;
+      }
+    }
+    groups.push([card]);
+    i += 1;
+  }
+  return groups;
+}
+
 export type AppWhyVariant = "product" | "native" | "qa" | "ui";
+
+export type { AppWhyForegroundPosition } from "@/app/lib/why-foreground-position";
+export {
+  resolveWhyForegroundPosition,
+  WHY_FOREGROUND_POSITION_CLASS,
+  WHY_FOREGROUND_POSITIONS,
+} from "@/app/lib/why-foreground-position";
 
 export interface AppFigmaWhyCard {
   title: string;
@@ -43,6 +132,8 @@ export interface AppFigmaWhyCard {
   bg: string;
   art?: string;
   foreground?: string;
+  /** CMS dropdown — defaults to bottom-center. */
+  foregroundPosition?: AppWhyForegroundPosition;
   exact?: string;
 }
 
@@ -54,18 +145,87 @@ export type AppTechnologyVariant =
   | "ar"
   | "metaverse";
 
+/** Frontend-owned layout for technology cards by variant (CMS does not send classes). */
+export type AppTechVariantPreset = {
+  bg: string;
+  titleClassName: string;
+  textClassName: string;
+  iconClassName?: string;
+};
+
+export const TECH_VARIANT_PRESETS: Record<
+  AppTechnologyVariant,
+  AppTechVariantPreset
+> = {
+  dark: {
+    bg: "bg-[#141414]",
+    titleClassName:
+      "left-[22px] top-[26px] md:left-[9.17%] md:top-[9.06%]",
+    textClassName:
+      "left-[18px] top-[200px] w-[192px] md:left-[7.64%] md:top-[70.17%] md:h-[23.68%] md:w-[81.6%]",
+  },
+  light: {
+    bg: "bg-[#e3e3e3]",
+    titleClassName:
+      "left-[22px] top-[26px] md:left-[9.17%] md:top-[9.06%]",
+    textClassName:
+      "left-[22px] top-[200px] w-[192px] md:left-[9.17%] md:top-[70.17%] md:h-[23.68%] md:w-[85%]",
+  },
+  icon: {
+    bg: "bg-[#e3e3e3]",
+    titleClassName:
+      "left-[22px] top-[26px] md:left-[9.17%] md:top-[9.06%]",
+    textClassName:
+      "left-[22px] top-[200px] w-[192px] md:left-[9.17%] md:top-[70.17%] md:h-[23.68%] md:w-[85%]",
+    iconClassName: "bottom-[8%] right-[8%] h-[42%] w-[42%]",
+  },
+  ai: {
+    bg: "bg-[#7222dd]",
+    titleClassName:
+      "left-[22px] top-[26px] md:left-[9.17%] md:top-[9.06%]",
+    textClassName:
+      "left-[22px] top-[56px] w-[192px] md:left-[9.17%] md:top-[18.54%] md:w-[85.6%]",
+  },
+  ar: {
+    bg: "bg-[#b351db]",
+    titleClassName:
+      "left-[22px] top-[26px] md:left-[9.2%] md:top-[9.06%]",
+    textClassName:
+      "left-[22px] top-[56px] w-[192px] md:left-[9.2%] md:top-[18.54%] md:w-[81.6%]",
+  },
+  metaverse: {
+    bg: "bg-[#01062c]",
+    titleClassName:
+      "left-[19px] top-[26px] md:left-[8.04%] md:top-[9.06%]",
+    textClassName:
+      "left-[19px] top-[56px] w-[196px] md:left-[8.04%] md:top-[18.54%] md:w-[81.6%]",
+  },
+};
+
+export function resolveTechVariantPreset(
+  variant: AppTechnologyVariant,
+): AppTechVariantPreset {
+  return TECH_VARIANT_PRESETS[variant] ?? TECH_VARIANT_PRESETS.dark;
+}
+
 export interface AppFigmaTechnologyCard {
   title: string;
   text: string;
   variant: AppTechnologyVariant;
+  /** @deprecated Ignored — derived from variant preset. */
   dark?: boolean;
+  /** @deprecated Ignored — bg comes from variant preset. */
   bg?: string;
   baseImage?: string;
   image?: string;
+  /** @deprecated Ignored — image layout is frontend-owned per variant. */
   imageClassName?: string;
   icon?: ImageProps["src"];
+  /** @deprecated Ignored — icon layout comes from variant preset. */
   iconClassName?: string;
+  /** @deprecated Ignored — title layout comes from variant preset. */
   titleClassName?: string;
+  /** @deprecated Ignored — text layout comes from variant preset. */
   textClassName?: string;
 }
 
@@ -74,17 +234,21 @@ export interface AppFigmaProcessCard {
   text: string;
 }
 
+/**
+ * Decorative why-section mask from the Figma design.
+ * Always owned by the frontend (not CMS) — rotation/scale are tuned for this SVG.
+ */
+export const APP_FIGMA_WHY_MASK_IMAGE =
+  "/figma-assets/eaa7e689-0574-42c0-94ca-5b11db35a17a.svg";
+
 export interface AppFigmaWhyCardsContent {
   title: string;
   description: string;
   ctaLabel: string;
-  maskImage: string | StaticImageData;
-  cards: [
-    AppFigmaWhyCard,
-    AppFigmaWhyCard,
-    AppFigmaWhyCard,
-    AppFigmaWhyCard,
-  ];
+  /** @deprecated Ignored — mask uses `APP_FIGMA_WHY_MASK_IMAGE`. */
+  maskImage?: string | StaticImageData;
+  /** One or more why cards (was previously fixed at 4). */
+  cards: AppFigmaWhyCard[];
 }
 
 /** Why section with copy + full-bleed image (no cards). */
@@ -92,7 +256,8 @@ export interface AppFigmaWhyFullImageContent {
   title: string;
   description: string;
   ctaLabel: string;
-  maskImage: string | StaticImageData;
+  /** @deprecated Ignored — mask uses `APP_FIGMA_WHY_MASK_IMAGE`. */
+  maskImage?: string | StaticImageData;
   image: string | StaticImageData;
 }
 
@@ -128,14 +293,7 @@ export interface AppFigmaSectionsContent {
   /** Industries carousel cards. */
   industries?: {
     title: string;
-    cards: [
-      AppFigmaIndustryCard,
-      AppFigmaIndustryCard,
-      AppFigmaIndustryCard,
-      AppFigmaIndustryCard,
-      AppFigmaIndustryCard,
-      AppFigmaIndustryCard,
-    ];
+    cards: AppFigmaIndustryCard[];
   };
   /** Why section with service cards. */
   whyCards?: AppFigmaWhyCardsContent;
@@ -194,12 +352,20 @@ function Inner({ children, className = "" }: { children: React.ReactNode; classN
 }
 
 function FigmaButton({ children }: { children: React.ReactNode }) {
+  const label =
+    typeof children === "string"
+      ? children.trim()
+      : typeof children === "number"
+        ? String(children)
+        : children;
+  if (label == null || label === "") return null;
+
   return (
     <CallToActionButton
       variant="shiny"
       className="rounded-full px-[32px] py-3.5 text-[14px] md:px-[50px] md:py-5 md:text-[15px]"
     >
-      {children}
+      {label}
     </CallToActionButton>
   );
 }
@@ -445,15 +611,21 @@ export default function AppFigmaSections({
         <Inner className="relative">
           {/* Intro sized like home's .figmaIntro but left-aligned within the container. */}
           <div className="relative z-20 mb-[100px] w-full max-w-[938px] md:mb-[clamp(64px,20vw,380px)]">
-            <h2 className="mobile-app-figma-headline [font-family:var(--font-inter)] text-[clamp(24px,6.7vw,34px)] font-normal leading-[1.2] tracking-[-0.025em] text-white md:text-[clamp(38px,2.813vw,54px)] md:leading-[1.15]">
-              {intro.title}
-            </h2>
-            <p className="mobile-app-figma-reveal mt-[22px] [font-family:var(--font-inter)] text-[16px] leading-[1.55] text-white/[0.82] md:mt-[30px] md:text-[clamp(18px,1.146vw,22px)] md:leading-[1.48]">
-              {intro.description}
-            </p>
-            <div className="mobile-app-figma-reveal mt-[34px]">
-              <FigmaButton>{intro.ctaLabel}</FigmaButton>
-            </div>
+            {intro.title ? (
+              <h2 className="mobile-app-figma-headline [font-family:var(--font-inter)] text-[clamp(24px,6.7vw,34px)] font-normal leading-[1.2] tracking-[-0.025em] text-white md:text-[clamp(38px,2.813vw,54px)] md:leading-[1.15]">
+                {intro.title}
+              </h2>
+            ) : null}
+            {intro.description ? (
+              <p className="mobile-app-figma-reveal mt-[22px] [font-family:var(--font-inter)] text-[16px] leading-[1.55] text-white/[0.82] md:mt-[30px] md:text-[clamp(18px,1.146vw,22px)] md:leading-[1.48]">
+                {intro.description}
+              </p>
+            ) : null}
+            {intro.ctaLabel?.trim() ? (
+              <div className="mobile-app-figma-reveal mt-[34px]">
+                <FigmaButton>{intro.ctaLabel}</FigmaButton>
+              </div>
+            ) : null}
           </div>
 
           <div className="relative">
@@ -464,7 +636,9 @@ export default function AppFigmaSections({
             >
               {/* Inner wrapper gets the GSAP parallax so it doesn't clobber the Tailwind centering transform above. */}
               <div className="mobile-app-figma-logo-parallax relative h-full w-full">
-                <Image src={logoImage} alt="" fill className="object-contain" unoptimized />
+                {logoImage ? (
+                  <Image src={logoImage} alt="" fill className="object-contain" unoptimized />
+                ) : null}
               </div>
             </div>
             <div className="relative z-10 flex flex-col gap-10 text-white sm:grid sm:grid-cols-2 lg:flex lg:h-[112px] lg:flex-row lg:items-start lg:justify-between lg:gap-0">
@@ -497,18 +671,26 @@ export default function AppFigmaSections({
             </h2>
             <div ref={industriesPinRef} className="mt-[81px] md:mt-[clamp(48px,4.219vw,81px)]">
               <div ref={industriesTrackRef} className="flex w-max gap-4 will-change-transform md:gap-[clamp(20px,1.667vw,32px)]">
-                <IndustryCard card={industries.cards[0]} />
-                <div className="flex w-[300px] flex-col gap-[19px] md:w-[clamp(364px,29.479vw,566px)] md:gap-[clamp(22px,1.771vw,34px)]">
-                  {industries.cards.slice(1, 3).map((card) => (
-                    <IndustryCard key={card.title} card={card} compact />
-                  ))}
-                </div>
-                <IndustryCard card={industries.cards[3]} />
-                <div className="flex w-[300px] flex-col gap-[18px] md:w-[clamp(364px,29.488vw,566.166px)] md:gap-[clamp(23px,1.875vw,36px)]">
-                  {industries.cards.slice(4).map((card) => (
-                    <IndustryCard key={card.title} card={card} compact />
-                  ))}
-                </div>
+                {groupIndustryCards(industries.cards).map((column, columnIndex) =>
+                  column.length > 1 ? (
+                    <div
+                      key={`industry-col-${columnIndex}`}
+                      className="flex w-[300px] flex-col gap-[19px] md:w-[clamp(364px,29.479vw,566px)] md:gap-[clamp(22px,1.771vw,34px)]"
+                    >
+                      {column.map((card, cardIndex) => (
+                        <IndustryCard
+                          key={`${card.title}-${columnIndex}-${cardIndex}`}
+                          card={card}
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <IndustryCard
+                      key={`${column[0].title}-${columnIndex}`}
+                      card={column[0]}
+                    />
+                  ),
+                )}
               </div>
             </div>
           </Inner>
@@ -551,11 +733,7 @@ export default function AppFigmaSections({
             <div className="flex h-full w-full -scale-y-100 rotate-180 items-center justify-center">
               <img
                 alt=""
-                src={
-                  typeof whyCards.maskImage === "string"
-                    ? whyCards.maskImage
-                    : whyCards.maskImage.src
-                }
+                src={APP_FIGMA_WHY_MASK_IMAGE}
                 className="absolute inset-0 block size-full max-w-none"
               />
             </div>
@@ -574,14 +752,25 @@ export default function AppFigmaSections({
             </div>
 
             <div className="mt-[138px] flex flex-col gap-[49px] md:mt-[clamp(80px,7.188vw,138px)] md:flex-row md:items-start md:gap-[clamp(28px,2.552vw,49px)]">
-              <div className="flex flex-col gap-[49.026px] md:gap-[clamp(28px,2.554vw,49.026px)]">
-                <WhyCard {...whyCards.cards[0]} />
-                <WhyCard {...whyCards.cards[2]} />
+              <div className="flex w-full flex-col gap-[49.026px] md:gap-[clamp(28px,2.554vw,49.026px)]">
+                {whyCards.cards
+                  .filter((_, index) => index % 2 === 0)
+                  .map((card, index) => (
+                    <WhyCard key={`why-left-${card.title}-${index}`} {...card} />
+                  ))}
               </div>
-              <div className="flex flex-col gap-[49.026px] md:mt-[clamp(64px,5.818vw,111.701px)] md:gap-[clamp(28px,2.554vw,49.026px)]">
-                <WhyCard {...whyCards.cards[1]} />
-                <WhyCard {...whyCards.cards[3]} />
-              </div>
+              {whyCards.cards.some((_, index) => index % 2 === 1) ? (
+                <div className="flex w-full flex-col gap-[49.026px] md:mt-[clamp(64px,5.818vw,111.701px)] md:gap-[clamp(28px,2.554vw,49.026px)]">
+                  {whyCards.cards
+                    .filter((_, index) => index % 2 === 1)
+                    .map((card, index) => (
+                      <WhyCard
+                        key={`why-right-${card.title}-${index}`}
+                        {...card}
+                      />
+                    ))}
+                </div>
+              ) : null}
             </div>
           </Inner>
         </section>
@@ -609,8 +798,8 @@ export default function AppFigmaSections({
           <div className="mt-[117px] md:mt-[clamp(70px,6.094vw,117px)] ml-[max(20px,calc((100vw-1307px)/2))]">
             <div ref={technologiesPinRef}>
               <div ref={technologiesTrackRef} className="flex w-max gap-4 will-change-transform md:gap-[clamp(20px,1.667vw,32px)]">
-                {technologies.cards.map((tech) => (
-                  <TechnologyCard key={tech.title} tech={tech} />
+                {technologies.cards.map((tech, index) => (
+                  <TechnologyCard key={`${tech.title}-${index}`} tech={tech} />
                 ))}
               </div>
             </div>
@@ -657,10 +846,6 @@ function WhyFullImageSection({
 }: {
   whyFullImage: AppFigmaWhyFullImageContent;
 }) {
-  const maskSrc =
-    typeof whyFullImage.maskImage === "string"
-      ? whyFullImage.maskImage
-      : whyFullImage.maskImage.src;
   const imageSrc =
     typeof whyFullImage.image === "string"
       ? whyFullImage.image
@@ -672,7 +857,7 @@ function WhyFullImageSection({
         <div className="flex h-full w-full -scale-y-100 rotate-180 items-center justify-center">
           <img
             alt=""
-            src={maskSrc}
+            src={APP_FIGMA_WHY_MASK_IMAGE}
             className="absolute inset-0 block size-full max-w-none"
           />
         </div>
@@ -774,36 +959,46 @@ function AugmentedSection({
   );
 }
 
-function IndustryCard({
-  card,
-  compact = false,
-}: {
-  card: AppFigmaIndustryCard;
-  compact?: boolean;
-}) {
-  const isEcommerce = card.variant === "ecommerce";
-  const isGame = card.variant === "game";
-  const isTravel = card.variant === "travel";
+function IndustryCard({ card }: { card: AppFigmaIndustryCard }) {
+  const layoutKey = resolveIndustryCardLayout(card.layout);
+  const layout = INDUSTRY_LAYOUT_PRESETS[layoutKey];
+  const compact = layout.compact;
+  const variant = card.variant || layout.defaultVariant;
+  const size = layout.size;
+  const shadow = layout.shadow;
+
+  const isEcommerce = variant === "ecommerce";
+  const isGame = variant === "game";
+  const isTravel = variant === "travel";
+  const hasLayeredMedia = Boolean(card.bg || card.art || card.foreground);
+  /** Prefer layered bg/art/foreground when provided; else legacy single image. */
+  const compositeImage = hasLayeredMedia ? undefined : card.image;
+  const bgImage = card.bg || (hasLayeredMedia ? undefined : card.image);
+  const hasMedia = Boolean(bgImage || compositeImage || card.art || card.foreground);
 
   return (
     <article
-      className={`${card.size} ${card.shadow} mobile-app-figma-reveal relative shrink-0 overflow-hidden rounded-[19px] ${
+      className={`${size} ${shadow} mobile-app-figma-reveal relative shrink-0 overflow-hidden rounded-[19px] ${
         compact || isEcommerce || isTravel ? "border border-[#585858]" : ""
-      } ${isEcommerce ? "bg-black" : "bg-[rgba(255,255,255,0)]"}`}
+      } ${
+        isEcommerce || !hasMedia
+          ? "bg-black"
+          : "bg-[rgba(255,255,255,0)]"
+      }`}
     >
-      {card.image ? (
+      {bgImage || compositeImage ? (
         <div className={`absolute inset-0 overflow-hidden pointer-events-none ${isTravel ? "rounded-[21px]" : "rounded-[19px]"}`}>
           <img
             alt=""
-            src={card.image}
+            src={bgImage || compositeImage}
             className={`absolute max-w-none ${
               isGame
                 ? "h-[100.02%] left-[-6.77%] top-[-0.01%] w-[113.54%]"
                 : isTravel
                   ? "h-[99.98%] left-0 top-[0.01%] w-[111.04%]"
-                  : card.variant === "event"
+                  : variant === "event"
                     ? "h-[118.89%] left-[-0.01%] top-0 w-[100.02%]"
-                    : card.variant === "on-demand"
+                    : variant === "on-demand"
                       ? "h-[104.08%] left-0 top-0 w-full"
                       : "inset-0 size-full object-bottom rounded-[20px]"
             }`}
@@ -811,8 +1006,26 @@ function IndustryCard({
           {isTravel ? <div className="absolute inset-0 rounded-[21px] bg-black" /> : null}
         </div>
       ) : null}
+      {card.art ? (
+        <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-[19px]">
+          <img
+            alt=""
+            src={card.art}
+            className="absolute inset-0 size-full max-w-none object-cover"
+          />
+        </div>
+      ) : null}
+      {card.foreground ? (
+        <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-[19px]">
+          <img
+            alt=""
+            src={card.foreground}
+            className="absolute inset-0 size-full max-w-none object-contain object-bottom"
+          />
+        </div>
+      ) : null}
       <div
-        className={`absolute flex h-6 -translate-y-1/2 flex-col justify-center text-white md:h-9 ${
+        className={`absolute z-10 flex h-6 -translate-y-1/2 flex-col justify-center text-white md:h-9 ${
           compact ? "left-[7.25%]" : "left-6 md:left-[8.48%]"
         } ${
           isTravel
@@ -829,7 +1042,7 @@ function IndustryCard({
         </p>
       </div>
       <p
-        className={`absolute font-inter text-[12px] font-normal leading-4 text-white/80 md:text-[clamp(13px,0.833vw,16px)] md:leading-[1.5] ${
+        className={`absolute z-10 font-inter text-[12px] font-normal leading-4 text-white/80 md:text-[clamp(13px,0.833vw,16px)] md:leading-[1.5] ${
           compact ? "left-[7.25%]" : "left-6 md:left-[8.48%]"
         } ${
           isGame
@@ -838,7 +1051,7 @@ function IndustryCard({
               ? "right-[24px] top-[calc(50%-12px)] h-auto md:right-[30.5%] md:top-[32.13%] md:h-auto"
               : compact
                 ? "right-[24px] top-[calc(50%-12px)] h-auto md:right-[37.35%] md:top-[32.13%] md:h-auto"
-                : card.variant === "on-demand"
+                : variant === "on-demand"
                   ? "right-[70px] top-[57px] h-auto text-white/[0.98] md:right-[35.08%] md:top-[14.89%]"
                   : "right-[70px] top-[57px] h-auto md:right-[24.38%] md:top-[14.89%]"
         }`}
@@ -850,10 +1063,10 @@ function IndustryCard({
 }
 
 function TechnologyCard({ tech }: { tech: AppFigmaTechnologyCard }) {
-  const isLight = tech.variant === "light";
+  const preset = resolveTechVariantPreset(tech.variant);
+  const isLight = tech.variant === "light" || tech.variant === "icon";
   const textColor = isLight ? "text-black" : "text-white";
-  const rectBg =
-    tech.bg || (tech.variant === "dark" ? "bg-[#141414]" : "bg-[#e3e3e3]");
+  const rectBg = preset.bg;
   const isImageCard = ["ai", "ar", "metaverse"].includes(tech.variant);
 
   return (
@@ -910,7 +1123,7 @@ function TechnologyCard({ tech }: { tech: AppFigmaTechnologyCard }) {
         {tech.variant === "icon" && tech.icon ? (
           <div
             aria-hidden
-            className={`pointer-events-none absolute ${tech.iconClassName ?? "bottom-[8%] right-[8%] h-[42%] w-[42%]"}`}
+            className={`pointer-events-none absolute ${preset.iconClassName}`}
           >
             <Image
               src={tech.icon}
@@ -924,13 +1137,13 @@ function TechnologyCard({ tech }: { tech: AppFigmaTechnologyCard }) {
       </div>
 
       <p
-        className={`absolute ${tech.titleClassName} ${textColor} [text-box-edge:cap_alphabetic] [text-box-trim:trim-both] font-graphik text-[18px] font-semibold leading-[22px] not-italic whitespace-nowrap [word-break:break-word] md:text-[clamp(21px,1.563vw,30px)] md:leading-[1.17]`}
+        className={`absolute ${preset.titleClassName} ${textColor} [text-box-edge:cap_alphabetic] [text-box-trim:trim-both] font-graphik text-[18px] font-semibold leading-[22px] not-italic whitespace-nowrap [word-break:break-word] md:text-[clamp(21px,1.563vw,30px)] md:leading-[1.17]`}
       >
         {tech.title}
       </p>
 
       <p
-        className={`absolute ${tech.textClassName} ${textColor} [text-box-edge:cap_alphabetic] [text-box-trim:trim-both] font-graphik text-[13px] font-normal leading-[18px] not-italic [word-break:break-word] md:text-[clamp(16px,1.146vw,22px)] md:leading-[1.36] ${isImageCard ? "" : "flex flex-col justify-end"}`}
+        className={`absolute ${preset.textClassName} ${textColor} [text-box-edge:cap_alphabetic] [text-box-trim:trim-both] font-graphik text-[13px] font-normal leading-[18px] not-italic [word-break:break-word] md:text-[clamp(16px,1.146vw,22px)] md:leading-[1.36] ${isImageCard ? "" : "flex flex-col justify-end"}`}
       >
         {tech.text}
       </p>
@@ -944,6 +1157,7 @@ function WhyCard({
   bg,
   art,
   foreground,
+  foregroundPosition,
   exact,
   variant,
   className = "",
@@ -954,31 +1168,42 @@ function WhyCard({
   const isNative = variant === "native";
   const isQa = variant === "qa";
   const isUi = variant === "ui";
+  // Prefer layered CMS assets (bg/art/foreground) over a flattened exact export.
+  const useLayered = Boolean(art || foreground || (bg && !exact));
+  const showExact = Boolean(exact) && !useLayered;
+  const fgPosition = resolveWhyForegroundPosition(foregroundPosition);
+  const fgClassName = WHY_FOREGROUND_POSITION_CLASS[fgPosition];
+  // Static QA art uses a fixed Figma crop window. Use it for QA cards and for
+  // CMS "bottom-right" foreground (same placement as that static graphic).
+  const useQaStaticCrop = isQa || (Boolean(foreground) && fgPosition === "bottom-right");
+  const qaCropSrc = foreground || (isQa ? art : undefined);
 
   return (
     <article
       className={`mobile-app-figma-reveal relative aspect-[629/627] h-auto w-full max-w-full overflow-hidden rounded-[21.115px] border border-[rgba(157,157,157,0.46)] md:w-[clamp(330px,32.76vw,629px)] ${className}`}
     >
-      {exact ? (
+      {showExact ? (
         <img
           alt=""
           src={exact}
           className="absolute inset-0 size-full max-w-none object-cover"
         />
       ) : null}
-      {exact ? null : (
+      {showExact ? null : (
       <>
-      <img
-        alt=""
-        src={bg}
-        className={`absolute max-w-none pointer-events-none ${
-          isProduct
-            ? "h-[104.08%] left-0 top-0 w-full"
-            : isNative || isQa
-              ? "inset-0 size-full object-bottom rounded-[21.115px]"
-              : "h-[104.08%] left-0 top-0 w-full"
-        }`}
-      />
+      {bg ? (
+        <img
+          alt=""
+          src={bg}
+          className={`absolute max-w-none pointer-events-none ${
+            isProduct
+              ? "h-[104.08%] left-0 top-0 w-full"
+              : isNative || isQa
+                ? "inset-0 size-full object-bottom rounded-[21.115px]"
+                : "h-[104.08%] left-0 top-0 w-full"
+          }`}
+        />
+      ) : null}
       {isNative ? <div className="absolute inset-0 rounded-[21.115px] bg-white/20" /> : null}
       {isQa ? (
         <div
@@ -990,17 +1215,19 @@ function WhyCard({
         />
       ) : null}
       {isUi && art ? (
-        <>
-          <div className="absolute inset-0 overflow-hidden rounded-[20px] shadow-[34px_34px_60px_1px_rgba(103,103,111,0.2)]">
-            <img alt="" src={art} className="absolute h-[118.89%] left-[-0.01%] top-0 w-[100.02%] max-w-none" />
-            <div className="absolute inset-0 rounded-[20px] bg-[rgba(13,251,193,0.57)]" />
-          </div>
-          {foreground ? (
-            <div className="absolute bottom-0 left-0 h-[55.64%] w-full shadow-[0px_4px_23.5px_0px_rgba(0,0,0,0.25)]">
-              <img alt="" src={foreground} className="absolute inset-0 size-full max-w-none object-cover" />
-            </div>
-          ) : null}
-        </>
+        <div className="absolute inset-0 overflow-hidden rounded-[20px]">
+          <img alt="" src={art} className="absolute h-[118.89%] left-[-0.01%] top-0 w-[100.02%] max-w-none" />
+          <div className="absolute inset-0 rounded-[20px] bg-[rgba(13,251,193,0.57)]" />
+        </div>
+      ) : null}
+      {foreground && !useQaStaticCrop ? (
+        <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden rounded-[21.115px]">
+          <img
+            alt=""
+            src={foreground}
+            className={`${fgClassName} mix-blend-lighten`}
+          />
+        </div>
       ) : null}
       {isProduct && art ? (
         <div className="absolute inset-0 flex items-center justify-center">
@@ -1020,14 +1247,18 @@ function WhyCard({
           className="absolute bottom-0 left-1/2 h-auto w-[104.75%] max-w-none -translate-x-1/2"
         />
       ) : null}
-      {isQa && art ? (
-        <div className="absolute left-[38.86%] top-[25.81%] h-[75.96%] w-[59.64%] overflow-hidden">
-          <img alt="" src={art} className="absolute h-full left-[-90.43%] top-0 w-[190.43%] max-w-none" />
+      {useQaStaticCrop && qaCropSrc ? (
+        <div className="absolute left-[38.86%] top-[25.81%] z-[1] h-[75.96%] w-[59.64%] overflow-hidden">
+          <img
+            alt=""
+            src={qaCropSrc}
+            className="absolute left-[-90.43%] top-0 h-full w-[190.43%] max-w-none"
+          />
         </div>
       ) : null}
       </>
       )}
-      {exact ? null : (
+      {showExact ? null : (
       /* Title + description flow in one anchored block so a longer title can
          never overlap the description: the text always starts below it. */
       <div className={`absolute z-10 ${
