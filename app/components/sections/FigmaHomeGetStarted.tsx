@@ -9,7 +9,7 @@ export default function FigmaHomeGetStarted() {
       <div className="relative z-10 mx-auto w-full px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 global-section-padding accordion-content-container">
         <div className={styles.inner}>
           <div className={styles.content}>
-            <h2 id="get-started-title" className={headingStyles.heading}>
+            <h2 id="get-started-title" className={`${headingStyles.headingSize} font-[family-name:var(--font-inter)]`}>
               Let&apos;s Build Something That Lasts.
             </h2>
             <p>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import DigitalExperienceBanner from "@/app/components/sections/DigitalExperienceBanner";
+import bannerStyles from "@/app/components/sections/digital-experience-banner-dx.module.css";
 import StudioServiceCards, {
   type StudioServiceCard,
 } from "@/app/components/sections/StudioServiceCards";
@@ -219,6 +220,7 @@ export default async function AiAndThingsPage() {
       {jsonLd ? <JsonLdScript content={jsonLd} /> : null}
       {hasBanner && (
         <DigitalExperienceBanner
+          className={bannerStyles.dxBanner}
           title={renderBannerTitle(bannerTitle)}
           subtitle={bannerSubtitle}
           description={bannerDescription}

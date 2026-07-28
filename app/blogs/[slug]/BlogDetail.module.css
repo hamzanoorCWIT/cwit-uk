@@ -237,11 +237,9 @@
 }
 
 .faqTitle {
+  composes: section-heading-size from global;
   margin: 0 0 clamp(28px, 3vw, 52px);
   color: #fff;
-  font-size: clamp(36px, 2.8vw, 50px);
-  font-weight: 400;
-  line-height: 1.25;
 }
 
 @media (max-width: 1180px) {

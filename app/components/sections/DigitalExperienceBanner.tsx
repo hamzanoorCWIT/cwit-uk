@@ -102,13 +102,31 @@ export default function DigitalExperienceBanner({
   useEffect(() => {
     const updateResponsiveStyles = () => {
       const width = window.innerWidth;
-      
+      const cssOwnsVector =
+        className.includes("tunedBanner") || className.includes("blogBanner");
+      // dxBanner CSS owns video from 1685px down (tablet/mobile inclusive)
+      const cssOwnsVideo =
+        className.includes("dxBanner") && width <= 1685;
+
       // Update video container styles
       if (videoContainerRef.current && videoSrc) {
-        if (videoPosition === "top-right") {
+        if (cssOwnsVideo) {
+          // Clear inline layout so dx CSS catering wins
+          videoContainerRef.current.style.left = "";
+          videoContainerRef.current.style.right = "";
+          videoContainerRef.current.style.top = "";
+          videoContainerRef.current.style.bottom = "";
+          videoContainerRef.current.style.width = "";
+          videoContainerRef.current.style.height = "";
+          videoContainerRef.current.style.aspectRatio = "";
+          videoContainerRef.current.style.maxWidth = "";
+          videoContainerRef.current.style.zIndex = "";
+        } else if (videoPosition === "top-right") {
           videoContainerRef.current.style.left = "auto";
           videoContainerRef.current.style.height = "auto";
           videoContainerRef.current.style.aspectRatio = "16 / 9";
+          videoContainerRef.current.style.bottom = "";
+          videoContainerRef.current.style.maxWidth = "";
           if (width >= 1280) {
             videoContainerRef.current.style.width = "clamp(460px, 40vw, 680px)";
             videoContainerRef.current.style.top = "240px";
@@ -170,8 +188,6 @@ export default function DigitalExperienceBanner({
       }
 
       // Update vector background styles (skip tuned/blog banner — CSS controls it)
-      const cssOwnsVector =
-        className.includes("tunedBanner") || className.includes("blogBanner");
       if (vectorRef.current && !cssOwnsVector) {
         if (width >= 1280) {
           // xl (1280px+)
@@ -196,7 +212,19 @@ export default function DigitalExperienceBanner({
 
       // Update mobile video container and video styles
       if (mobileVideoContainerRef.current && videoSrc) {
-        if (videoPosition === "top-right") {
+        if (cssOwnsVideo) {
+          mobileVideoContainerRef.current.style.left = "";
+          mobileVideoContainerRef.current.style.right = "";
+          mobileVideoContainerRef.current.style.top = "";
+          mobileVideoContainerRef.current.style.bottom = "";
+          mobileVideoContainerRef.current.style.width = "";
+          mobileVideoContainerRef.current.style.height = "";
+          mobileVideoContainerRef.current.style.maxWidth = "";
+          mobileVideoContainerRef.current.style.transform = "";
+          mobileVideoContainerRef.current.style.justifyContent = "";
+          mobileVideoContainerRef.current.style.alignItems = "";
+          mobileVideoContainerRef.current.style.zIndex = "";
+        } else if (videoPosition === "top-right") {
           mobileVideoContainerRef.current.style.left = "auto";
           mobileVideoContainerRef.current.style.right = "clamp(12px, 4vw, 24px)";
           mobileVideoContainerRef.current.style.transform = "none";
@@ -235,7 +263,13 @@ export default function DigitalExperienceBanner({
       }
 
       if (mobileVideoRef.current && videoSrc) {
-        if (videoPosition === "top-right") {
+        if (cssOwnsVideo) {
+          mobileVideoRef.current.style.maxHeight = "";
+          mobileVideoRef.current.style.maxWidth = "";
+          mobileVideoRef.current.style.width = "";
+          mobileVideoRef.current.style.height = "";
+          mobileVideoRef.current.style.objectFit = "";
+        } else if (videoPosition === "top-right") {
           mobileVideoRef.current.style.maxHeight = "none";
           mobileVideoRef.current.style.maxWidth = "100%";
           mobileVideoRef.current.style.width = "100%";
@@ -522,7 +556,7 @@ export default function DigitalExperienceBanner({
           ref={mobileVideoContainerRef}
           className={`absolute md:hidden pointer-events-none flex items-center ${
             videoPosition === "top-right"
-              ? "justify-end right-0"
+              ? "justify-end right-0 digital-experience-video-container--mobile-top-right"
               : "w-full left-1/2 transform -translate-x-1/2 justify-center"
           }`}
           style={{
@@ -676,7 +710,7 @@ export default function DigitalExperienceBanner({
             className={`digital-experience-banner-content ps-2 md:ps-4 lg:ps-12 xl:ps-8 pointer-events-auto w-full max-w-full text-left md:max-xl:mr-20 md:max-xl:pe-10 lg:max-xl:mr-32 lg:max-xl:pe-14 xl:mr-0 xl:pe-0 xl:max-w-[1264px] ${
               contentAlign === "bottom"
                 ? "pt-24 sm:pt-28 md:pt-32 lg:pt-36 xl:pt-40"
-                : "pt-26 sm:pt-20 md:pt-30 lg:pt-50 xl:pt-70"
+                : "pt-34 sm:pt-34 md:pt-30 lg:pt-50 xl:pt-70"
             }`}
           >
             <h1

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import DigitalExperienceBanner from "@/app/components/sections/DigitalExperienceBanner";
+import bannerStyles from "@/app/components/sections/digital-experience-banner-dx.module.css";
 // import DigitalExperienceServices from "@/app/components/sections/DigitalExperienceServices";
 // import BackgroundImageSection from "../components/ui/BackgroundImageSection";
 // import ServiceDetailSection from "../components/sections/ServiceDetailSection";
@@ -244,6 +245,7 @@ export default async function DigitalExperienceStudioPages() {
       {jsonLd ? <JsonLdScript content={jsonLd} /> : null}
       {hasBanner && (
         <DigitalExperienceBanner
+          className={bannerStyles.dxBanner}
           title={renderBannerTitle(bannerTitle)}
           subtitle={bannerSubtitle}
           description={bannerDescription}

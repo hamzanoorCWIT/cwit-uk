@@ -239,6 +239,12 @@ body {
   line-height: 1.12;
 }
 
+/* Size + weight only (keeps existing font-family / line-height on the element) */
+.section-heading-size {
+  font-weight: 600;
+  font-size: clamp(24px, 6.8vw, 34px);
+}
+
 .section-heading-center {
   text-align: center;
 }
@@ -248,12 +254,20 @@ body {
     font-size: clamp(26px, 7.2vw, 42px);
     line-height: 1.1;
   }
+
+  .section-heading-size {
+    font-size: clamp(26px, 7.2vw, 42px);
+  }
 }
 
 @media (min-width: 768px) {
   .section-heading {
     font-size: clamp(28px, 5.5vw, 54px);
     line-height: 1.08;
+  }
+
+  .section-heading-size {
+    font-size: clamp(28px, 5.5vw, 54px);
   }
 }
 
@@ -267,12 +281,24 @@ body {
     );
     line-height: 1.05;
   }
+
+  .section-heading-size {
+    font-size: clamp(
+      54px,
+      calc(54px + 16 * ((100vw - 1024px) / 896)),
+      70px
+    );
+  }
 }
 
 @media (min-width: 1920px) {
   .section-heading {
     font-size: 70px;
     line-height: 1.05;
+  }
+
+  .section-heading-size {
+    font-size: 70px;
   }
 }
 
@@ -601,6 +627,25 @@ body {
 
   .footer-responsive .footer-column-contact {
     max-width: 88%;
+  }
+}
+
+/* Mobile footer: horizontal + vertical padding */
+@media (max-width: 767px) {
+  .footer-responsive .footer-links-section {
+    padding-top: 2.5rem !important;
+    padding-bottom: 6rem !important;
+  }
+
+  .footer-responsive .footer-links-container.global-section-padding {
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .footer-responsive .footer-column-contact {
+    max-width: 100%;
   }
 }
 

@@ -5,7 +5,7 @@ import { useGSAP } from "@/app/hooks/useGSAP";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CallToActionButton from "../ui/CallToActionButton";
-import { SECTION_HEADING_CENTER_CLASS } from "./section-heading";
+import { SECTION_HEADING_CENTER_CLASS, SECTION_HEADING_SIZE_CLASS } from "./section-heading";
 import {
   CONTACT_FORM_FIELD_LIMITS,
   DEFAULT_CONTACT_FORM_FIELDS,
@@ -221,10 +221,13 @@ export default function ProjectContactForm({
     }
   };
 
-  // Split title into two lines
-  const titleLines = title.split("?");
-  const firstLine = titleLines[0] + "?";
-  const secondLine = titleLines.slice(1).join("?").trim();
+  // Split title into two lines only when it contains "?"
+  const hasQuestionSplit = title.includes("?");
+  const titleLines = hasQuestionSplit ? title.split("?") : [title];
+  const firstLine = hasQuestionSplit ? `${titleLines[0]}?` : titleLines[0];
+  const secondLine = hasQuestionSplit
+    ? titleLines.slice(1).join("?").trim()
+    : "";
   const sectionClassName = figmaLayout
     ? "relative bg-black pt-[130px] pb-[188px] overflow-hidden"
     : "relative min-h-screen bg-black py-20 md:py-32 overflow-hidden";
@@ -235,7 +238,7 @@ export default function ProjectContactForm({
     ? "mx-auto project-contact-form-content-container"
     : "max-w-[1000px] mx-auto project-contact-form-content-container";
   const headingClassName = figmaLayout
-    ? "mx-auto mb-[105px] max-w-[599px] text-center font-graphik text-[32px] font-medium leading-[42px] text-white md:text-[clamp(35px,2.604vw,50px)] md:leading-[1.28]"
+    ? `mx-auto mb-[105px] max-w-[599px] text-center font-graphik ${SECTION_HEADING_SIZE_CLASS} leading-[42px] text-white md:leading-[1.28]`
     : `${SECTION_HEADING_CENTER_CLASS} text-white mb-8 sm:mb-10 md:mb-12 lg:mb-14 xl:mb-16`;
   const fieldClassName =
     "w-full h-[60px] px-[30px] rounded-[8px] bg-black text-white placeholder:text-white/50 focus:placeholder:text-white border border-[#4E4E4E] focus:outline-none focus:border-[#0DFCC1] transition-colors text-[16px]";
@@ -272,7 +275,7 @@ export default function ProjectContactForm({
             className={headingClassName}
           >
             <span className="block">{firstLine}</span>
-            <span className="block">{secondLine}</span>
+            {secondLine ? <span className="block">{secondLine}</span> : null}
           </h2>
 
           {/* Form */}
