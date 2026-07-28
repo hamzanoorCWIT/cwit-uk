@@ -13,6 +13,7 @@ import FigmaHomeOurWork from "@/app/components/sections/FigmaHomeOurWork";
 import ProjectContactForm from "@/app/components/sections/ProjectContactForm";
 import JsonLdScript from "@/app/components/seo/JsonLdScript";
 import PageBanner from "@/app/components/ui/PageBanner";
+import { SECTION_HEADING_SIZE_CLASS } from "@/app/components/sections/section-heading";
 import { fetchDefaultContactFormProps } from "@/app/lib/contact-api";
 import { buildLandingPageJsonLd } from "@/app/lib/landing-aeo";
 import {
@@ -164,7 +165,7 @@ export default async function LeadingServiceLandingPage({
           title="FAQs"
           items={faqItems}
           className="!min-h-0 !py-[122px]"
-          titleClassName="mx-auto mb-12 max-w-[1518px] px-5 text-left font-graphik text-[32px] font-medium leading-[42px] text-white md:text-[clamp(35px,2.604vw,50px)] md:leading-[1.28]"
+          titleClassName={`mx-auto mb-12 max-w-[1518px] px-5 text-left font-graphik ${SECTION_HEADING_SIZE_CLASS} leading-[42px] text-white md:leading-[1.28]`}
         />
       ) : null}
     </main>
