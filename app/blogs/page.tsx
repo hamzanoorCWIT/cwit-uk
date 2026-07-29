@@ -78,7 +78,7 @@ export default async function BlogPage() {
 
   const listing = resolveBlogPageListing(blogPageData, allPosts);
   return (
-    <main className="min-h-screen">
+    <main className="min-h-screen pt-24 sm:pt-28 md:pt-32 lg:pt-36">
       {jsonLd ? <JsonLdScript content={jsonLd} /> : null}
       {/* <DigitalExperienceBanner
         title={<>{listing.heroTitle}</>}

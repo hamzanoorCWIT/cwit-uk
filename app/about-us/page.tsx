@@ -112,7 +112,7 @@ export default async function AboutUsPage() {
         <DigitalExperienceBanner
           title={data.hero.title}
           subtitle={data.hero.subtitle}
-          className={bannerStyles.tunedBanner}
+          className={`${bannerStyles.tunedBanner} ${styles.banner}`}
           backgroundImage={data.hero.backgroundImage}
         />
       )}

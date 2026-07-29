@@ -27,6 +27,8 @@ interface HorizontalScrollSliderProps {
   className?: string;
   cardClassName?: string;
   trackClassName?: string;
+  /** Dark gradient over image cards (home showcase). Off for portfolio details. */
+  imageOverlay?: boolean;
   onCardClick?: (card: SliderCard, index: number) => void;
 }
 
@@ -84,6 +86,7 @@ export default function HorizontalScrollSlider({
   className = "",
   cardClassName = "",
   trackClassName = "",
+  imageOverlay = false,
   onCardClick,
 }: HorizontalScrollSliderProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -304,18 +307,27 @@ export default function HorizontalScrollSlider({
               className="object-cover"
               unoptimized
             />
-            {/* <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/10 to-black/80" /> */}
+            {imageOverlay ? (
+              <div
+                className="pointer-events-none absolute inset-0 z-[1]"
+                aria-hidden
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.18) 42%, rgba(0,0,0,0.18) 58%, rgba(0,0,0,0.78) 100%)",
+                }}
+              />
+            ) : null}
             {/* Top text section */}
             <div className="relative z-10 p-6 text-white">
               <h3
-                className="text-[20px] md:text-[30px] font-bold text-white line-clamp-1 overflow-hidden"
+                className={`text-[20px] md:text-[30px] font-bold text-white line-clamp-1 overflow-hidden${imageOverlay ? " drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]" : ""}`}
                 title={tooltipFromHtml(card.title)}
                 style={getTextStyles(textColorValue)}
                 dangerouslySetInnerHTML={{ __html: normalizeDescriptionHtml(card.title) }}
               />
               {card.subtitle && (
                 <p
-                  className="text-[20px] md:text-[30px] text-white line-clamp-2 overflow-hidden"
+                  className={`text-[20px] md:text-[30px] text-white line-clamp-2 overflow-hidden${imageOverlay ? " drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]" : ""}`}
                   title={tooltipFromHtml(card.subtitle)}
                   style={getTextStyles(textColorValue)}
                   dangerouslySetInnerHTML={{ __html: normalizeDescriptionHtml(card.subtitle) }}
@@ -326,7 +338,7 @@ export default function HorizontalScrollSlider({
             {card.description && (
               <div className="relative z-10 p-6 text-white">
                 <p
-                  className="text-[14px] md:text-[22px] text-white/70 line-clamp-2 overflow-hidden"
+                  className={`text-[14px] md:text-[22px] ${imageOverlay ? "text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]" : "text-white/70"} line-clamp-2 overflow-hidden`}
                   title={tooltipFromHtml(card.description)}
                   style={getTextStyles(textColorValue, true)}
                   dangerouslySetInnerHTML={{ __html: normalizeDescriptionHtml(card.description) }}

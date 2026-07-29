@@ -7,8 +7,50 @@
 
 .storySection {
   position: relative;
+  z-index: 25;
+  /* Pull up over DigitalExperienceBanner — same breakpoints as our-work listing */
+  margin-top: -150px;
+  overflow: visible;
+  /* Transparent so banner shows behind (like our-work project grid) */
   padding: clamp(88px, 6.771vw, 130px) clamp(20px, 11.17vw, 214px) clamp(110px, 11vw, 210px);
-  background: #000;
+  background: transparent;
+}
+
+@media (min-width: 640px) {
+  .storySection {
+    margin-top: -165px;
+  }
+}
+
+@media (min-width: 768px) {
+  .storySection {
+    margin-top: -270px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .storySection {
+    margin-top: -300px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .storySection {
+    margin-top: -354px;
+  }
+}
+
+@media (max-width: 760px) {
+  .storySection {
+    margin-top: -150px;
+    /* Match our-work mobile: tight top pad so -top pull-up is visible */
+    padding: 16px 16px 56px;
+  }
+}
+
+.banner {
+  position: relative;
+  z-index: 1;
 }
 
 .storyInner {
@@ -104,20 +146,76 @@
 .splitTitle {
   margin: 0 0 clamp(12px, 1vw, 18px);
   font-family: var(--font-inter);
-  font-size: clamp(34px, 4vw, 60px);
+  font-size: 22px;
   font-weight: 400;
-  line-height: 1.2;
+  line-height: 1.3;
   letter-spacing: -0.02em;
+}
+
+@media (min-width: 640px) {
+  .splitTitle {
+    font-size: 28px;
+    line-height: 1.3;
+  }
+}
+
+@media (min-width: 768px) {
+  .splitTitle {
+    font-size: 36px;
+    line-height: 1.25;
+  }
+}
+
+@media (min-width: 1024px) {
+  .splitTitle {
+    font-size: 48px;
+    line-height: 1.2;
+  }
+}
+
+@media (min-width: 1280px) {
+  .splitTitle {
+    font-size: 60px;
+    line-height: 1.2;
+  }
 }
 
 .splitText {
   margin: 0;
   color: #b4b4b4;
   font-family: var(--font-inter);
-  font-size: clamp(16px, 1.15vw, 22px);
+  font-size: 14px;
   font-weight: 400;
-  line-height: 1.5;
+  line-height: 1.55;
   letter-spacing: -0.02em;
+}
+
+@media (min-width: 640px) {
+  .splitText {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+}
+
+@media (min-width: 768px) {
+  .splitText {
+    font-size: 18px;
+    line-height: 1.5;
+  }
+}
+
+@media (min-width: 1024px) {
+  .splitText {
+    font-size: 20px;
+    line-height: 1.5;
+  }
+}
+
+@media (min-width: 1280px) {
+  .splitText {
+    font-size: 22px;
+    line-height: 1.5;
+  }
 }
 
 .showcaseWrap {
@@ -274,9 +372,9 @@
   .visionMission {
     display: grid;
     grid-template-columns: 1fr;
-    gap: clamp(88px, 14vw, 140px);
+    gap: clamp(48px, 10vw, 100px);
     min-height: 0;
-    margin-top: clamp(140px, 18vw, 220px);
+    margin-top: clamp(72px, 12vw, 160px);
     margin-bottom: 0;
     padding: 0;
   }
@@ -285,6 +383,7 @@
   .mission {
     position: static;
     width: 100%;
+    max-width: 40rem;
     text-align: left;
   }
 
@@ -294,6 +393,13 @@
 
   .logoGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .visionMission {
+    gap: 40px;
+    margin-top: 56px;
   }
 }
 

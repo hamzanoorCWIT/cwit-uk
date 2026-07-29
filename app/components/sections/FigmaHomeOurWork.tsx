@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { HomeOurWorkItem, HomeOurWorkProps } from "@/app/lib/home-normalize";
 import { resolveImageUrl } from "@/app/lib/our-work-api";
+import CallToActionButton from "@/app/components/ui/CallToActionButton";
 import styles from "./FigmaHomeOurWork.module.css";
 import headingStyles from "./FigmaHomeSectionTitle.module.css";
 
@@ -344,9 +345,24 @@ export default function FigmaHomeOurWork({
         ) : null}
       </div>
 
-      <Link href={ctaHref} className={styles.cta}>
-        {ctaLabel}
-      </Link>
+      <div className={styles.ctaWrap}>
+        {/* Same pattern as header: small on mobile, default from md up */}
+        <CallToActionButton
+          variant="shiny"
+          size="small"
+          href={ctaHref}
+          className="inline-flex md:hidden"
+        >
+          {ctaLabel}
+        </CallToActionButton>
+        <CallToActionButton
+          variant="shiny"
+          href={ctaHref}
+          className="hidden md:inline-flex"
+        >
+          {ctaLabel}
+        </CallToActionButton>
+      </div>
     </section>
   );
 }

@@ -184,6 +184,7 @@ import { tooltipFromHtml } from "@/app/lib/tooltip-from-html";
 import blogStyles from "./Blogs.module.css";
 import headingStyles from "./FigmaHomeSectionTitle.module.css";
 import { SECTION_HEADING_CENTER_CLASS, SECTION_HEADING_CLASS } from "./section-heading";
+import CallToActionButton from "@/app/components/ui/CallToActionButton";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -481,12 +482,13 @@ export default function Blogs({
           </Link>
         )
       ) : (
-        <Link
+        <CallToActionButton
+          variant="outline"
           href={readMoreHref}
-          className="inline-block mt-3 px-5 py-2 border border-white rounded-full text-white text-[11px] sm:text-[12px] md:text-[13px] lg:text-[14px] uppercase tracking-wider hover:bg-white hover:text-black transition-colors duration-300"
+          className="mt-3 uppercase tracking-wider"
         >
           {readMoreLabel}
-        </Link>
+        </CallToActionButton>
       ));
 
     return (
@@ -650,7 +652,7 @@ export default function Blogs({
     >
       {figmaLayout ? (
         <div className="relative z-10 mx-auto w-full px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 global-section-padding accordion-content-container">
-          {renderSectionHeader(`${blogStyles.figmaTitle} ${headingStyles.heading}`, true)}
+          {renderSectionHeader(`${blogStyles.figmaTitle} ${headingStyles.heading}`, false)}
           <div ref={cardsRef} className={blogStyles.figmaCardsWrap}>
             {isCarousel ? (
               <div ref={trackRef} className={trackClassName}>
