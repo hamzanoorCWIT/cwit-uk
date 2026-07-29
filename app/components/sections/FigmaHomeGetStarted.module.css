@@ -24,6 +24,25 @@
   margin: 0;
 }
 
+/* Get-started title: fluid above shared section headings, caps at 60px */
+@media (min-width: 1024px) {
+  .content h2 {
+    font-size: clamp(
+      44px,
+      calc(44px + 16 * ((100vw - 1024px) / 896)),
+      60px
+    );
+    line-height: 1.05;
+  }
+}
+
+@media (min-width: 1920px) {
+  .content h2 {
+    font-size: 60px;
+    line-height: 1.05;
+  }
+}
+
 .content p {
   margin: clamp(18px, 2vw, 26px) 0 clamp(32px, 4vw, 54px);
   font-family: var(--font-inter);

@@ -61,6 +61,8 @@ interface StudioServiceCardsProps {
   contentOverlapMaxWidth?: number;
   /** When true, section uses a transparent background (e.g. home offer modal). */
   transparentBackground?: boolean;
+  /** Pull section up over the page banner (desktop), like our-work / services listing. */
+  overlapBanner?: boolean;
 }
 
 export default function StudioServiceCards({
@@ -68,6 +70,7 @@ export default function StudioServiceCards({
   className = "",
   contentOverlapMaxWidth,
   transparentBackground = false,
+  overlapBanner = false,
 }: StudioServiceCardsProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const router = useRouter();
@@ -104,9 +107,13 @@ export default function StudioServiceCards({
   return (
     <section
       ref={sectionRef}
-      className={`relative overflow-hidden py-12 md:py-16 lg:py-20 ${
-        transparentBackground ? "bg-transparent" : "bg-black"
-      } ${className}`}
+      className={
+        overlapBanner
+          ? `relative z-[25] overflow-visible bg-transparent py-12 md:-mt-[270px] md:py-16 lg:-mt-[300px] lg:py-20 xl:-mt-[354px] ${className}`
+          : `relative overflow-hidden py-12 md:py-16 lg:py-20 ${
+              transparentBackground ? "bg-transparent" : "bg-black"
+            } ${className}`
+      }
     >
       <div className="mx-auto flex w-full max-w-[1761px] flex-col gap-6 md:gap-12 px-6 sm:px-8 md:px-10 lg:px-12">
         {cards.map((card, i) => {

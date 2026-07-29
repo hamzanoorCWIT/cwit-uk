@@ -19,6 +19,10 @@ if (typeof window !== "undefined") {
 
 interface ProjectContactFormProps {
   title?: string;
+  /** CMS Contact Heading Line 1 (landing pages). */
+  titleLine1?: string;
+  /** CMS Contact Heading Line 2 (landing pages). */
+  titleLine2?: string;
   className?: string;
   figmaLayout?: boolean;
   contactForm?: ResolvedContactFormProps;
@@ -26,6 +30,8 @@ interface ProjectContactFormProps {
 
 export default function ProjectContactForm({
   title = "HAVE A PROJECT? LET'S TALK ABOUT IT!",
+  titleLine1 = "",
+  titleLine2 = "",
   className = "",
   figmaLayout = false,
   contactForm,
@@ -221,13 +227,23 @@ export default function ProjectContactForm({
     }
   };
 
-  // Split title into two lines only when it contains "?"
-  const hasQuestionSplit = title.includes("?");
+  // Landing: CMS Line 1 + Line 2 each on their own row.
+  // Legacy non-figma: optional "?" split into two lines.
+  const cmsLine1 = titleLine1.trim();
+  const cmsLine2 = titleLine2.trim();
+  const useCmsTwoLines = figmaLayout && Boolean(cmsLine1 || cmsLine2);
+  const hasQuestionSplit = !figmaLayout && title.includes("?");
   const titleLines = hasQuestionSplit ? title.split("?") : [title];
-  const firstLine = hasQuestionSplit ? `${titleLines[0]}?` : titleLines[0];
-  const secondLine = hasQuestionSplit
-    ? titleLines.slice(1).join("?").trim()
-    : "";
+  const firstLine = useCmsTwoLines
+    ? cmsLine1
+    : hasQuestionSplit
+      ? `${titleLines[0]}?`
+      : titleLines[0];
+  const secondLine = useCmsTwoLines
+    ? cmsLine2
+    : hasQuestionSplit
+      ? titleLines.slice(1).join("?").trim()
+      : "";
   const sectionClassName = figmaLayout
     ? "relative bg-black pt-[130px] pb-[188px] overflow-hidden"
     : "relative min-h-screen bg-black py-20 md:py-32 overflow-hidden";
@@ -274,8 +290,19 @@ export default function ProjectContactForm({
             ref={headingRef}
             className={headingClassName}
           >
-            <span className="block">{firstLine}</span>
-            {secondLine ? <span className="block">{secondLine}</span> : null}
+            {useCmsTwoLines ? (
+              <>
+                {firstLine ? <span className="block">{firstLine}</span> : null}
+                {secondLine ? <span className="block">{secondLine}</span> : null}
+              </>
+            ) : figmaLayout ? (
+              title
+            ) : (
+              <>
+                <span className="block">{firstLine}</span>
+                {secondLine ? <span className="block">{secondLine}</span> : null}
+              </>
+            )}
           </h2>
 
           {/* Form */}

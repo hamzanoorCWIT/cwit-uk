@@ -106,7 +106,12 @@ export default async function LeadingServiceLandingPage({
   const showClientLogos = cms?.toggles.showClientLogos ?? false;
   const realEstateSpacing = cms?.toggles.realEstateSpacing ?? false;
 
-  const contactTitle = cms?.contactFormTitle || "";
+  const contactLine1 = cms?.contactHeadingLine1 || "";
+  const contactLine2 = cms?.contactHeadingLine2 || "";
+  const contactTitle =
+    contactLine1 || contactLine2
+      ? [contactLine1, contactLine2].filter(Boolean).join(" ")
+      : (cms?.contactFormTitle || "").trim();
 
   const seo = await fetchLandingYoastSeo({
     routeSlug: config.routeSlug,
@@ -156,6 +161,8 @@ export default async function LeadingServiceLandingPage({
       {contactTitle ? (
         <ProjectContactForm
           title={contactTitle}
+          titleLine1={contactLine1}
+          titleLine2={contactLine2}
           figmaLayout
           contactForm={contactForm}
         />

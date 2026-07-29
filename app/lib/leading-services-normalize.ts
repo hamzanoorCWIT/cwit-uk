@@ -109,6 +109,10 @@ export type LeadingServiceSectionToggles = {
 export type LeadingServiceNormalized = {
   bannerTitle: string;
   contactFormTitle: string;
+  /** CMS Contact Heading (Line 1). */
+  contactHeadingLine1: string;
+  /** CMS Contact Heading (Line 2). */
+  contactHeadingLine2: string;
   toggles: LeadingServiceSectionToggles;
   content: AppFigmaSectionsContent | null;
   testimonials: HomeTestimonialItem[];
@@ -432,12 +436,16 @@ export function normalizeLeadingServiceTemplate(
 
   return {
     bannerTitle: fields.bannerTitle?.trim() || "",
-    contactFormTitle:
-      fields.contactFormTitle?.trim() ||
-      [fields.contactHeadingSub?.trim(), fields.contactHeadingMain?.trim()]
-        .filter(Boolean)
-        .join(" ") ||
-      "",
+    contactHeadingLine1: fields.contactHeadingSub?.trim() || "",
+    contactHeadingLine2: fields.contactHeadingMain?.trim() || "",
+    contactFormTitle: (() => {
+      const line1 = fields.contactHeadingSub?.trim() || "";
+      const line2 = fields.contactHeadingMain?.trim() || "";
+      if (line1 || line2) {
+        return [line1, line2].filter(Boolean).join(" ");
+      }
+      return fields.contactFormTitle?.trim().replace(/\s+/g, " ") || "";
+    })(),
     toggles: {
       showIndustries: asBool(fields.showIndustries),
       showWhyCards: asBool(fields.showWhyCards),

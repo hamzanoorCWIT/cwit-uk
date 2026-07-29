@@ -186,7 +186,7 @@ export default function Studios({ studios: studiosProp }: StudiosProps = {}) {
 
                   {/* Content - all three left-aligned to match DEFAULT_STUDIOS screenshot */}
                   <div className={`content-wrapper relative z-20 w-full ${index === 0 ? "ps-0 lg:ps-8 lg:pt-0 content-studio-0" : index === 1 ? "ps-0 lg:ps-26 content-studio-1" : index === 2 ? "ps-0 lg:ps-100 content-studio-2" : "ps-0"}`}>
-                    <h2 className={`${SECTION_HEADING_CLASS} text-white`}>
+                    <h2 className={`${SECTION_HEADING_CLASS} studios-section-title text-white`}>
                       {index === 0 ? (
                         (() => {
                           const t = studio.title || "";

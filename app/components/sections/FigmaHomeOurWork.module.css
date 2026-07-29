@@ -11,6 +11,25 @@
   margin: 0;
 }
 
+/* Our Work section title: larger than shared 50px headings, caps at 60px */
+@media (min-width: 1024px) {
+  .header .title {
+    font-size: clamp(
+      44px,
+      calc(44px + 16 * ((100vw - 1024px) / 896)),
+      60px
+    );
+    line-height: 1.05;
+  }
+}
+
+@media (min-width: 1920px) {
+  .header .title {
+    font-size: 60px;
+    line-height: 1.05;
+  }
+}
+
 .header {
   margin: 0 24px 88px;
   text-align: center;
@@ -259,33 +278,12 @@
   outline-offset: 3px;
 }
 
-.cta {
+.ctaWrap {
   display: flex;
-  width: fit-content;
-  min-width: 242px;
-  min-height: 60px;
-  align-items: center;
   justify-content: center;
   margin: 64px auto 0;
-  padding: 20px 42px;
-  border-radius: 999px;
-  background: #000;
-  color: #fff;
-  font-family: var(--font-gilroy);
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 1;
-  transition:
-    background-color 180ms ease,
-    transform 180ms ease;
 }
 
-.cta:hover {
-  background: #202020;
-  transform: translateY(-2px);
-}
-
-.cta:focus-visible,
 .cardLink:focus-visible {
   outline: 3px solid #0dfbc1;
   outline-offset: 4px;
@@ -382,18 +380,13 @@
     width: 42px;
   }
 
-  .cta {
-    min-width: 200px;
-    min-height: 52px;
+  .ctaWrap {
     margin-top: 40px;
-    padding: 18px 30px;
-    font-size: 13px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .image,
-  .cta,
   .arrow,
   .indicator,
   .carouselTrack,

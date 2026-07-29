@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CallToActionButton from "@/app/components/ui/CallToActionButton";
 import { normalizeDescriptionHtml } from "@/app/lib/cms-description-html";
 import { splitCmsTextToParagraphs } from "@/app/lib/split-cms-text-to-paragraphs";
+import { SECTION_HEADING_CENTER_CLASS } from "./section-heading";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -336,7 +337,7 @@ export default function GenAI({ heading, paragraph, videoSrc, ctaText, ctaLink }
             <div className="relative z-20 w-full flex flex-col items-center text-center gap-4 sm:gap-4 md:gap-4 lg:gap-6 xl:gap-8 pt-140 sm:pt-170 md:pt-170 lg:pt-170 xl:pt-170 2xl:pt-200 gen-ai-content">
               <h2
                 ref={headingRef}
-                className="max-w-4xl text-[18px] sm:text-[22px] md:text-[24px] lg:text-[28px] xl:text-[38px] 2xl:text-[42px] font-[400] text-white leading-tight sm:leading-[30px] md:leading-[34px] lg:leading-[46px] xl:leading-[56px] 2xl:leading-[60px]"
+                className={`${SECTION_HEADING_CENTER_CLASS} max-w-4xl text-white`}
               >
                 {headingLines.map((line, i) => (
                   <span key={i}>{line}{i < headingLines.length - 1 && <br />}</span>

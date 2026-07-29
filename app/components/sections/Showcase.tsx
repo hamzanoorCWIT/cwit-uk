@@ -184,6 +184,7 @@ export default function Showcase({
               cards={displayCards}
               cardClassName={figmaLayout ? styles.figmaCard : undefined}
               trackClassName={figmaLayout ? styles.figmaTrack : undefined}
+              imageOverlay
             />
           </div>
         </div>

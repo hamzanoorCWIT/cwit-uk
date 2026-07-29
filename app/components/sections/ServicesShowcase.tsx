@@ -64,6 +64,8 @@ interface ServicesShowcaseProps {
   ctaLink?: string;
   cards: ShowcaseCard[];
   className?: string;
+  /** Pull section up over the page banner (desktop), like our-work listing. */
+  overlapBanner?: boolean;
   /** Font utility for section headings, descriptions, and card text (e.g. "font-inter"). */
   fontClassName?: string;
   /** Font utility for the CTA button text (e.g. "font-gilroy"). */
@@ -239,6 +241,7 @@ export default function ServicesShowcase({
   ctaLink,
   cards,
   className = "",
+  overlapBanner = false,
   fontClassName = "",
   ctaFontClassName = "",
 }: ServicesShowcaseProps) {
@@ -297,7 +300,11 @@ export default function ServicesShowcase({
   return (
     <section
       ref={sectionRef}
-      className={`relative bg-black overflow-hidden isolate py-12 md:py-16 lg:py-20 ${className}`}
+      className={
+        overlapBanner
+          ? `relative z-[25] overflow-visible bg-transparent py-12 md:-mt-[270px] md:py-16 lg:-mt-[300px] lg:py-20 xl:-mt-[354px] ${className}`
+          : `relative isolate overflow-hidden bg-black py-12 md:py-16 lg:py-20 ${className}`
+      }
     >
       <div className="mx-auto w-full max-w-[1761px] px-6 sm:px-8 md:px-10 lg:px-8">
         {/* Header and grid fill the same width so their left/right edges align

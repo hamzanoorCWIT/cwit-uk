@@ -243,10 +243,34 @@ body {
 .section-heading-size {
   font-weight: 600;
   font-size: clamp(24px, 6.8vw, 34px);
+  line-height: 1.12;
 }
 
 .section-heading-center {
   text-align: center;
+}
+
+/* Studios slide titles keep shared size scale like Our Work (caps at 60px), lighter weight */
+.section-heading.studios-section-title {
+  font-weight: 400;
+}
+
+@media (min-width: 1024px) {
+  .section-heading.studios-section-title {
+    font-size: clamp(
+      44px,
+      calc(44px + 16 * ((100vw - 1024px) / 896)),
+      60px
+    );
+    line-height: 1.05;
+  }
+}
+
+@media (min-width: 1920px) {
+  .section-heading.studios-section-title {
+    font-size: 60px;
+    line-height: 1.05;
+  }
 }
 
 @media (min-width: 481px) {
@@ -257,48 +281,52 @@ body {
 
   .section-heading-size {
     font-size: clamp(26px, 7.2vw, 42px);
+    line-height: 1.1;
   }
 }
 
 @media (min-width: 768px) {
   .section-heading {
-    font-size: clamp(28px, 5.5vw, 54px);
+    font-size: clamp(28px, 4.8vw, 40px);
     line-height: 1.08;
   }
 
   .section-heading-size {
-    font-size: clamp(28px, 5.5vw, 54px);
+    font-size: clamp(28px, 4.8vw, 40px);
+    line-height: 1.08;
   }
 }
 
-/* 1024px → 1920px: fluid scale (54px at 1024, 70px at 1920) */
+/* 1024px → 1920px: fluid scale (40px at 1024, 50px at 1920) */
 @media (min-width: 1024px) {
   .section-heading {
     font-size: clamp(
-      54px,
-      calc(54px + 16 * ((100vw - 1024px) / 896)),
-      70px
+      40px,
+      calc(40px + 10 * ((100vw - 1024px) / 896)),
+      50px
     );
     line-height: 1.05;
   }
 
   .section-heading-size {
     font-size: clamp(
-      54px,
-      calc(54px + 16 * ((100vw - 1024px) / 896)),
-      70px
+      40px,
+      calc(40px + 10 * ((100vw - 1024px) / 896)),
+      50px
     );
+    line-height: 1.05;
   }
 }
 
 @media (min-width: 1920px) {
   .section-heading {
-    font-size: 70px;
+    font-size: 50px;
     line-height: 1.05;
   }
 
   .section-heading-size {
-    font-size: 70px;
+    font-size: 50px;
+    line-height: 1.05;
   }
 }
 
