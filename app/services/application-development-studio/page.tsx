@@ -229,7 +229,7 @@ export default async function ApplicationDevelopmentStudioPage() {
       {jsonLd ? <JsonLdScript content={jsonLd} /> : null}
       {hasBanner && (
         <DigitalExperienceBanner
-          className={bannerStyles.dxBanner}
+          className={`${bannerStyles.dxBanner} relative z-[1]`}
           title={renderBannerTitle(bannerTitle)}
           subtitle={bannerSubtitle}
           description={bannerDescription}
@@ -242,7 +242,7 @@ export default async function ApplicationDevelopmentStudioPage() {
           }
         />
       )}
-      <StudioServiceCards cards={studioDetailCards} />
+      <StudioServiceCards cards={studioDetailCards} overlapBanner={hasBanner} />
       {ourWorkItems.length > 0 && (
         <FigmaHomeOurWork titleOverride={ourWorkTitle} items={ourWorkItems} />
       )}

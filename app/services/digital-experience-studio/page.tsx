@@ -245,7 +245,7 @@ export default async function DigitalExperienceStudioPages() {
       {jsonLd ? <JsonLdScript content={jsonLd} /> : null}
       {hasBanner && (
         <DigitalExperienceBanner
-          className={bannerStyles.dxBanner}
+          className={`${bannerStyles.dxBanner} relative z-[1]`}
           title={renderBannerTitle(bannerTitle)}
           subtitle={bannerSubtitle}
           description={bannerDescription}
@@ -258,7 +258,11 @@ export default async function DigitalExperienceStudioPages() {
           }
         />
       )}
-      <StudioServiceCards cards={studioDetailCards} contentOverlapMaxWidth={1620} />
+      <StudioServiceCards
+        cards={studioDetailCards}
+        contentOverlapMaxWidth={1620}
+        overlapBanner={hasBanner}
+      />
       {ourWorkItems.length > 0 && (
         <FigmaHomeOurWork titleOverride={ourWorkTitle} items={ourWorkItems} />
       )}

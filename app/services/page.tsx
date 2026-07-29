@@ -232,10 +232,11 @@ export default async function ServicesPage() {
           subtitle={data.banner.subtitle}
           description={data.banner.description}
           titleClassName="max-md:mt-8"
+          className="relative z-[1]"
           backgroundImage={data.banner.backgroundImage}
         />
       ) : null}
-      {data.studios.map((studio) => (
+      {data.studios.map((studio, index) => (
         <ServicesShowcase
           key={`${studio.studioKey}-${studio.titleHighlight}-${studio.titleRemainder}`}
           title={renderStudioTitle(studio)}
@@ -243,6 +244,7 @@ export default async function ServicesPage() {
           ctaText={studio.ctaText}
           ctaLink={studio.ctaLink}
           cards={studio.cards}
+          overlapBanner={index === 0 && hasBanner}
           fontClassName="font-inter"
           ctaFontClassName="font-gilroy"
         />
