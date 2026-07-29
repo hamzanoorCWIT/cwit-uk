@@ -351,14 +351,14 @@ export default function FigmaHomeOurWork({
           variant="shiny"
           size="small"
           href={ctaHref}
-          className="inline-flex md:hidden"
+          className="inline-flex !z-20 md:hidden"
         >
           {ctaLabel}
         </CallToActionButton>
         <CallToActionButton
           variant="shiny"
           href={ctaHref}
-          className="hidden md:inline-flex"
+          className="hidden !z-20 md:inline-flex"
         >
           {ctaLabel}
         </CallToActionButton>
