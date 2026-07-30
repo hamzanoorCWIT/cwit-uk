@@ -334,7 +334,9 @@ export default function GenAI({ heading, paragraph, videoSrc, ctaText, ctaLink }
             ) : null}
 
             {/* Content */}
-            <div className="relative z-20 w-full flex flex-col items-center text-center gap-4 sm:gap-4 md:gap-4 lg:gap-6 xl:gap-8 pt-140 sm:pt-170 md:pt-170 lg:pt-170 xl:pt-170 2xl:pt-200 gen-ai-content">
+            {/* Below `sm` the offset is handled in globals.css so it scales with the
+                phone's height instead of a fixed 560px. */}
+            <div className="relative z-20 w-full flex flex-col items-center text-center gap-4 sm:gap-4 md:gap-4 lg:gap-6 xl:gap-8 sm:pt-170 md:pt-170 lg:pt-170 xl:pt-170 2xl:pt-200 gen-ai-content">
               <h2
                 ref={headingRef}
                 className={`${SECTION_HEADING_CENTER_CLASS} max-w-4xl text-white`}
@@ -344,7 +346,7 @@ export default function GenAI({ heading, paragraph, videoSrc, ctaText, ctaLink }
                 ))}
               </h2>
               {paragraphBlocks.length > 0 ? (
-                <div className="flex flex-col gap-4 max-w-3xl md:px-0 px-12 w-full items-center">
+                <div className="flex flex-col gap-4 max-w-3xl md:px-0 px-12 w-full items-center gen-ai-paragraphs">
                   {paragraphBlocks.map((para, i) => (
                     <p
                       key={i}
