@@ -114,7 +114,9 @@ export default function CallToActionButton({
       currentPath === '/flutter-app' ||
       currentPath.startsWith('/flutter-app/') ||
       currentPath === '/ui-ux-app' ||
-      currentPath.startsWith('/ui-ux-app/')
+      currentPath.startsWith('/ui-ux-app/') ||
+      currentPath === '/technology' ||
+      currentPath.startsWith('/technology/')
     ) {
       const projectContactForm = document.getElementById('project-contact-form');
       if (projectContactForm) {

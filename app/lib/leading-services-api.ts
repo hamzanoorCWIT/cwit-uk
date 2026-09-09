@@ -17,6 +17,19 @@ export type AcfImageNode = {
   } | null;
 } | null;
 
+/** Image node carrying intrinsic pixels, used to size banner layers. */
+export type AcfBannerImageNode = {
+  node?: {
+    sourceUrl?: string | null;
+    mediaItemUrl?: string | null;
+    altText?: string | null;
+    mediaDetails?: {
+      width?: number | null;
+      height?: number | null;
+    } | null;
+  } | null;
+} | null;
+
 const IMAGE_FIELDS = `
   node {
     sourceUrl
@@ -24,6 +37,48 @@ const IMAGE_FIELDS = `
     altText
   }
 `;
+
+/** Banner layers also need intrinsic pixels, as a fallback for unset design sizes. */
+const BANNER_IMAGE_FIELDS = `
+  node {
+    sourceUrl
+    mediaItemUrl
+    altText
+    mediaDetails {
+      width
+      height
+    }
+  }
+`;
+
+/**
+ * Figma banner content fields, each selectable on its own. Styling is not
+ * queried: it lives in the coded design per route.
+ *
+ * A WordPress running an older import will not know the newest of these. Keeping
+ * them separable lets the retry drop just the field WP does not recognise
+ * instead of the whole banner, so adding a field here never blanks the banner
+ * content that already works.
+ */
+const BANNER_FIELD_SELECTIONS: ReadonlyArray<readonly [string, string]> = [
+  ["bannerIntro", "bannerIntro"],
+  ["bannerDescription", "bannerDescription"],
+  ["bannerLayout", "bannerLayout"],
+  ["bannerTitleLines", "bannerTitleLines {\n    line\n  }"],
+  ["bannerBgImage", `bannerBgImage { ${BANNER_IMAGE_FIELDS} }`],
+  [
+    "bannerBgVideo",
+    "bannerBgVideo {\n    node {\n      sourceUrl\n      mediaItemUrl\n    }\n  }",
+  ],
+  ["bannerBgVideoUrl", "bannerBgVideoUrl"],
+  ["bannerFgImage", `bannerFgImage { ${BANNER_IMAGE_FIELDS} }`],
+];
+
+function buildBannerFields(skip: ReadonlySet<string>): string {
+  return BANNER_FIELD_SELECTIONS.filter(([name]) => !skip.has(name))
+    .map(([, selection]) => selection)
+    .join("\n  ");
+}
 
 /** Flat ACF fields (group nesting was not persisting on save in WP admin). */
 const WHY_FULL_IMAGE_FIELDS = `
@@ -36,9 +91,14 @@ const WHY_FULL_IMAGE_FIELDS = `
 function buildLeadingServicesTemplateFields(options?: {
   includeWhyFullImage?: boolean;
   includeForegroundPosition?: boolean;
+  includeBanner?: boolean;
+  /** Banner fields this WordPress does not expose. */
+  skipBannerFields?: ReadonlySet<string>;
 }): string {
   const includeWhyFullImage = options?.includeWhyFullImage !== false;
   const includeForegroundPosition = options?.includeForegroundPosition !== false;
+  const includeBanner = options?.includeBanner !== false;
+  const skipBannerFields = options?.skipBannerFields ?? new Set<string>();
 
   return `
   showIndustries
@@ -52,6 +112,7 @@ function buildLeadingServicesTemplateFields(options?: {
   showClientLogos
   showOurWork
   bannerTitle
+  ${includeBanner ? buildBannerFields(skipBannerFields) : ""}
   contactFormTitle
   contactHeadingSub
   contactHeadingMain
@@ -218,6 +279,19 @@ export type LeadingServicesTemplateFields = {
   showClientLogos?: boolean | null;
   showOurWork?: boolean | null;
   bannerTitle?: string | null;
+  bannerIntro?: string | null;
+  bannerDescription?: string | null;
+  bannerLayout?: string | string[] | null;
+  bannerTitleLines?: Array<{ line?: string | null } | null> | null;
+  bannerBgImage?: AcfBannerImageNode;
+  bannerBgVideo?: {
+    node?: {
+      sourceUrl?: string | null;
+      mediaItemUrl?: string | null;
+    } | null;
+  } | null;
+  bannerBgVideoUrl?: string | null;
+  bannerFgImage?: AcfBannerImageNode;
   contactFormTitle?: string | null;
   contactHeadingSub?: string | null;
   contactHeadingMain?: string | null;
@@ -410,8 +484,38 @@ async function runQuery(
 }
 
 /**
+ * Any unknown `banner*` field means this WP has an older version of the ACF
+ * group. Matched by shape rather than a fixed list, so adding a banner field
+ * here can never take the whole query — and with it the page's CMS content —
+ * down while WordPress is still catching up.
+ */
+const UNKNOWN_BANNER_FIELD = /Cannot query field ["'](banner[A-Za-z]*)["']/i;
+
+function errorsMentionBanner(
+  errors: GraphQLLeadingServiceResponse["errors"],
+): boolean {
+  return (errors ?? []).some((e) => UNKNOWN_BANNER_FIELD.test(e.message));
+}
+
+/** The exact banner fields this WordPress rejected, so only those are dropped. */
+function unknownBannerFields(
+  errors: GraphQLLeadingServiceResponse["errors"],
+): string[] {
+  const names = new Set<string>();
+  for (const error of errors ?? []) {
+    const match = error.message.match(UNKNOWN_BANNER_FIELD);
+    const name = match?.[1];
+    if (name && BANNER_FIELD_SELECTIONS.some(([field]) => field === name)) {
+      names.add(name);
+    }
+  }
+  return [...names];
+}
+
+/**
  * Fetch a leading service, retrying without schema fields WP may not expose yet
- * (whyFullImage / foregroundPosition) so the rest of the page still loads.
+ * (whyFullImage / foregroundPosition / the Figma banner group) so the rest of
+ * the page still loads.
  */
 async function runLeadingServiceQuery(
   operationName: string,
@@ -420,20 +524,50 @@ async function runLeadingServiceQuery(
 ): Promise<GraphQLLeadingServiceResponse> {
   let includeWhyFullImage = true;
   let includeForegroundPosition = true;
+  let includeBanner = true;
+  const skipBannerFields = new Set<string>();
 
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 5; attempt++) {
     const query = buildLeadingServiceQuery(operationName, idType, {
       includeWhyFullImage,
       includeForegroundPosition,
+      includeBanner,
+      skipBannerFields,
     });
     const json = await runQuery(query, variables);
     const hasNode = Boolean(json.data?.leadingService?.leadingServicesTemplate);
     if (hasNode && !json.errors?.length) return json;
-    if (hasNode && !graphqlErrorsMention(json.errors, "whyFullTitle") && !graphqlErrorsMention(json.errors, "whyFullPhoto") && !graphqlErrorsMention(json.errors, "foregroundPosition")) {
+    if (
+      hasNode &&
+      !graphqlErrorsMention(json.errors, "whyFullTitle") &&
+      !graphqlErrorsMention(json.errors, "whyFullPhoto") &&
+      !graphqlErrorsMention(json.errors, "foregroundPosition") &&
+      !errorsMentionBanner(json.errors)
+    ) {
       return json;
     }
 
     let retried = false;
+    if (includeBanner && errorsMentionBanner(json.errors)) {
+      // Drop only the fields WP named, so an older import keeps the banner
+      // content it does know about. Falling back to no banner at all is the
+      // last resort, once naming the fields stops making progress.
+      const unknown = unknownBannerFields(json.errors).filter(
+        (name) => !skipBannerFields.has(name),
+      );
+      if (unknown.length) {
+        console.warn(
+          `[leading-service] WPGraphQL schema missing banner field(s) ${unknown.join(", ")} — retrying without them. Import wordpress/acf-json and refresh the WPGraphQL schema.`,
+        );
+        unknown.forEach((name) => skipBannerFields.add(name));
+      } else {
+        console.warn(
+          "[leading-service] WPGraphQL schema missing the Figma banner fields — retrying without them. Import wordpress/acf-json and refresh the WPGraphQL schema.",
+        );
+        includeBanner = false;
+      }
+      retried = true;
+    }
     if (
       includeWhyFullImage &&
       (graphqlErrorsMention(json.errors, "whyFullTitle") ||
@@ -473,6 +607,7 @@ async function runLeadingServiceQuery(
     buildLeadingServiceQuery(operationName, idType, {
       includeWhyFullImage: false,
       includeForegroundPosition: false,
+      includeBanner: false,
     }),
     variables,
   );

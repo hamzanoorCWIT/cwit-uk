@@ -151,7 +151,21 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  /*
+   * Deliberately NOT `scroll-behavior: smooth`.
+   *
+   * The page is scrolled by Lenis (`SmoothScrollProvider`), which drives
+   * ScrollTrigger through a scroller proxy. Both of them set the scroll
+   * position themselves — Lenis on every frame, ScrollTrigger on pin, on
+   * release and on every refresh — and with smooth behaviour the browser
+   * animates its own way to each of those, a third party easing toward a target
+   * two others are already moving. That fight is what made pinned sections
+   * lurch on the way out.
+   *
+   * No smoothness is lost by dropping it: Lenis is the smooth scroll, and the
+   * few jump-to-element calls pass `behavior: "smooth"` to `scrollIntoView`
+   * themselves, which overrides this property anyway.
+   */
   -webkit-text-size-adjust: 100%;
   -moz-text-size-adjust: 100%;
   text-size-adjust: 100%;

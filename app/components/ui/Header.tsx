@@ -87,6 +87,7 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
   const logoLinkRef = useRef<HTMLAnchorElement>(null);
   const menuInnerRef = useRef<HTMLDivElement>(null);
   const centerButtonRef = useRef<HTMLButtonElement>(null);
+  const headerMenuButtonRef = useRef<HTMLButtonElement>(null);
   const centerButtonIconRef = useRef<HTMLDivElement>(null);
   const centerButtonTextRef = useRef<HTMLDivElement>(null);
   const menuItemsRef = useRef<(HTMLLIElement | null)[]>([]);
@@ -284,12 +285,16 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
       !menuRef.current ||
       !menuContentRef.current ||
       !menuInnerRef.current ||
-      !overlayRef.current ||
-      !centerButtonRef.current
+      !overlayRef.current
     )
       return;
 
-    const button = centerButtonRef.current;
+    const button =
+      activeButtonType === "header"
+        ? headerMenuButtonRef.current
+        : centerButtonRef.current;
+    if (!button) return;
+
     const menu = menuContentRef.current;
     const inner = menuInnerRef.current;
     const overlay = overlayRef.current;
@@ -423,7 +428,7 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
           menuItemsRef.current.reverse();
         });
     }
-  }, [isMenuOpen, isClosing]);
+  }, [isMenuOpen, isClosing, activeButtonType]);
 
   useEffect(() => {
     return () => {
@@ -552,7 +557,12 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
 
   return (
     <>
-      <header ref={headerRef} className={`menu-modal-header fixed top-4 left-0 right-0 bg-transparent transition-all ${isMenuOpen ? "z-[260]" : "z-30"}`}>
+      <header
+        ref={headerRef}
+        className={`menu-modal-header fixed left-0 right-0 top-4 bg-transparent transition-all ${
+          isMenuOpen ? "z-[260]" : "z-30"
+        }`}
+      >
         <div className="container-fluid mx-auto px-4 sm:px-6 lg:px-16">
           <div className="flex h-16 items-center justify-between">
             {/* Logo */}
@@ -564,7 +574,7 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
                     alt={logoAlt?.trim() || "CWIT"}
                     width={100}
                     height={100}
-                    className="h-[32px] md:h-[56px] min-w-[74px] md:min-w-[112px] w-auto object-contain transition-opacity duration-300"
+                    className="h-[32px] min-w-[74px] w-auto object-contain transition-opacity duration-300 md:h-[56px] md:min-w-[112px]"
                     priority
                     unoptimized={
                       !logoOnLightBg &&

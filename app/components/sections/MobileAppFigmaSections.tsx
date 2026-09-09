@@ -69,13 +69,13 @@ export const INDUSTRY_LAYOUT_PRESETS: Record<
   }
 > = {
   tall: {
-    size: "h-[299px] w-[300px] md:h-[clamp(362px,29.375vw,564px)] md:w-[clamp(364px,29.479vw,566px)]",
+    size: "h-[299px] w-[300px] md:h-[clamp(320px,min(29.375vw,52.809vh),564px)] md:w-[clamp(322px,min(29.479vw,52.996vh),566px)]",
     shadow: "shadow-[34px_34px_60px_1px_rgba(48,86,202,0.2)]",
     defaultVariant: "on-demand",
     compact: false,
   },
   compact: {
-    size: "h-[140px] w-[300px] md:h-[clamp(169px,13.698vw,263px)] md:w-[clamp(364px,29.479vw,566px)]",
+    size: "h-[140px] w-[300px] md:h-[clamp(152px,min(13.698vw,24.625vh),263px)] md:w-[clamp(322px,min(29.479vw,52.996vh),566px)]",
     shadow: "shadow-[34px_34px_60px_1px_rgba(0,0,0,0.2)]",
     defaultVariant: "ecommerce",
     compact: true,
@@ -664,18 +664,18 @@ export default function AppFigmaSections({
 
       {renderIndustries && industries ? (
         /* md:pt complements the previous section's clamp() bottom padding so the total gap stays at the original 317px. */
-        <section className="overflow-hidden bg-black pt-[120px] pb-[120px] md:pt-[calc(317px_-_clamp(140px,13vw,250px))] md:pb-[clamp(180px,17.24vw,331px)]">
+        <section className="overflow-hidden bg-black pt-[120px] pb-[120px] md:pt-[calc(317px_-_clamp(140px,min(13vw,23.408vh),250px))] md:pb-[clamp(150px,min(17.24vw,30.993vh),331px)]">
           <Inner>
-            <h2 className="mobile-app-figma-reveal font-graphik text-[36px] font-medium leading-[1.1] text-white md:text-[clamp(34px,2.5vw,48px)]">
+            <h2 className="mobile-app-figma-reveal font-graphik text-[36px] font-medium leading-[1.1] text-white md:text-[clamp(32px,min(2.5vw,4.494vh),48px)]">
               {industries.title}
             </h2>
-            <div ref={industriesPinRef} className="mt-[81px] md:mt-[clamp(48px,4.219vw,81px)]">
-              <div ref={industriesTrackRef} className="flex w-max gap-4 will-change-transform md:gap-[clamp(20px,1.667vw,32px)]">
+            <div ref={industriesPinRef} className="mt-[81px] md:mt-[clamp(42px,min(4.219vw,7.584vh),81px)]">
+              <div ref={industriesTrackRef} className="flex w-max gap-4 will-change-transform md:gap-[clamp(18px,min(1.667vw,2.996vh),32px)]">
                 {groupIndustryCards(industries.cards).map((column, columnIndex) =>
                   column.length > 1 ? (
                     <div
                       key={`industry-col-${columnIndex}`}
-                      className="flex w-[300px] flex-col gap-[19px] md:w-[clamp(364px,29.479vw,566px)] md:gap-[clamp(22px,1.771vw,34px)]"
+                      className="flex w-[300px] flex-col gap-[19px] md:w-[clamp(322px,min(29.479vw,52.996vh),566px)] md:gap-[clamp(18px,min(1.771vw,3.184vh),34px)]"
                     >
                       {column.map((card, cardIndex) => (
                         <IndustryCard
@@ -1037,12 +1037,12 @@ function IndustryCard({ card }: { card: AppFigmaIndustryCard }) {
                 : "top-[31px] md:top-[10.28%]"
         }`}
       >
-        <p className="font-inter text-[18px] font-semibold leading-[22px] tracking-[-0.5px] md:text-[clamp(20px,1.505vw,28.9px)] md:leading-[1.246]">
+        <p className="max-w-[calc(100%_-_32px)] font-inter text-[18px] font-semibold leading-[22px] tracking-[0] md:text-[clamp(19px,min(1.505vw,2.706vh),28.9px)] md:leading-[1.246]">
           {card.title}
         </p>
       </div>
       <p
-        className={`absolute z-10 font-inter text-[12px] font-normal leading-4 text-white/80 md:text-[clamp(13px,0.833vw,16px)] md:leading-[1.5] ${
+        className={`absolute z-10 max-w-[calc(100%_-_48px)] font-inter text-[12px] font-normal leading-4 text-white/80 md:text-[clamp(12px,min(0.833vw,1.498vh),16px)] md:leading-[1.5] ${
           compact ? "left-[7.25%]" : "left-6 md:left-[8.48%]"
         } ${
           isGame

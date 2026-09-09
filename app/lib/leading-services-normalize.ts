@@ -15,6 +15,7 @@ import type {
 import { resolveWhyForegroundPosition } from "@/app/lib/why-foreground-position";
 import type { AccordionItem } from "@/app/components/sections/Accordion";
 import type {
+  AcfBannerImageNode,
   AcfImageNode,
   LeadingServicesTemplateFields,
 } from "@/app/lib/leading-services-api";
@@ -23,6 +24,7 @@ import type {
   HomeTestimonialItem,
 } from "@/app/lib/home-normalize";
 import { resolveImageUrl } from "@/app/lib/wp-media-url";
+import { resolveMediaVideoUrl } from "@/app/lib/our-work-api";
 import { portfolioDetailPath } from "@/app/lib/portfolio-url";
 import type { HomeOurWorkItem } from "@/app/lib/home-normalize";
 
@@ -53,6 +55,17 @@ function pickSelect(value: string | string[] | null | undefined): string {
 
 function asBool(value: boolean | null | undefined, fallback = false): boolean {
   return typeof value === "boolean" ? value : fallback;
+}
+
+function mediaSize(raw: AcfBannerImageNode | undefined): {
+  width?: number;
+  height?: number;
+} {
+  const details = raw?.node?.mediaDetails;
+  return {
+    width: details?.width ?? undefined,
+    height: details?.height ?? undefined,
+  };
 }
 
 const INDUSTRY_VARIANTS = new Set<AppIndustryVariant>([
@@ -106,8 +119,39 @@ export type LeadingServiceSectionToggles = {
   realEstateSpacing: boolean;
 };
 
+/**
+ * An uploaded banner layer. It drops into the slot the coded design defines, so
+ * only the source is CMS-controlled; intrinsic pixels are a last-resort size for
+ * routes that have no coded design to inherit from.
+ */
+export type LeadingServiceBannerLayer = {
+  src: string;
+  intrinsicWidth?: number;
+  intrinsicHeight?: number;
+};
+
+/**
+ * Banner *content* from the CMS. Styling — placement, type sizes, scrim — is
+ * fixed in the coded design for the route and is not editable here.
+ */
+export type LeadingServiceBanner = {
+  /** "hero" = background + positioned title; "video_knockout" = /logo-app style. */
+  layout: "hero" | "video_knockout";
+  /** One entry per visual line — banners never wrap. */
+  lines: string[];
+  /** Short lead-in line, for designs that show one inside the banner. */
+  intro?: string;
+  /** Supporting paragraph, for designs that show one inside the banner. */
+  description?: string;
+  background?: LeadingServiceBannerLayer;
+  videoSrc?: string;
+  foreground?: LeadingServiceBannerLayer;
+};
+
 export type LeadingServiceNormalized = {
   bannerTitle: string;
+  /** Figma banner config; null when the page uses the default CMS banner. */
+  banner: LeadingServiceBanner | null;
   contactFormTitle: string;
   /** CMS Contact Heading (Line 1). */
   contactHeadingLine1: string;
@@ -126,6 +170,66 @@ export type LeadingServiceNormalized = {
   };
   faqs: AccordionItem[];
 };
+
+function bannerLayer(
+  raw: AcfBannerImageNode | undefined,
+): LeadingServiceBannerLayer | undefined {
+  const src = mediaUrl(raw);
+  if (!src) return undefined;
+  const { width, height } = mediaSize(raw);
+  return { src, intrinsicWidth: width, intrinsicHeight: height };
+}
+
+/**
+ * Banner content from the CMS. Each piece stands on its own: artwork with no
+ * headline renders as artwork, a headline with no artwork renders over the
+ * coded background. Only a layout choice with nothing at all behind it is
+ * treated as "not configured".
+ */
+function normalizeBanner(
+  fields: LeadingServicesTemplateFields,
+): LeadingServiceBanner | null {
+  const layout = pickSelect(fields.bannerLayout);
+
+  const rows = (fields.bannerTitleLines ?? [])
+    .map((row) => row?.line?.trim() || "")
+    .filter(Boolean);
+  const fallbackLine = fields.bannerTitle?.trim() || "";
+  const lines = rows.length ? rows : fallbackLine ? [fallbackLine] : [];
+
+  const background = bannerLayer(fields.bannerBgImage);
+  // An upload wins over the URL field, which is there for externally hosted
+  // video. Both are routed through the same-origin proxy path when they are
+  // WordPress uploads, so the browser never has to reach the CMS host.
+  const videoSrc =
+    resolveMediaVideoUrl(fields.bannerBgVideo) ??
+    resolveMediaVideoUrl(fields.bannerBgVideoUrl);
+  const foreground = bannerLayer(fields.bannerFgImage);
+
+  const intro = fields.bannerIntro?.trim() || undefined;
+  const description = fields.bannerDescription?.trim() || undefined;
+
+  if (
+    !lines.length &&
+    !intro &&
+    !description &&
+    !background &&
+    !videoSrc &&
+    !foreground
+  ) {
+    return null;
+  }
+
+  return {
+    layout: layout === "video_knockout" ? "video_knockout" : "hero",
+    lines,
+    intro,
+    description,
+    background,
+    videoSrc,
+    foreground,
+  };
+}
 
 function normalizeWhyCards(
   fields: LeadingServicesTemplateFields,
@@ -308,7 +412,9 @@ export function normalizeLeadingServiceTemplate(
   // if (!introTitle && !fields.bannerTitle?.trim() && !fallbackContent) {
   //   return null;
   // }
-  if (!introTitle && !fields.bannerTitle?.trim()) {
+  const banner = normalizeBanner(fields);
+
+  if (!introTitle && !fields.bannerTitle?.trim() && !banner) {
     return null;
   }
 
@@ -436,6 +542,7 @@ export function normalizeLeadingServiceTemplate(
 
   return {
     bannerTitle: fields.bannerTitle?.trim() || "",
+    banner,
     contactHeadingLine1: fields.contactHeadingSub?.trim() || "",
     contactHeadingLine2: fields.contactHeadingMain?.trim() || "",
     contactFormTitle: (() => {
