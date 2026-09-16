@@ -981,3 +981,20 @@
     opacity: 0;
   }
 }
+
+.lightExit { background: #fff; }
+.lightExit .stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: #fff;
+  opacity: var(--exit-white, 0);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lightExit .stage::after {
+    opacity: 1;
+    background: linear-gradient(transparent 70%, #fff);
+  }
+}

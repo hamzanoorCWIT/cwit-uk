@@ -202,6 +202,9 @@
 }
 
 .buildSmarter {
+  position: relative;
+  z-index: 1;
+  margin-top: -20svh;
   padding: 120px 0;
   text-align: center;
   background: #ffffff;
@@ -1105,33 +1108,6 @@
 .industryArt img {
   position: absolute;
   display: block;
-}
-
-/*
- * Hover on the three photographs.
- *
- * On `scale` and `filter` only, and `scale` the standalone property rather than
- * a transform: two of these are placed by a `transform` of their own, and
- * touching that would drop them out of the collage. Nothing here moves anything
- * in flow, so the composition is identical whether a pointer is over it or not.
- */
-@media (hover: hover) {
-  .orb,
-  .realEstate,
-  .healthcare {
-    transition:
-      scale 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-      filter 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .orb:hover,
-  .realEstate:hover,
-  .healthcare:hover {
-    scale: 1.035;
-    filter: brightness(1.06) saturate(1.06);
-    /* Lifts clear of the piece stacked after it while it is enlarged. */
-    z-index: 2;
-  }
 }
 
 .orb {
@@ -3063,4 +3039,213 @@
   .casesHeader .button {
     margin-top: 20px;
   }
+}
+
+/* Figma 5999:5217: three 530 × 801 portfolio cards with 5px gutters. */
+.cases {
+  background: #fff;
+}
+
+.cases .casesGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 60px;
+}
+
+.cases .caseCard {
+  container-type: inline-size;
+  min-width: 0;
+  gap: 0;
+  background: #f7f7f7;
+}
+
+.cases .caseImage {
+  aspect-ratio: 530 / 701;
+  border-radius: 0;
+}
+
+.cases .caseImage > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+}
+
+.cases .caseTag {
+  top: 6.6038cqw;
+  left: 5.0943cqw;
+  padding: 1.8868cqw 3.5849cqw;
+  font-size: 3.1509cqw;
+  line-height: 1.496;
+  letter-spacing: 0;
+}
+
+.caseCaption {
+  display: flex;
+  align-items: center;
+  min-height: 18.8679cqw;
+  padding: 4cqw 6.2264cqw;
+}
+
+.cases .caseCard h3 {
+  padding: 0;
+  font-size: 4.5283cqw;
+  line-height: 1.0833;
+  letter-spacing: -0.03em;
+}
+
+.cases .caseRecycle > img {
+  width: 132.26%;
+  max-width: none;
+  margin-left: -32.3%;
+}
+
+.caseRecycle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 40%);
+}
+
+.caseLogo {
+  position: absolute;
+  z-index: 1;
+  top: 46.3623%;
+  left: 19.434%;
+  width: 60.9434%;
+  height: 7.2753%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cases .caseLogo img {
+  width: 36.06%;
+  height: 96.49%;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+.cases .caseLogo img + img {
+  width: 59.02%;
+  height: 100%;
+}
+
+@media (max-width: 640px) {
+  .cases .casesGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-top: 36px;
+  }
+}
+
+/* Interactive collage: wrappers own geometry; photos retain their proportions. */
+.industryPhoto {
+  position: absolute;
+  overflow: hidden;
+  cursor: pointer;
+  z-index: 1;
+  transition: left 650ms ease, top 650ms ease, width 650ms ease,
+    height 650ms ease, transform 650ms ease, border-radius 650ms ease;
+}
+.industryArt .industryPhoto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  transition: transform 650ms ease;
+}
+.industryPhoto.orb { height: 63.0376%; border-radius: 50%; }
+.industryMark, .labelRetail {
+  z-index: 3;
+  pointer-events: none;
+  transition: left 650ms ease, top 650ms ease;
+}
+.industryLabel {
+  transition: background-color 350ms ease, padding 650ms ease, left 650ms ease, top 650ms ease;
+  border-radius: 8px;
+}
+.scribble, .scribbleArrows { pointer-events: none; transition: opacity 350ms ease, translate 650ms ease; }
+.industryArrow {
+  position: absolute;
+  left: calc(100% + 6px);
+  top: 0;
+  width: clamp(28px, 3.5vw, 56px);
+  height: auto;
+  opacity: 0;
+  transition: opacity 350ms ease;
+}
+.industryPhoto:focus-visible { outline: 3px solid #b68b00; outline-offset: 5px; }
+
+.industryArt:is([data-active="estate"], :has(.orb:focus-visible)) .markRealEstate .scribble,
+.industryArt:is([data-active="healthcare"], :has(.healthcare:focus-visible)) .markHealthcare .scribble,
+.industryArt:is([data-active="retail"], :has(.realEstate:focus-visible)) .scribbleArrows { opacity: 0; }
+.industryArt:is([data-active="estate"], :has(.orb:focus-visible)) .markRealEstate .industryArrow,
+.industryArt:is([data-active="healthcare"], :has(.healthcare:focus-visible)) .markHealthcare .industryArrow,
+.industryArt:is([data-active="retail"], :has(.realEstate:focus-visible)) .labelRetail .industryArrow { opacity: 1; }
+
+@media (min-width: 821px) {
+  .industryArt:is([data-active], :has(.industryPhoto:focus-visible)) .industryPhoto {
+    top: 15%;
+    width: 30%;
+    height: 70%;
+    transform: none;
+    border-radius: 24px;
+  }
+  .industryArt:is([data-active], :has(.industryPhoto:focus-visible)) .orb { left: 0; }
+  .industryArt:is([data-active], :has(.industryPhoto:focus-visible)) .realEstate { left: 35%; }
+  .industryArt:is([data-active], :has(.industryPhoto:focus-visible)) .healthcare { left: 70%; }
+  .industryArt:is([data-active], :has(.industryPhoto:focus-visible)) .markRealEstate { left: 1%; top: 17%; }
+  .industryArt:is([data-active], :has(.industryPhoto:focus-visible)) .markHealthcare { left: 71%; top: 17%; }
+  .industryArt:is([data-active], :has(.industryPhoto:focus-visible)) .industryMark .industryLabel {
+    left: 0;
+    top: 0;
+  }
+  .industryArt:is([data-active], :has(.industryPhoto:focus-visible)) .labelRetail { left: 36%; top: 72%; }
+  /* Vectors keep their original anchors even while the titles move. */
+  .industryArt:is([data-active], :has(.industryPhoto:focus-visible)) .markRealEstate .scribble {
+    translate: -1cqw -3.606cqw;
+  }
+  .industryArt:is([data-active], :has(.industryPhoto:focus-visible)) .markHealthcare .scribble {
+    translate: 5.786cqw 1.109cqw;
+  }
+}
+.industryArt:is([data-active], :has(.industryPhoto:focus-visible)) .orb img { transform: scale(1.55); }
+.industryArt:is([data-active], :has(.industryPhoto:focus-visible)) .healthcare img { transform: scale(3.2) translateX(25%); }
+.industryArt:is([data-active], :has(.industryPhoto:focus-visible)) .industryLabel {
+  padding: 8px 10px;
+  background: rgb(255 255 255 / 88%);
+}
+
+.trustedLogo { cursor: pointer; transition: transform 350ms ease; }
+.trustedLogo img { transition: transform 350ms ease; }
+@media (hover: hover) {
+  .trustedLogo:hover { transform: scale(1.035); }
+  .trustedLogo:hover img { transform: scale(1.12); }
+}
+
+@media (max-width: 820px) {
+  .industryArt .industryPhoto {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+    transform: none;
+  }
+  .industryPhoto.orb { aspect-ratio: 1; }
+  .industryPhoto.realEstate { aspect-ratio: 3 / 2; }
+  .industryPhoto.healthcare { aspect-ratio: 814 / 928; }
+  .industryArt:is([data-active], :has(.industryPhoto:focus-visible)) .industryPhoto { border-radius: 20px; }
+  .industryArrow { width: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .buildSmarter { margin-top: 0; }
+  .industryPhoto, .industryArt .industryPhoto img, .industryMark,
+  .industryLabel, .industryArrow, .scribble, .scribbleArrows,
+  .trustedLogo, .trustedLogo img { transition: none; }
 }

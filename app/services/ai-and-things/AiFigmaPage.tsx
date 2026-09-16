@@ -2,6 +2,7 @@
 import Link from "next/link";
 import AiCurvedGallery from "./AiCurvedGallery";
 import AiPageReveal from "./AiPageReveal";
+import AiIndustryCollage from "./AiIndustryCollage";
 import AiFaqList, { type AiFaq } from "./AiFaqList";
 import CinematicStoneReveal from "@/app/components/sections/CinematicStoneReveal";
 import AiLabShowcase, { type LabSlide } from "./AiLabShowcase";
@@ -20,10 +21,9 @@ const asset = {
     "/figma-assets/ai-things/7ded9455-5d84-4276-97ab-4fa07b49ae98.png",
   ],
   cases: [
-    "/figma-assets/ai-things/844fdc6c-075e-4c65-af5d-af89546ce08c.png",
-    "/figma-assets/ai-things/ba1f87f0-80d9-407b-b172-997dd8dc2732.png",
-    "/figma-assets/ai-things/844fdc6c-075e-4c65-af5d-af89546ce08c.png",
-    "/figma-assets/ai-things/ba1f87f0-80d9-407b-b172-997dd8dc2732.png",
+    "/figma-assets/ai-things/portfolio-safilo.png",
+    "/figma-assets/ai-things/portfolio-hass.png",
+    "/figma-assets/ai-things/portfolio-recycle.png",
   ],
   industries: {
     orb: "/figma-assets/ai-things/industry-real-estate.png",
@@ -107,22 +107,14 @@ const caseStudies = [
   {
     tag: "Corporate Website",
     title: "Safilo Group – Corporate Digital Platform",
-    body: "Safilo Group required a modern corporate platform that could communicate its global presence while serving multiple audiences.",
   },
   {
-    tag: "Interactive Web",
-    title: "Hass — Modern Brand Identity & Digital Presence",
-    body: "Hass is a contemporary brand built around clarity, quality, and strong visual presentation.",
+    tag: "Corporate Website",
+    title: "Hass — Modern Brand Identity",
   },
   {
-    tag: "Brand Systems",
-    title: "Built Smarter Campaign Experiences",
-    body: "A focused digital experience designed to move users from brand discovery to meaningful engagement.",
-  },
-  {
-    tag: "AI Ready",
-    title: "Connected Journeys for Modern Teams",
-    body: "A practical product story shaped around performance, automation, and customer-facing clarity.",
+    tag: "Corporate Website",
+    title: "Recycle for Future – Corporate Digital",
   },
 ];
 
@@ -183,6 +175,14 @@ const serviceLinks = [
  * Keep in step with `--marquee-copies` in the stylesheet.
  */
 const MARQUEE_COPIES = 6;
+
+function IndustryArrow() {
+  return (
+    <svg className={styles.industryArrow} viewBox="0 0 64 48" fill="none" aria-hidden="true">
+      <path d="M4 8C36 1 52 15 46 36M34 28L46 39L59 28" stroke="#e8b900" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 function PhoneMarquee() {
   return (
@@ -248,15 +248,16 @@ export default function AiFigmaPage() {
         stoneSrc={asset.stone}
         slabSrc={asset.stoneSlab}
         headline={stoneRevealHeadline}
+        lightExit
       />
 
       <section className={styles.buildSmarter} aria-labelledby="build-smarter-title">
-        <h2 className={styles.buildSmarterTitle} id="build-smarter-title" data-reveal>
+        <h2 className={styles.buildSmarterTitle} id="build-smarter-title">
           Build Smarter. Move
           <br />
           Faster. With AI.
         </h2>
-        <p className={styles.buildSmarterText} data-reveal>
+        <p className={styles.buildSmarterText}>
           <span>We design and build AI-powered solutions that help businesses automate work, improve</span>
           <span>customer experiences, and make better decisions.</span>
         </p>
@@ -316,14 +317,19 @@ export default function AiFigmaPage() {
           </Link>
         </div>
         <div className={styles.casesGrid} data-reveal-stagger>
-          {caseStudies.slice(0, 2).map((item, index) => (
+          {caseStudies.map((item, index) => (
             <article className={styles.caseCard} key={item.title}>
-              <div className={styles.caseImage}>
+              <div className={`${styles.caseImage} ${index === 2 ? styles.caseRecycle : ""}`}>
                 <span className={styles.caseTag}>{item.tag}</span>
                 <img src={asset.cases[index]} alt="" />
+                {index === 2 && (
+                  <div className={styles.caseLogo} aria-hidden="true">
+                    <img src="/figma-assets/ai-things/portfolio-recycle-mark.svg" alt="" />
+                    <img src="/figma-assets/ai-things/portfolio-recycle-wordmark.svg" alt="" />
+                  </div>
+                )}
               </div>
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
+              <div className={styles.caseCaption}><h3>{item.title}</h3></div>
             </article>
           ))}
         </div>
@@ -351,33 +357,33 @@ export default function AiFigmaPage() {
          * percentages of it, so the whole composition scales as a unit instead
          * of drifting apart the way absolute pixel offsets would.
          */}
-        <div
-          className={styles.industryArt}
-          data-reveal-stagger
-          data-reveal-travel="58"
-          data-reveal-step="0.13"
-          data-reveal-zoom="0.94"
-          data-reveal-tilt="5"
-        >
-          <img className={styles.orb} src={asset.industries.orb} alt="" />
-          <img className={styles.realEstate} src={asset.industries.realEstate} alt="" />
-          <img className={styles.healthcare} src={asset.industries.healthcare} alt="" />
+        <AiIndustryCollage>
+          <div className={`${styles.industryPhoto} ${styles.orb}`} data-industry="estate" tabIndex={0} role="img" aria-label="Real Estate">
+            <img src={asset.industries.orb} alt="" />
+          </div>
+          <div className={`${styles.industryPhoto} ${styles.realEstate}`} data-industry="retail" tabIndex={0} role="img" aria-label="Retail & E-Commerce">
+            <img src={asset.industries.realEstate} alt="" />
+          </div>
+          <div className={`${styles.industryPhoto} ${styles.healthcare}`} data-industry="healthcare" tabIndex={0} role="img" aria-label="Healthcare">
+            <img src={asset.industries.healthcare} alt="" />
+          </div>
 
           <div className={`${styles.industryMark} ${styles.markRealEstate}`}>
             <img className={styles.scribble} src="/figma-assets/ai-things/industry-real-estate-vector.svg" alt="" aria-hidden="true" />
-            <span className={styles.industryLabel}>Real Estate</span>
+            <span className={styles.industryLabel}>Real Estate<IndustryArrow /></span>
           </div>
 
           <div className={`${styles.industryMark} ${styles.markHealthcare}`}>
             <img className={styles.scribble} src="/figma-assets/ai-things/industry-healthcare-vector.svg" alt="" aria-hidden="true" />
-            <span className={styles.industryLabel}>Healthcare</span>
+            <span className={styles.industryLabel}>Healthcare<IndustryArrow /></span>
           </div>
 
           <span className={`${styles.industryLabel} ${styles.labelRetail}`}>
             Retail &<br />E-Commerce
+            <IndustryArrow />
           </span>
           <img className={styles.scribbleArrows} src="/figma-assets/ai-things/industry-retail-vector.svg" alt="" aria-hidden="true" />
-        </div>
+        </AiIndustryCollage>
       </section>
 
       <section className={styles.trusted} aria-labelledby="trusted-title">

@@ -438,6 +438,8 @@ export type CinematicStoneRevealProps = {
   /** Copy for the four cards that fly in around the cut. Four entries expected. */
   cards?: StoneCard[];
   className?: string;
+  /** Fade to white for a following light section; keep other consumers unchanged. */
+  lightExit?: boolean;
 };
 
 /**
@@ -459,6 +461,7 @@ export default function CinematicStoneReveal({
   scrollRunway = 816,
   cards = DEFAULT_CARDS,
   className,
+  lightExit = false,
 }: CinematicStoneRevealProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -1101,7 +1104,7 @@ export default function CinematicStoneReveal({
              * moving well after the wheel had stopped, which reads as drift
              * rather than as smoothness.
              */
-            scrub: isMobile ? 0.8 : 1.2,
+            scrub: lightExit ? true : isMobile ? 0.8 : 1.2,
             /*
              * Refreshes before the lab showcase further down the page, which
              * pins too. Pinned triggers have to be measured in document order:
@@ -1430,6 +1433,16 @@ export default function CinematicStoneReveal({
           timeline.to(captionEl, { autoAlpha: 0, duration: 8 }, BEAT.dissolve);
         }
 
+        if (lightExit) {
+          // Finish before the next section's 20svh overlap enters the viewport.
+          // Mobile uses a shorter runway, so reserve its larger timeline share.
+          timeline.fromTo(stage, { "--exit-white": 0 }, {
+            "--exit-white": 1,
+            duration: Math.max(1, BEAT.end - BEAT.hold - BEAT.end * 20 / runway - 0.5),
+            ease: "sine.inOut",
+          }, BEAT.hold);
+        }
+
 
         /* ------------------------------------------------------- dust loop */
         if (ctx && canvas) {
@@ -1465,7 +1478,7 @@ export default function CinematicStoneReveal({
     return () => {
       mm.revert();
     };
-  }, [scrollRunway, headlineKey, stoneTurntable]);
+  }, [scrollRunway, headlineKey, stoneTurntable, lightExit]);
 
   const maskStyle = (src: string) => ({
     WebkitMaskImage: "url(" + src + ")",
@@ -1475,7 +1488,7 @@ export default function CinematicStoneReveal({
   return (
     <section
       ref={sectionRef}
-      className={[styles.section, className].filter(Boolean).join(" ")}
+      className={[styles.section, lightExit && styles.lightExit, className].filter(Boolean).join(" ")}
       data-section-theme="dark"
       aria-label="Our mark, cut in stone"
     >
