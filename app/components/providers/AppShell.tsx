@@ -23,11 +23,17 @@ function isWorkDetailsPage(pathname: string) {
   );
 }
 
+function usesPageSpecificFooter(pathname: string) {
+  return pathname.startsWith("/services/ai-and-things");
+}
+
 export default function AppShell({ children, siteSettings }: AppShellProps) {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const pathname = usePathname();
+  const pageSpecificFooter = usesPageSpecificFooter(pathname ?? "");
   const showGetStarted =
     USE_COMPACT_FOOTER &&
+    !pageSpecificFooter &&
     !isWorkDetailsPage(pathname ?? "") &&
     ![
       "/mobile-app",
@@ -58,7 +64,8 @@ export default function AppShell({ children, siteSettings }: AppShellProps) {
       <WhatsAppChat isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
       {children}
       {showGetStarted ? <FigmaHomeGetStarted /> : null}
-      <Footer settings={siteSettings.footer} />
+      {/* Existing shared footer is commented out for page-specific Figma footer routes. */}
+      {pageSpecificFooter ? null : <Footer settings={siteSettings.footer} />}
     </SmoothScrollProvider>
   );
 }

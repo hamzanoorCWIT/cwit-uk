@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import AiFigmaPage from "./AiFigmaPage";
+/*
 import DigitalExperienceBanner from "@/app/components/sections/DigitalExperienceBanner";
 import bannerStyles from "@/app/components/sections/digital-experience-banner-dx.module.css";
 import StudioServiceCards, {
@@ -21,6 +23,9 @@ import { resolveImageUrl } from "@/app/lib/our-work-api";
 import { fetchSeoByPageId, type YoastSeo } from "@/app/lib/home-seo-api";
 import { yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
 import { buildDynamicAeoJsonLd } from "@/app/lib/aeo-schema";
+*/
+import { fetchSeoByPageId } from "@/app/lib/home-seo-api";
+import { yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
 
 export const revalidate = 3600;
 
@@ -32,6 +37,7 @@ const PAGE_ID = 4627;
 // const DEFAULT_BANNER_DESCRIPTION =
 //   "We help businesses use AI in ways that are useful, measurable, and connected to real workflows. From AI integrations and assistants to custom tools and automation, our work focuses on reducing manual effort and improving how teams and customers interact with digital systems.";
 
+/* Existing CMS-driven design commented out while the Figma page is active.
 function renderBannerTitle(title: string) {
   const explicitParts = title
     .split(/\r?\n|<br\s*\/?>/i)
@@ -61,6 +67,7 @@ function renderBannerTitle(title: string) {
     </>
   );
 }
+*/
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
@@ -72,6 +79,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AiAndThingsPage() {
+  return <AiFigmaPage />;
+
+  /*
   let seo: YoastSeo | null = null;
   try {
     seo = await fetchSeoByPageId(PAGE_ID);
@@ -241,4 +251,5 @@ export default async function AiAndThingsPage() {
       )}
     </main>
   );
+  */
 }
