@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import Loading from "./loading";
 import "./globals.css";
 import GoogleAnalytics from "@/app/components/analytics/GoogleAnalytics";
 import MicrosoftClarity from "@/app/components/analytics/MicrosoftClarity";
@@ -10,12 +12,16 @@ export const metadata: Metadata = {
   metadataBase: new URL(getFrontendSiteUrl()),
 };
 
-export default async function RootLayout({
+async function SiteShell({ children }: { children: React.ReactNode }) {
+  const siteSettings = await fetchSiteSettings();
+  return <AppShell siteSettings={siteSettings}>{children}</AppShell>;
+}
+
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const siteSettings = await fetchSiteSettings();
   return (
     <html lang="en">
       <head>
@@ -25,7 +31,9 @@ export default async function RootLayout({
       <body className="antialiased bg-black text-white font-graphik">
         <GoogleAnalytics />
         <MicrosoftClarity />
-        <AppShell siteSettings={siteSettings}>{children}</AppShell>
+        <Suspense fallback={<Loading />}>
+          <SiteShell>{children}</SiteShell>
+        </Suspense>
       </body>
     </html>
   );

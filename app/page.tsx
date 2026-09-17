@@ -41,27 +41,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  let seo: Awaited<ReturnType<typeof fetchHomeSeo>> = null;
-  try {
-    seo = await fetchHomeSeo();
-  } catch (error) {
-    console.error("[home] Failed to fetch Yoast SEO graph:", error);
-    seo = null;
-  }
-
-  let fields: ReturnType<typeof getHomePageFields> = null;
-
-  let allBlogPosts: Array<BlogPostNode | null> = [];
-
-  try {
-
-    const [response, postsRes] = await Promise.all([fetchHomePage(), fetchBlogPosts()]);
-    fields = response.data ? getHomePageFields(response.data) : null;
-    allBlogPosts = postsRes.data?.posts?.nodes ?? [];
-  } catch {
-    fields = null;
-    allBlogPosts = [];
-  }
+  const [seoResult, pageResult, postsResult] = await Promise.allSettled([
+    fetchHomeSeo(),
+    fetchHomePage(),
+    fetchBlogPosts(),
+  ]);
+  const seo = seoResult.status === "fulfilled" ? seoResult.value : null;
+  const fields =
+    pageResult.status === "fulfilled" && pageResult.value.data
+      ? getHomePageFields(pageResult.value.data)
+      : null;
+  const allBlogPosts: Array<BlogPostNode | null> =
+    postsResult.status === "fulfilled" ? postsResult.value.data?.posts?.nodes ?? [] : [];
 
   let heroProps: ReturnType<typeof normalizeHero>;
   let showcaseProps: ReturnType<typeof normalizeShowcase>;

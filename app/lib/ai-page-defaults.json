@@ -1,0 +1,237 @@
+{
+  "asset": {
+    "hero": "/figma-assets/ai-things/e9eb5ec6-fcbf-4427-85b0-4865344e551e.png",
+    "stone": "/figma-assets/ai-things/stone.png",
+    "stoneSlab": "/figma-assets/ai-things/logo-scratch.png",
+    "beforeSlab": "/figma-assets/ai-things/before-logo-scratch-removebg-preview.png",
+    "skyVideo": "/figma-assets/ai-things/videos/transforming-ai.mp4",
+    "trust": [
+      "/figma-assets/ai-things/32f67fb6-496c-4e67-b6f5-69453af86f7f.png",
+      "/figma-assets/ai-things/a2684f99-2b5a-4bc4-8813-b637cbe0f9fa.png",
+      "/figma-assets/ai-things/589123e9-35a0-44c1-b4d4-e914d3921b94.png",
+      "/figma-assets/ai-things/c629c227-9415-4d04-be07-c7f2be99bd6e.png",
+      "/figma-assets/ai-things/7ded9455-5d84-4276-97ab-4fa07b49ae98.png"
+    ],
+    "industries": {
+      "orb": "/figma-assets/ai-things/industry-real-estate.png",
+      "orbLabel": "Real Estate",
+      "orbScribble": "/figma-assets/ai-things/industry-real-estate-vector.svg",
+      "realEstate": "/figma-assets/ai-things/industry-retail.png",
+      "realEstateLabel": "Retail &\nE-Commerce",
+      "realEstateScribble": "/figma-assets/ai-things/industry-retail-vector.svg",
+      "healthcare": "/figma-assets/ai-things/industry-healthcare.png",
+      "healthcareLabel": "Healthcare",
+      "healthcareScribble": "/figma-assets/ai-things/industry-healthcare-vector.svg"
+    },
+    "marquee": [
+      "/figma-assets/ai-things/f97b4e34-2b81-49f8-b4a9-1cab82bba8d7.png",
+      "/figma-assets/ai-things/b00d3dcc-2c9d-462d-89c8-7e4381cd80e5.png",
+      "/figma-assets/ai-things/b7d16d2c-6ad1-47e7-b1cb-1e75074430b5.png",
+      "/figma-assets/ai-things/08fea7bc-7dd7-4b88-81c1-f5e03c4d1b52.png",
+      "/figma-assets/ai-things/18eadbab-d965-4902-9dbe-7baa96b9bdb4.png",
+      "/figma-assets/ai-things/18c38e81-0e34-4b26-aef9-2d438bd74b00.png",
+      "/figma-assets/ai-things/a6267f14-06c2-4064-9376-d5a04127ffa9.png",
+      "/figma-assets/ai-things/44ddb0bd-554b-4327-b11a-cd9cb9491c3b.png",
+      "/figma-assets/ai-things/ed4401cd-c169-4741-a2bd-18d9ac77cbbc.png"
+    ],
+    "footerMark": "/figma-assets/ai-things/footer-mark.svg",
+    "recycleMark": "/figma-assets/ai-things/portfolio-recycle-mark.svg",
+    "recycleWordmark": "/figma-assets/ai-things/portfolio-recycle-wordmark.svg",
+    "phoneIcon": "/figma-assets/ai-things/footer-phone.svg",
+    "linkedinIcon": "/figma-assets/ai-things/footer-linkedin.svg",
+    "facebookIcon": "/figma-assets/ai-things/footer-facebook.svg",
+    "curveGallery": [
+      "/figma-assets/ai-things/ai-things-1.png",
+      "/figma-assets/ai-things/ai-things-2.png",
+      "/figma-assets/ai-things/ai-things-3.png",
+      "/figma-assets/ai-things/ai-things-4.jpg",
+      "/figma-assets/ai-things/ai-things-5.jpg",
+      "/figma-assets/ai-things/ai-things-6.jpg",
+      "/figma-assets/ai-things/ai-things-7.jpg",
+      "/figma-assets/ai-things/ai-things-8.jpg",
+      "/figma-assets/ai-things/ai-things-9.jpg",
+      "/figma-assets/ai-things/ai-things-10.jpg"
+    ],
+    "avatars": [
+      "/figma-assets/ai-banner-avatar-1.jpg",
+      "/figma-assets/ai-banner-avatar-2.jpg",
+      "/figma-assets/ai-banner-avatar-3.jpg",
+      "/figma-assets/ai-banner-avatar-4.jpg"
+    ]
+  },
+  "labSlides": [
+    {
+      "index": "01",
+      "images": [
+        "/figma-assets/ai-things/lab-campaign-1.png",
+        "/figma-assets/ai-things/lab-campaign-2.png",
+        "/figma-assets/ai-things/lab-campaign-3.png"
+      ],
+      "title": "Future Digital\nExperiences"
+    },
+    {
+      "index": "02",
+      "images": [
+        "/figma-assets/ai-things/ai-things-4.jpg",
+        "/figma-assets/ai-things/ai-things-8.jpg",
+        "/figma-assets/ai-things/ai-things-10.jpg"
+      ],
+      "title": "Future Digital\nExperiences"
+    },
+    {
+      "index": "03",
+      "images": [
+        "/figma-assets/ai-things/ai-things-1.png",
+        "/figma-assets/ai-things/ai-things-2.png",
+        "/figma-assets/ai-things/ai-things-3.png"
+      ],
+      "title": "Future Digital\nExperiences"
+    }
+  ],
+  "stoneRevealHeadline": [
+    "Transforming",
+    "Businesses With",
+    "Intelligent AI"
+  ],
+  "caseStudies": [
+    {
+      "tag": "Corporate Website",
+      "title": "Safilo Group – Corporate Digital Platform",
+      "image": "/figma-assets/ai-things/portfolio-safilo.png",
+      "showRecycleLogo": "no"
+    },
+    {
+      "tag": "Corporate Website",
+      "title": "Hass — Modern Brand Identity",
+      "image": "/figma-assets/ai-things/portfolio-hass.png",
+      "showRecycleLogo": "no"
+    },
+    {
+      "tag": "Corporate Website",
+      "title": "Recycle for Future – Corporate Digital",
+      "image": "/figma-assets/ai-things/portfolio-recycle.png",
+      "showRecycleLogo": "yes"
+    }
+  ],
+  "metrics": [
+    {
+      "value": "12+",
+      "label": "Years of Market Experience"
+    },
+    {
+      "value": "30+",
+      "label": "In-house Team Members"
+    },
+    {
+      "value": "99+",
+      "label": "Projects Finished"
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Do I need marketing or technical knowledge to use cwit?",
+      "answer": "No. We scope the work with you in plain language, build and run the technical side ourselves, and hand over something your team can operate day to day. Where training helps, it is part of the engagement."
+    },
+    {
+      "question": "Can I use Adly if I already have ad creatives?",
+      "answer": "Yes. Existing creative comes straight in, and we work around what already performs rather than replacing it. Where a format or size is missing we produce it to match what you have."
+    },
+    {
+      "question": "What platforms can I run ads on using Adly?",
+      "answer": "The major paid channels — Meta, Google, LinkedIn, TikTok and programmatic display — from one place, with reporting pulled back into a single view rather than one dashboard per network."
+    },
+    {
+      "question": "Can I connect my online store to Adly?",
+      "answer": "Yes. Shopify, WooCommerce and custom storefronts connect through their own APIs, so catalogue, stock and order data stay in step without anything being exported by hand."
+    },
+    {
+      "question": "Can I promote my website or services with Adly?",
+      "answer": "Yes — it is not limited to product catalogues. Service businesses run lead campaigns, booking flows and content promotion through the same setup, measured on enquiries rather than sales."
+    }
+  ],
+  "navLinks": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "Services",
+      "href": "/services"
+    },
+    {
+      "label": "Work",
+      "href": "/portfolio"
+    },
+    {
+      "label": "About",
+      "href": "/about"
+    },
+    {
+      "label": "Contact Us",
+      "href": "/contact-us"
+    }
+  ],
+  "serviceLinks": [
+    {
+      "label": "Website design & Development",
+      "href": "/services/ai-and-things"
+    },
+    {
+      "label": "AI Automation and Services",
+      "href": "/services/ai-and-things"
+    },
+    {
+      "label": "Mobile apps development",
+      "href": "/services/ai-and-things"
+    },
+    {
+      "label": "Web apps development",
+      "href": "/services/ai-and-things"
+    },
+    {
+      "label": "Branding and Brand strategy",
+      "href": "/services/ai-and-things"
+    }
+  ],
+  "copy": {
+    "heroTitle": "Elevate Your\nMarketing With\nAI Solutions.",
+    "heroTrust": "Trusted by 10k+ businesses",
+    "heroDescription": "Discover how our AI-driven strategies transform your\nmarketing, delivering unparalleled results and efficiency.",
+    "buildTitle": "Build Smarter. Move\nFaster. With AI.",
+    "buildDescription": "We design and build AI-powered solutions that help businesses automate work, improve\ncustomer experiences, and make better decisions.",
+    "resultsEyebrow": "Impact",
+    "resultsTitle": "Real Results.\nSimple Advertising.",
+    "resultsDescription": "Built for businesses that want results — without learning complex ad tools.",
+    "labTitle": "CWIT Innovation Lab",
+    "labDescription": "Manage everything from creation to optimization with powerful, easy-to-use tools designed to save time and drive better results.",
+    "casesTitle": "Built to Think.\nDesigned to Perform.",
+    "casesDescription": "Explore how we transform complex business challenges into intelligent solutions that create measurable, real-world value.",
+    "casesCtaLabel": "Complete Portfolio",
+    "industriesTitle": "Industries We\nEmpower With AI",
+    "industriesDescription": "Every industry has different challenges. We design AI solutions around the workflows, customers, and opportunities that matter most to your business.",
+    "industriesCtaLabel": "Explore More",
+    "trustedEyebrow": "Integrations",
+    "trustedTitle": "Brands That Trust Us",
+    "faqEyebrow": "FAQs",
+    "faqTitle": "Frequently Asked\nQuestions",
+    "ctaTitle": "Design the Future of AI with CWIT",
+    "ctaDescription": "Manage everything from creation to optimization with powerful, easy-to-use tools designed to save time and drive better results.",
+    "ctaLabel": "Start your journey",
+    "address": "Trade Center Area Sheikh Zayed Road Dubai, UAE",
+    "phoneLabel": "+971 4 111 111 1",
+    "copyright": "CWIT © 2025",
+    "rights": "All rights reserved",
+    "privacyLabel": "Privacy Policy",
+    "termsLabel": "Terms & Conditions"
+  },
+  "links": {
+    "cases": "/portfolio",
+    "industries": "/contact-us",
+    "cta": "/contact-us",
+    "phone": "tel:+97141111111",
+    "linkedin": "https://www.linkedin.com/",
+    "facebook": "https://www.facebook.com/",
+    "privacy": "/privacy-policy",
+    "terms": "/terms-and-conditions"
+  }
+}

@@ -21,7 +21,7 @@ import {
 } from "@/app/lib/studio-api";
 import { mapWorkItemsToHomeOurWork } from "@/app/lib/our-work-map";
 import { resolveImageUrl } from "@/app/lib/our-work-api";
-import { fetchSeoByPageId, type YoastSeo } from "@/app/lib/home-seo-api";
+import { fetchSeoByPageId } from "@/app/lib/home-seo-api";
 import { yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
 import { buildDynamicAeoJsonLd } from "@/app/lib/aeo-schema";
 
@@ -69,24 +69,14 @@ function renderBannerTitle(title: string) {
 }
 
 export default async function GrowthBrandingStudioPage() {
-  let seo: YoastSeo | null = null;
-  try {
-    seo = await fetchSeoByPageId(PAGE_ID);
-  } catch (error) {
-    console.error(
-      "[services/growth-branding-studio] Failed to fetch Yoast SEO:",
-      error
-    );
-    seo = null;
-  }
-
-  let fields = null;
-  try {
-    const res = await fetchStudioPage(PAGE_ID);
-    fields = getStudioPageFields(res.data);
-  } catch {
-    fields = null;
-  }
+  const [seoResult, pageResult] = await Promise.allSettled([
+    fetchSeoByPageId(PAGE_ID),
+    fetchStudioPage(PAGE_ID),
+  ]);
+  const seo = seoResult.status === "fulfilled" ? seoResult.value : null;
+  const fields = pageResult.status === "fulfilled"
+    ? getStudioPageFields(pageResult.value.data)
+    : null;
 
   const bannerTitle = fields?.studioBanner?.bannerTitle?.trim() || "";
   // const bannerSubtitle =

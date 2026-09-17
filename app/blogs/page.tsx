@@ -6,7 +6,6 @@ import {
   fetchBlogPageBySlug,
   fetchBlogPosts,
   resolveBlogPageListing,
-  type BlogPostNode,
 } from "@/app/lib/blog-api";
 import {
   BLOGS_POSTS_PAGE_DATABASE_ID,
@@ -53,28 +52,24 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BlogPage() {
-  const seo = await fetchBlogsPageSeo();
+  const [seoResult, pageResult, postsResult] = await Promise.allSettled([
+    fetchBlogsPageSeo(),
+    fetchBlogPageBySlug(),
+    fetchBlogPosts(),
+  ]);
+  const seo = seoResult.status === "fulfilled" ? seoResult.value : null;
   const jsonLd = buildDynamicAeoJsonLd({
     seo,
     path: BLOGS_FRONTEND_PATH,
     pageTitle: "Blogs",
   });
 
-  let blogPageData = null;
-  let allPosts: Array<BlogPostNode | null> = [];
-
-  try {
-    const [pageRes, postsRes] = await Promise.all([
-      fetchBlogPageBySlug(),
-      fetchBlogPosts(),
-    ]);
-    blogPageData = pageRes.data?.page?.blogPage ?? null;
-    allPosts = postsRes.data?.posts?.nodes ?? [];
-  } catch (error) {
-    console.error("[blogs] Failed to fetch listing content:", error);
-    blogPageData = null;
-    allPosts = [];
-  }
+  const blogPageData = pageResult.status === "fulfilled"
+    ? pageResult.value.data?.page?.blogPage ?? null
+    : null;
+  const allPosts = postsResult.status === "fulfilled"
+    ? postsResult.value.data?.posts?.nodes ?? []
+    : [];
 
   const listing = resolveBlogPageListing(blogPageData, allPosts);
   return (

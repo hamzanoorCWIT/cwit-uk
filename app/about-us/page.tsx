@@ -66,20 +66,20 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AboutUsPage() {
-  const seo = await fetchAboutUsSeo();
+  const [seoResult, pageResult] = await Promise.allSettled([
+    fetchAboutUsSeo(),
+    fetchAboutUsPage(),
+  ]);
+  const seo = seoResult.status === "fulfilled" ? seoResult.value : null;
   const jsonLd = buildDynamicAeoJsonLd({
     seo,
     path: "/about-us/",
     pageTitle: "About Us",
   });
 
-  let fields = null;
-  try {
-    const response = await fetchAboutUsPage();
-    fields = getAboutUsPageFields(response);
-  } catch {
-    fields = null;
-  }
+  const fields = pageResult.status === "fulfilled"
+    ? getAboutUsPageFields(pageResult.value)
+    : null;
 
   const needsHomeContent =
     resolveAboutContentSource(fields?.aboutTestimonialsSource) === "from_home" ||

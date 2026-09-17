@@ -5,7 +5,7 @@ import ContactForm from "../components/ui/ContactForm";
 import GoogleMapSection from "../components/sections/GoogleMapSection";
 import JsonLdScript from "@/app/components/seo/JsonLdScript";
 import { fetchDefaultContactPage, getContactPageFields, CONTACT_PAGE_URI } from "@/app/lib/contact-api";
-import { fetchSeoByUri, type YoastSeo } from "@/app/lib/home-seo-api";
+import { fetchSeoByUri } from "@/app/lib/home-seo-api";
 import { yoastSeoToMetadata } from "@/app/lib/yoast-metadata";
 import { buildDynamicAeoJsonLd } from "@/app/lib/aeo-schema";
 import {
@@ -27,21 +27,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactUsPage() {
-  let seo: YoastSeo | null = null;
-  try {
-    seo = await fetchSeoByUri(CONTACT_PAGE_URI);
-  } catch (error) {
-    console.error("[contact-us] Failed to fetch Yoast SEO:", error);
-    seo = null;
-  }
-
-  let fields = null;
-  try {
-    const res = await fetchDefaultContactPage();
-    fields = getContactPageFields(res.data);
-  } catch (error) {
-    console.error("Failed to fetch Contact Us page data:", error);
-  }
+  const [seoResult, pageResult] = await Promise.allSettled([
+    fetchSeoByUri(CONTACT_PAGE_URI),
+    fetchDefaultContactPage(),
+  ]);
+  const seo = seoResult.status === "fulfilled" ? seoResult.value : null;
+  const fields = pageResult.status === "fulfilled"
+    ? getContactPageFields(pageResult.value.data)
+    : null;
 
   const bannerTitle = fields?.contactBanner?.bannerTitle?.trim() || "";
   const bannerDescription = fields?.contactBanner?.bannerDescription?.trim() || "";

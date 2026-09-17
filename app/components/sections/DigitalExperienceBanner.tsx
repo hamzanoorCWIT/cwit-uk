@@ -74,27 +74,43 @@ export default function DigitalExperienceBanner({
   const mobileVideoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    const playVisibleVideos = () => {
-      const videos = [videoRef.current, mobileVideoRef.current].filter(Boolean) as HTMLVideoElement[];
-      for (const video of videos) {
-        try {
-          void video.play();
-        } catch {
-          // autoplay may be blocked until user interaction
+    const section = sectionRef.current;
+    if (!section || !videoSrc) return;
+    const desktopVideo = videoRef.current;
+    const mobileVideo = mobileVideoRef.current;
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let inView = false;
+
+    const syncPlayback = () => {
+      for (const video of [desktopVideo, mobileVideo]) {
+        if (!video) continue;
+        const visibleVideo = desktop.matches ? desktopVideo : mobileVideo;
+        if (video === visibleVideo && inView && !document.hidden && !reducedMotion.matches) {
+          void video.play().catch(() => {
+            // Autoplay can be blocked; leave the video paused.
+          });
+        } else {
+          video.pause();
         }
       }
     };
-
-    const desktopVideo = videoRef.current;
-    const mobileVideo = mobileVideoRef.current;
-
-    playVisibleVideos();
-    desktopVideo?.addEventListener("loadeddata", playVisibleVideos);
-    mobileVideo?.addEventListener("loadeddata", playVisibleVideos);
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      syncPlayback();
+    });
+    observer.observe(section);
+    desktop.addEventListener("change", syncPlayback);
+    reducedMotion.addEventListener("change", syncPlayback);
+    document.addEventListener("visibilitychange", syncPlayback);
 
     return () => {
-      desktopVideo?.removeEventListener("loadeddata", playVisibleVideos);
-      mobileVideo?.removeEventListener("loadeddata", playVisibleVideos);
+      observer.disconnect();
+      desktop.removeEventListener("change", syncPlayback);
+      reducedMotion.removeEventListener("change", syncPlayback);
+      document.removeEventListener("visibilitychange", syncPlayback);
+      desktopVideo?.pause();
+      mobileVideo?.pause();
     };
   }, [videoSrc]);
 
@@ -537,11 +553,10 @@ export default function DigitalExperienceBanner({
           <video
             ref={videoRef}
             src={videoSrc}
-            autoPlay
             loop
             muted
             playsInline
-            preload="auto"
+            preload="metadata"
             className={`w-full h-full ${
               videoPosition === "top-right"
                 ? "object-contain digital-experience-banner-video-top-right"
@@ -573,11 +588,10 @@ export default function DigitalExperienceBanner({
           <video
             ref={mobileVideoRef}
             src={videoSrc}
-            autoPlay
             loop
             muted
             playsInline
-            preload="auto"
+            preload="metadata"
             className={`w-full h-auto rounded-lg object-contain ${
               videoPosition === "top-right" ? "digital-experience-banner-video-top-right" : ""
             }`}

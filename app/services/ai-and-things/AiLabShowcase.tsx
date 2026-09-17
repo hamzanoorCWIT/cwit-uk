@@ -13,6 +13,7 @@ if (typeof window !== "undefined") {
 }
 
 export type LabSlide = {
+  title?: string;
   /** The index shown opposite the heading, e.g. "01". */
   index: string;
   images: string[];
@@ -141,9 +142,9 @@ export default function AiLabShowcase({ slides }: { slides: LabSlide[] }) {
             <div className={styles.labInner}>
               <div className={styles.labTop}>
                 <p className={styles.labHeading}>
-                  Future Digital
-                  <br />
-                  Experiences
+                  {(slide.title || "Future Digital\nExperiences").split(/\r?\n/).map((line, index) => (
+                    <span key={index}>{index > 0 && <br />}{line}</span>
+                  ))}
                 </p>
                 <span className={styles.labIndex}>{slide.index}</span>
               </div>

@@ -7,8 +7,9 @@ import Accordion from "@/app/components/sections/Accordion";
 import JsonLdScript from "@/app/components/seo/JsonLdScript";
 import {
   fetchBlogDetailBySlug,
+  fetchBlogPageBySlug,
   fetchBlogPosts,
-  mapPostToBlogCard,
+  resolveBlogPageListing,
   type BlogCardItem,
 } from "@/app/lib/blog-api";
 import { fetchSeoByPostSlug, type YoastSeo } from "@/app/lib/home-seo-api";
@@ -102,11 +103,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 async function getRelatedBlogs(currentSlug: string): Promise<BlogCardItem[]> {
   try {
-    const response = await fetchBlogPosts(4);
-    return (response.data?.posts?.nodes ?? [])
-      .filter((node) => node?.slug !== currentSlug)
-      .map((node) => mapPostToBlogCard(node))
-      .filter((item): item is BlogCardItem => Boolean(item))
+    const pageResponse = await fetchBlogPageBySlug();
+    const blogPage = pageResponse.data?.page?.blogPage;
+    // Follow the same editorial selection as /blogs, rather than pulling
+    // unrelated posts (including other languages) from the global latest feed.
+    const selectedPosts = blogPage?.blogSelectedPosts?.nodes?.filter(Boolean) ?? [];
+    const allPosts = selectedPosts.length
+      ? []
+      : (await fetchBlogPosts()).data?.posts?.nodes ?? [];
+    return resolveBlogPageListing(blogPage, allPosts).items
+      .filter((item) => {
+        const path = new URL(item.link || "/blogs", getFrontendSiteUrl()).pathname;
+        return normalizeSlug(path) !== `blogs/${currentSlug}`;
+      })
       .slice(0, 3);
   } catch {
     return [];
@@ -117,19 +126,14 @@ export default async function BlogDetailPage({ params }: PageProps) {
   const slugNorm = normalizeSlug((await params).slug);
   if (!slugNorm) notFound();
 
-  const post = await fetchBlogDetailBySlug(slugNorm);
+  const [post, seo, relatedBlogs] = await Promise.all([
+    fetchBlogDetailBySlug(slugNorm),
+    fetchBlogDetailSeo(slugNorm),
+    getRelatedBlogs(slugNorm),
+  ]);
   if (!post) notFound();
 
-  let seo: YoastSeo | null = null;
-  try {
-    seo = await fetchBlogDetailSeo(post.slug);
-  } catch (error) {
-    console.error(`[blogs/${post.slug}] Failed to build Yoast SEO graph:`, error);
-    seo = null;
-  }
-
   const articleSections = post.articleSections ?? [];
-  const relatedBlogs = await getRelatedBlogs(post.slug);
   const faqItems = post.faqs?.map((faq, index) => ({
     id: index + 1,
     title: faq.title,

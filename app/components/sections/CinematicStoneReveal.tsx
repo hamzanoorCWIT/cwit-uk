@@ -440,6 +440,8 @@ export type CinematicStoneRevealProps = {
   className?: string;
   /** Fade to white for a following light section; keep other consumers unchanged. */
   lightExit?: boolean;
+  /** Sky clip behind the stone. Leave unset to keep the designed default. */
+  skyVideoSrc?: string;
 };
 
 /**
@@ -455,6 +457,7 @@ export default function CinematicStoneReveal({
   stoneTurntable,
   slabSrc = DEFAULT_SLAB,
   beforeSlabSrc = DEFAULT_BEFORE_SLAB,
+  skyVideoSrc = SKY_VIDEO,
   eyebrow = "",
   headline = DEFAULT_HEADLINE,
   caption = "",
@@ -1478,7 +1481,7 @@ export default function CinematicStoneReveal({
     return () => {
       mm.revert();
     };
-  }, [scrollRunway, headlineKey, stoneTurntable, lightExit]);
+  }, [scrollRunway, headlineKey, stoneTurntable, lightExit, skyVideoSrc]);
 
   const maskStyle = (src: string) => ({
     WebkitMaskImage: "url(" + src + ")",
@@ -1504,7 +1507,7 @@ export default function CinematicStoneReveal({
         <video
           ref={skyVideoRef}
           className={styles.skyVideo}
-          src={SKY_VIDEO}
+          src={skyVideoSrc}
           muted
           loop
           playsInline

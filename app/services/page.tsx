@@ -157,28 +157,14 @@ function renderSolutionsTitle(title: string, highlight: string): ReactNode {
 }
 
 export default async function ServicesPage() {
-  let seo: YoastSeo | null = null;
-  try {
-    seo = await fetchServicesSeo();
-  } catch (error) {
-    console.error("[services] Failed to build Yoast SEO graph:", error);
-    seo = null;
-  }
-
-  let fields = null;
-  try {
-    const response = await fetchServicesPage();
-    fields = getServicesPageFields(response);
-    if (response.errors?.length) {
-      console.error(
-        "[services] GraphQL errors:",
-        response.errors.map((error) => error.message).join("; ")
-      );
-    }
-  } catch (error) {
-    console.error("[services] Failed to fetch Services page:", error);
-    fields = null;
-  }
+  const [seoResult, pageResult] = await Promise.allSettled([
+    fetchServicesSeo(),
+    fetchServicesPage(),
+  ]);
+  const seo = seoResult.status === "fulfilled" ? seoResult.value : null;
+  const fields = pageResult.status === "fulfilled"
+    ? getServicesPageFields(pageResult.value)
+    : null;
 
   const data = normalizeServicesPage(fields);
   const jsonLd = buildDynamicAeoJsonLd({
