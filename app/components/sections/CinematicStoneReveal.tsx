@@ -43,20 +43,28 @@ const AMBIENT_DUST = false;
 /*
  * The engraved W, in `logo-scratch.png`'s own 453x424 pixel space.
  *
- * `CARVE_MASK` is the cut's real shape, lifted from the plate itself: the carve
- * is the darkest thing on the stone, so it can be thresholded straight out and
- * the mask is then the true form, ragged edges and all. Hand-traced strokes are
- * no substitute — at the width needed to cover the cut they merged into a blob.
+ * `CARVE_MASK` is the cut's real shape. Thresholding the plate for it does not
+ * work: the stone is as dark as the groove, so what comes out is only the
+ * shadowed upper wall of each stroke — half-width, holed, and missing both the
+ * bottom caps and nearly all of the V's right arm. The mask is instead the
+ * carve's own geometry — a tilted pill and a V, stroke radius 35.6 — fitted to
+ * the plate's lit rim and rasterised with the edge pushed about by two octaves
+ * of value noise, so the cut keeps a chiselled edge rather than a vector one.
  *
- * `CARVE_PATHS` no longer draw the mark. They are only the chisel's route, used
- * to decide how much of that shape has been opened; the shape mask clips them,
- * so they can be far wider than the groove without spilling.
+ * `CARVE_PATHS` do not draw the mark. They are the chisel's route along those
+ * same three strokes, used to decide how much of the shape has been opened; the
+ * shape mask clips them, so they can be far wider than the groove without
+ * spilling.
  */
 const CARVE_W = 453;
 const CARVE_H = 424;
 const CARVE_VIEWBOX = `0 0 ${CARVE_W} ${CARVE_H}`;
 const CARVE_MASK = "/figma-assets/ai-things/logo-scratch-carve-mask.png";
-const CARVE_PATHS = ["M120 140L178 245", "M222 140L285 238", "M330 150L308 205"];
+const CARVE_PATHS = [
+  "M121.5 159L176 234",
+  "M223 157L295 236",
+  "M295 236L330 158",
+];
 
 /*
  * Beat map for the pinned sequence. The timeline runs on 100 abstract units and
