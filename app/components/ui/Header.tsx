@@ -32,21 +32,12 @@ function isElementOverLightSection(
   const x = rect.left + rect.width / 2;
   const y = samplePoint === "below" ? Math.min(rect.bottom + 8, window.innerHeight - 1) : rect.top + rect.height / 2;
 
-  const passThroughEls = [...new Set([element, ...passThrough])];
-  const restoredPointerEvents = passThroughEls.map((el) => ({
-    el,
-    pointerEvents: el.style.pointerEvents,
-  }));
-
-  passThroughEls.forEach((el) => {
-    el.style.pointerEvents = "none";
-  });
-
-  const target = document.elementFromPoint(x, y);
-
-  restoredPointerEvents.forEach(({ el, pointerEvents }) => {
-    el.style.pointerEvents = pointerEvents;
-  });
+  // Read the hit-test stack without changing styles: the theme observer watches
+  // style mutations, so temporarily disabling pointer events creates a loop.
+  const passThroughEls = [element, ...passThrough];
+  const target = document.elementsFromPoint(x, y).find(
+    (candidate) => !passThroughEls.some((el) => el.contains(candidate))
+  );
 
   if (!target) return false;
 

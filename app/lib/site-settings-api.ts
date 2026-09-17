@@ -536,13 +536,13 @@ function normalizeSettings(fields: SiteSettingsFields | null | undefined): SiteS
 
 export const fetchSiteSettings = cache(async (): Promise<SiteSettings> => {
   const empty = createEmptySiteSettings();
-  const socialLinks = await fetchFooterSocialLinks();
+  const socialLinksPromise = fetchFooterSocialLinks();
 
-  const withSocialLinks = (settings: SiteSettings): SiteSettings => ({
+  const withSocialLinks = async (settings: SiteSettings): Promise<SiteSettings> => ({
     ...settings,
     footer: {
       ...settings.footer,
-      socialLinks,
+      socialLinks: await socialLinksPromise,
     },
   });
 

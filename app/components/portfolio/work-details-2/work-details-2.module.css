@@ -81,8 +81,6 @@
 .heroMedia {
   position: relative;
   width: 100%;
-  /* Fluid 16:9 band — scales with viewport instead of fixed mins */
-  height: clamp(280px, 56.25vw, 1080px);
   background: #f2f2f2;
 }
 
@@ -90,16 +88,21 @@
 .heroVideo,
 .featureImage img,
 .featureVideo {
+  /* Follow the visible browser area, including fullscreen and toolbar changes. */
+  max-height: 100vh;
+  max-height: 100dvh;
   object-fit: cover;
+  object-position: center;
 }
 
 .mediaImageWrap {
-  position: absolute;
-  inset: 0;
+  width: 100%;
 }
 
 .mediaImageWrap img {
-  object-fit: cover;
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .mediaDesktop {
@@ -122,10 +125,8 @@
 
 .heroVideo,
 .featureVideo {
-  position: absolute;
-  inset: 0;
   width: 100%;
-  height: 100%;
+  height: auto;
 }
 
 .story {
@@ -223,20 +224,7 @@
 .featureImage {
   position: relative;
   width: 100%;
-  height: clamp(280px, 56.25vw, 1080px);
   background: #111;
-}
-
-.featureImage img,
-.featureVideo {
-  object-fit: cover;
-}
-
-.featureVideo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
 }
 
 .showcaseSection {
@@ -548,11 +536,6 @@ a.workCard {
     gap: 28px;
   }
 
-  .heroMedia,
-  .featureImage {
-    height: clamp(360px, 56.25vw, 720px);
-  }
-
   .story {
     width: calc(100% - 48px);
     padding: clamp(48px, 6vw, 72px) clamp(24px, 4vw, 48px);
@@ -606,11 +589,6 @@ a.workCard {
   .brandLogo {
     max-height: 64px;
     max-width: min(320px, 70vw);
-  }
-
-  .heroMedia,
-  .featureImage {
-    height: clamp(220px, 70vw, 420px);
   }
 
   .story {

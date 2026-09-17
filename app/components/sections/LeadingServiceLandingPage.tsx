@@ -105,16 +105,22 @@ export default async function LeadingServiceLandingPage({
 }) {
   const databaseId = resolveDatabaseId(config);
 
-  const cmsNode = await fetchLeadingServiceForRoute({
-    routeSlug: config.routeSlug,
-    databaseId,
-    titleHints: config.titleHints ?? [config.routeSlug.replace(/-/g, " ")],
-  });
+  const [cmsNode, contactForm, seo] = await Promise.all([
+    fetchLeadingServiceForRoute({
+      routeSlug: config.routeSlug,
+      databaseId,
+      titleHints: config.titleHints ?? [config.routeSlug.replace(/-/g, " ")],
+    }),
+    fetchDefaultContactFormProps(),
+    fetchLandingYoastSeo({
+      routeSlug: config.routeSlug,
+      path: config.path,
+      databaseId,
+    }),
+  ]);
   const cms = normalizeLeadingServiceTemplate(
     getLeadingServicesTemplate(cmsNode)
   );
-
-  const contactForm = await fetchDefaultContactFormProps();
 
   // CMS only — no static / proof fallbacks.
   const content = cms?.content ?? emptyContent;
@@ -141,11 +147,6 @@ export default async function LeadingServiceLandingPage({
       ? [contactLine1, contactLine2].filter(Boolean).join(" ")
       : (cms?.contactFormTitle || "").trim();
 
-  const seo = await fetchLandingYoastSeo({
-    routeSlug: config.routeSlug,
-    path: config.path,
-    databaseId,
-  });
   const jsonLd = buildLandingPageJsonLd({
     path: config.path,
     pageTitle: bannerTitle || config.jsonLdPageTitle || "",

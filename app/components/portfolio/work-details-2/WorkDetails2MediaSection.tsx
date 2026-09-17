@@ -35,7 +35,8 @@ export default function WorkDetails2MediaSection({
 
   const desktopVideo = videoSrc?.trim() || "";
   const desktopImage = imageSrc?.trim() || "";
-  const mobileVideo = videoSrcMobile?.trim() || desktopVideo;
+  const hasMobileMedia = !!(videoSrcMobile?.trim() || imageSrcMobile?.trim());
+  const mobileVideo = hasMobileMedia ? videoSrcMobile?.trim() || "" : desktopVideo;
   const mobileImage = imageSrcMobile?.trim() || desktopImage;
   const mobilePoster = imageSrcMobile?.trim() || desktopImage;
 
@@ -122,7 +123,8 @@ export default function WorkDetails2MediaSection({
           <Image
             src={desktopImage}
             alt={alt}
-            fill
+            width={1920}
+            height={1080}
             priority={priority}
             sizes="100vw"
             unoptimized
@@ -146,7 +148,8 @@ export default function WorkDetails2MediaSection({
           <Image
             src={mobileImage}
             alt={alt}
-            fill
+            width={1920}
+            height={1080}
             priority={priority}
             sizes="100vw"
             unoptimized

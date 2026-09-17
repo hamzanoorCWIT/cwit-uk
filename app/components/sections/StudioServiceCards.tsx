@@ -78,25 +78,26 @@ export default function StudioServiceCards({
   useGSAP(
     () => {
       if (transparentBackground || !sectionRef.current) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const items = sectionRef.current.querySelectorAll(".studio-service-card");
-      if (items.length) {
+      items.forEach((item) => {
         gsap.fromTo(
-          items,
-          { opacity: 0, y: 60 },
+          item,
+          { opacity: 0, y: 30 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.9,
+            duration: 0.6,
             ease: "power2.out",
-            stagger: 0.15,
             scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top 75%",
-              toggleActions: "play none none reverse",
+              trigger: item,
+              start: "top 95%",
+              once: true,
             },
+            clearProps: "opacity,transform",
           }
         );
-      }
+      });
     },
     sectionRef,
     [cards, transparentBackground]
