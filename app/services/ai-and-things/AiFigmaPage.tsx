@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { Fragment } from "react";
+import aiPageDefaults from "@/app/lib/ai-page-defaults.json";
 import type { AiPageContent } from "@/app/lib/ai-page-content";
 import Link from "next/link";
 import AiCurvedGallery from "./AiCurvedGallery";
@@ -36,7 +37,7 @@ function PhoneMarquee({ images }: { images: string[] }) {
               // Height comes from the position within the strip, not the DOM, so
               // every copy repeats the same silhouette and the seam disappears.
               <div className={styles.phoneTile} data-variant={index % 4} key={src}>
-                <img src={src} alt="" />
+                <img loading="lazy" decoding="async" src={src} alt="" />
               </div>
             ))}
           </div>
@@ -59,7 +60,7 @@ function lines(value: string) {
 }
 
 export default function AiFigmaPage({ content }: { content: AiPageContent }) {
-  const { asset, labSlides, stoneRevealHeadline, caseStudies, metrics, faqs, navLinks, serviceLinks, copy, links } = content;
+  const { asset, labSlides, stoneRevealHeadline, stoneRevealCards, caseStudies, metrics, faqs, navLinks, serviceLinks, copy, links } = content;
   return (
     <main className={styles.page} data-section-theme="light" data-ai-page>
       {/* Entrance reveals for the whole page. Drives the `data-reveal`
@@ -68,7 +69,7 @@ export default function AiFigmaPage({ content }: { content: AiPageContent }) {
 
       <section className={styles.hero} data-section-theme="dark" data-reveal-onload>
         <div className={styles.heroBg} aria-hidden="true">
-          <img src={asset.hero} alt="" />
+          <img fetchPriority="high" decoding="async" src={asset.hero} alt="" />
         </div>
         <div className={styles.heroContent}>
           <div className={styles.heroCopy}>
@@ -78,7 +79,7 @@ export default function AiFigmaPage({ content }: { content: AiPageContent }) {
             <p className={styles.heroTrust} data-reveal>{lines(copy.heroTrust)}</p>
             <div className={styles.heroAvatars} aria-hidden="true" data-reveal>
               {asset.avatars.map((src) => (
-                <img src={src} alt="" key={src} />
+                <img decoding="async" src={src} alt="" key={src} />
               ))}
             </div>
           </div>
@@ -94,6 +95,7 @@ export default function AiFigmaPage({ content }: { content: AiPageContent }) {
         beforeSlabSrc={asset.beforeSlab}
         skyVideoSrc={asset.skyVideo}
         headline={stoneRevealHeadline}
+        cards={stoneRevealCards}
         lightExit
       />
 
@@ -158,11 +160,11 @@ export default function AiFigmaPage({ content }: { content: AiPageContent }) {
             <article className={styles.caseCard} key={item.title}>
               <div className={`${styles.caseImage} ${item.showRecycleLogo === "yes" ? styles.caseRecycle : ""}`}>
                 <span className={styles.caseTag}>{item.tag}</span>
-                <img src={item.image} alt="" />
+                <img loading="lazy" decoding="async" src={item.image} alt="" />
                 {item.showRecycleLogo === "yes" && (
                   <div className={styles.caseLogo} aria-hidden="true">
-                    <img src={asset.recycleMark} alt="" />
-                    <img src={asset.recycleWordmark} alt="" />
+                    <img loading="lazy" decoding="async" src={asset.recycleMark} alt="" />
+                    <img loading="lazy" decoding="async" src={asset.recycleWordmark} alt="" />
                   </div>
                 )}
               </div>
@@ -193,22 +195,22 @@ export default function AiFigmaPage({ content }: { content: AiPageContent }) {
          */}
         <AiIndustryCollage>
           <div className={`${styles.industryPhoto} ${styles.orb}`} data-industry="estate" tabIndex={0} role="img" aria-label={asset.industries.orbLabel.replace(/\r?\n/g, " ")}>
-            <img src={asset.industries.orb} alt="" />
+            <img loading="lazy" decoding="async" src={asset.industries.orb} alt="" />
           </div>
           <div className={`${styles.industryPhoto} ${styles.realEstate}`} data-industry="retail" tabIndex={0} role="img" aria-label={asset.industries.realEstateLabel.replace(/\r?\n/g, " ")}>
-            <img src={asset.industries.realEstate} alt="" />
+            <img loading="lazy" decoding="async" src={asset.industries.realEstate} alt="" />
           </div>
           <div className={`${styles.industryPhoto} ${styles.healthcare}`} data-industry="healthcare" tabIndex={0} role="img" aria-label={asset.industries.healthcareLabel.replace(/\r?\n/g, " ")}>
-            <img src={asset.industries.healthcare} alt="" />
+            <img loading="lazy" decoding="async" src={asset.industries.healthcare} alt="" />
           </div>
 
           <div className={`${styles.industryMark} ${styles.markRealEstate}`}>
-            <img className={styles.scribble} src={asset.industries.orbScribble} alt="" aria-hidden="true" />
+            <img loading="lazy" decoding="async" className={styles.scribble} src={asset.industries.orbScribble} alt="" aria-hidden="true" />
             <span className={styles.industryLabel}>{lines(asset.industries.orbLabel)}<IndustryArrow /></span>
           </div>
 
           <div className={`${styles.industryMark} ${styles.markHealthcare}`}>
-            <img className={styles.scribble} src={asset.industries.healthcareScribble} alt="" aria-hidden="true" />
+            <img loading="lazy" decoding="async" className={styles.scribble} src={asset.industries.healthcareScribble} alt="" aria-hidden="true" />
             <span className={styles.industryLabel}>{lines(asset.industries.healthcareLabel)}<IndustryArrow /></span>
           </div>
 
@@ -216,7 +218,7 @@ export default function AiFigmaPage({ content }: { content: AiPageContent }) {
             {lines(asset.industries.realEstateLabel)}
             <IndustryArrow />
           </span>
-          <img className={styles.scribbleArrows} src={asset.industries.realEstateScribble} alt="" aria-hidden="true" />
+          <img loading="lazy" decoding="async" className={styles.scribbleArrows} src={asset.industries.realEstateScribble} alt="" aria-hidden="true" />
         </AiIndustryCollage>
       </section>
 
@@ -228,7 +230,7 @@ export default function AiFigmaPage({ content }: { content: AiPageContent }) {
         <div className={styles.trustedLogos} data-reveal-stagger>
           {asset.trust.map((src, index) => (
             <div className={styles.trustedLogo} key={`${src}-${index}`}>
-              <img src={src} alt="" />
+              <img loading="lazy" decoding="async" src={src} alt="" />
             </div>
           ))}
         </div>
@@ -278,17 +280,14 @@ export default function AiFigmaPage({ content }: { content: AiPageContent }) {
             ))}
           </nav>
           <div className={styles.footerCol}>
-            <p>{lines(copy.address)}</p>
-            <a className={styles.footerPhone} href={links.phone}>
-              <img src={asset.phoneIcon} alt="" />
-              {lines(copy.phoneLabel)}
+            <p>{lines(aiPageDefaults.copy.address)}</p>
+            <a className={styles.footerPhone} href={aiPageDefaults.links.phone}>
+              <img loading="lazy" decoding="async" src={asset.phoneIcon} alt="" />
+              {lines(aiPageDefaults.copy.phoneLabel)}
             </a>
             <div className={styles.socials} aria-label="Social links">
-              <a className={`${styles.social} ${styles.socialLinkedin}`} href={links.linkedin} aria-label="LinkedIn">
-                <img src={asset.linkedinIcon} alt="" />
-              </a>
-              <a className={styles.social} href={links.facebook} aria-label="Facebook">
-                <img src={asset.facebookIcon} alt="" />
+              <a className={`${styles.social} ${styles.socialLinkedin}`} href={aiPageDefaults.links.linkedin} aria-label="LinkedIn">
+                <img loading="lazy" decoding="async" src={asset.linkedinIcon} alt="" />
               </a>
             </div>
           </div>
@@ -300,7 +299,7 @@ export default function AiFigmaPage({ content }: { content: AiPageContent }) {
           </div>
         </div>
         <div className={styles.footerMark} aria-hidden="true">
-          <img src={asset.footerMark} alt="" />
+          <img loading="lazy" decoding="async" src={asset.footerMark} alt="" />
         </div>
       </footer>
     </main>

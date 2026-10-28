@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import CallToActionButton from "@/app/components/ui/CallToActionButton";
 import { StaticImageData } from "next/image";
 import { useRef, useEffect, useState } from "react";
@@ -472,7 +473,7 @@ export default function OurWork({
                     fill
                     className="object-cover"
                     sizes="100vw"
-                    unoptimized={typeof item.image === "string"}
+                    unoptimized={!canOptimizeImage(item.image)}
                   />
                 </div>
               </div>
@@ -567,7 +568,7 @@ export default function OurWork({
                       fill
                       className="object-cover"
                       sizes="(max-width: 1024px) 480px, 604px"
-                      unoptimized={typeof item.image === "string"}
+                      unoptimized={!canOptimizeImage(item.image)}
                     />
                   </div>
                 </div>
@@ -645,7 +646,7 @@ export default function OurWork({
                   className={`object-contain drop-shadow-2xl transition-opacity duration-300 ${
                     isImageLoading ? "opacity-0" : "opacity-100"
                   }`}
-                  unoptimized={typeof (selectedItem.popupImage || selectedItem.image) === "string"}
+                  unoptimized={!canOptimizeImage(selectedItem.popupImage || selectedItem.image)}
                   onLoad={() => setIsImageLoading(false)}
                 />
               </div>
@@ -701,7 +702,7 @@ export default function OurWork({
                   width={957}
                   height={542}
                   className="object-cover w-full h-full"
-                  unoptimized
+                  unoptimized={!canOptimizeImage(item.image)}
                 />
               </div>
 

@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import gsap from "gsap";
@@ -567,11 +568,7 @@ export default function Header({ settings }: { settings?: HeaderSettings }) {
                     height={100}
                     className="h-[32px] min-w-[74px] w-auto object-contain transition-opacity duration-300 md:h-[56px] md:min-w-[112px]"
                     priority
-                    unoptimized={
-                      !logoOnLightBg &&
-                      typeof activeLogoSrc === "string" &&
-                      (activeLogoSrc.startsWith("http") || /\.svg(\?|$)/i.test(activeLogoSrc))
-                    }
+                    unoptimized={!canOptimizeImage(activeLogoSrc)}
                   />
                 </Link>
               ) : (

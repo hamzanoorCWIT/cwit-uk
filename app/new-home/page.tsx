@@ -9,6 +9,7 @@ import Blogs from "@/app/components/sections/blogs";
 import Accordion from "@/app/components/sections/Accordion";
 import TextSection from "@/app/components/ui/TextSection";
 import Image from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import { fetchHomePage, getHomePageFields } from "@/app/lib/home-api";
 import { fetchBlogPosts, type BlogPostNode } from "@/app/lib/blog-api";
 import {
@@ -165,7 +166,7 @@ export default async function LegacyHomePage() {
                 src={introBgSrc}
                 alt=""
                 className="w-auto h-auto"
-                unoptimized
+                unoptimized={!canOptimizeImage(introBgSrc)}
                 width={800}
                 height={600}
               />

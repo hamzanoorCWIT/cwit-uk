@@ -57,6 +57,8 @@ export default function FigmaHomeTestimonials({ testimonials = [] }: FigmaHomeTe
             <img
               key={`${item.author}-${index}`}
               src={item.image}
+              loading="lazy"
+              decoding="async"
               alt={item.imageAlt}
               className={`${styles.testimonialImage} ${
                 index === activeIndex ? styles.testimonialImageActive : ""

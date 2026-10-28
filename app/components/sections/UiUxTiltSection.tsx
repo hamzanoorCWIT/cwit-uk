@@ -5,6 +5,7 @@ import { useGSAP } from "@/app/hooks/useGSAP";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import middEllipseImg from "@/app/assets/imgs/midd_ellipse_360.png";
 import uiUxTilteImg from "@/app/assets/imgs/ui-ux-tilte.png";
 
@@ -110,7 +111,7 @@ export default function UiUxTiltSection({
             alt="Background"
             fill
             className="object-contain opacity-30 drop-shadow-[0_0_60px_rgba(20,184,166,0.8)]"
-            unoptimized
+            unoptimized={!canOptimizeImage(middEllipseImg)}
           />
         </div>
       </div>
@@ -123,7 +124,7 @@ export default function UiUxTiltSection({
             alt="UI/UX"
             fill
             className="object-contain"
-            unoptimized
+            unoptimized={!canOptimizeImage(uiUxTilteImg)}
           />
         </div>
       </div>

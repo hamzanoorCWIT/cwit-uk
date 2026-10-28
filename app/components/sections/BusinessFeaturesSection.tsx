@@ -5,6 +5,7 @@ import { useGSAP } from "@/app/hooks/useGSAP";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image, { StaticImageData } from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import CallToActionButton from "../ui/CallToActionButton";
 import { normalizeDescriptionHtml } from "@/app/lib/cms-description-html";
 import { SECTION_HEADING_CLASS } from "./section-heading";
@@ -266,7 +267,7 @@ export default function BusinessFeaturesSection({
                   fill
                   className="object-contain"
                   priority
-                  unoptimized
+                  unoptimized={!canOptimizeImage(imageSrc)}
                 />
               </div>
             </div>

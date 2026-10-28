@@ -1,6 +1,7 @@
 "use client";
 
 import Image, { StaticImageData } from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import { useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useGSAP } from "@/app/hooks/useGSAP";
@@ -149,7 +150,7 @@ export default function StudioServiceCards({
                   fill
                   className="object-cover z-0"
                   sizes="100vw"
-                  unoptimized={typeof card.backgroundImage === "string"}
+                  unoptimized={!canOptimizeImage(card.backgroundImage)}
                 />
               ) : null}
               {card.overlayImage ? (
@@ -166,7 +167,7 @@ export default function StudioServiceCards({
                     fill
                     className="object-contain object-left-top max-lg:!object-cover max-lg:!object-center"
                     sizes="100vw"
-                    unoptimized={typeof card.overlayImage === "string"}
+                    unoptimized={!canOptimizeImage(card.overlayImage)}
                   />
                 </div>
               ) : null}
@@ -255,7 +256,7 @@ export default function StudioServiceCards({
                               : "object-right-bottom"
                           }`}
                           sizes="(max-width: 1024px) 100vw, 50vw"
-                          unoptimized={typeof card.image === "string"}
+                          unoptimized={!canOptimizeImage(card.image)}
                         />
                       </div>
                     </div>
@@ -267,7 +268,7 @@ export default function StudioServiceCards({
                         fill
                         className="object-contain object-center p-6 lg:p-10"
                         sizes="(max-width: 1024px) 100vw, 50vw"
-                        unoptimized={typeof card.image === "string"}
+                        unoptimized={!canOptimizeImage(card.image)}
                       />
                     </div>
                   )

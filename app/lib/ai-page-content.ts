@@ -1,5 +1,6 @@
 import defaults from "./ai-page-defaults.json";
-import { AI_PAGE_QUERY } from "./ai-page-query";
+import optimizedImages from "./ai-image-map.json";
+import { AI_PAGE_QUERY, AI_STONE_REVEAL_QUERY } from "./ai-page-query";
 import { fetchWordPressGraphQL, getWordPressGraphqlEndpoint } from "./wordpress-graphql";
 
 export type AiPageContent = typeof defaults;
@@ -70,7 +71,8 @@ function normalize(fallback: unknown, value: unknown): unknown {
   if (typeof fallback === "string" && /^(\/|https?:|tel:)/.test(fallback)) {
     if (!/^(\/(?!\/)|https?:\/\/|tel:|mailto:|#)/i.test(text) || /[\u0000-\u0020\\]/.test(text)) return fallback;
   }
-  return text;
+  // ACF may still contain the original local artwork URLs.
+  return (optimizedImages as Record<string, string>)[text] ?? text;
 }
 
 function pair(source: Record<string, unknown>, uploadKey: string, urlKey: string) {
@@ -114,6 +116,7 @@ function nestedFromAcf(value: unknown): unknown {
     },
     labSlides: source.labSlides,
     stoneRevealHeadline: source.stoneRevealHeadline,
+    stoneRevealCards: source.stoneRevealCards,
     caseStudies: Array.isArray(source.caseStudies)
       ? source.caseStudies.map((item) => {
           const row = record(item);
@@ -175,6 +178,27 @@ export function normalizeAiPageContent(value: unknown): AiPageContent {
 
 export async function fetchAiPageContent(): Promise<AiPageContent> {
   if (!getWordPressGraphqlEndpoint()) return defaults;
+  const [page, cards] = await Promise.all([fetchPageContent(), fetchStoneRevealCards()]);
+  return cards === undefined ? page : normalizeAiPageContent({ ...page, stoneRevealCards: cards });
+}
+
+async function fetchStoneRevealCards(): Promise<unknown> {
+  try {
+    const result = await fetchWordPressGraphQL<{
+      page?: { aiAndThingsPage?: { stoneRevealCards?: unknown } | null } | null;
+    }>(AI_STONE_REVEAL_QUERY, { id: AI_PAGE_ID });
+    if (result.errors?.length) {
+      console.error("[ai-and-things] Stone Reveal query failed:", result.errors);
+      return undefined;
+    }
+    return result.data?.page?.aiAndThingsPage?.stoneRevealCards;
+  } catch (error) {
+    console.error("[ai-and-things] Failed to fetch Stone Reveal cards:", error);
+    return undefined;
+  }
+}
+
+async function fetchPageContent(): Promise<AiPageContent> {
   try {
     const result = await fetchWordPressGraphQL<{
       page?: { aiAndThingsPage?: unknown } | null;

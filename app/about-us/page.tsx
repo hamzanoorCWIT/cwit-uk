@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 
 import DigitalExperienceBanner from "@/app/components/sections/DigitalExperienceBanner";
 import bannerStyles from "@/app/components/sections/digital-experience-banner-tuned.module.css";
@@ -214,7 +215,7 @@ export default async function AboutUsPage() {
                       width={280}
                       height={140}
                       loading="eager"
-                      unoptimized
+                      unoptimized={!canOptimizeImage(logo.src)}
                     />
                   </div>
                 ))}

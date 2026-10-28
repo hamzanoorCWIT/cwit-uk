@@ -1,8 +1,6 @@
-/**
- * Server-side WordPress WPGraphQL fetcher.
- * Prefers WORDPRESS_GRAPHQL_URL (server-only); falls back to NEXT_PUBLIC_WP_GRAPHQL_URL.
- */
+import { cache } from "react";
 
+/** Server-side WordPress WPGraphQL endpoint. */
 export function getWordPressGraphqlEndpoint(): string {
   return (
     process.env.WORDPRESS_GRAPHQL_URL?.trim() ||
@@ -17,22 +15,27 @@ export type GraphQLResponse<T> = {
 
 export const WORDPRESS_REVALIDATE_SECONDS = 3600;
 
-export async function fetchWordPressGraphQL<T>(
-  query: string,
-  variables?: Record<string, unknown>
-): Promise<GraphQLResponse<T>> {
-  const endpoint = getWordPressGraphqlEndpoint();
-
+// React cache only deduplicates within a server render. The existing one-hour
+// fetch cache and its content freshness behavior remain unchanged.
+const fetchGraphQLResponse = cache(async (endpoint: string, body: string): Promise<GraphQLResponse<unknown>> => {
   const res = await fetch(endpoint, {
     method: "POST",
     next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query, variables }),
+    body,
   });
-
   if (!res.ok) {
     throw new Error(`GraphQL request failed with status ${res.status}`);
   }
+  return res.json();
+});
 
-  return (await res.json()) as GraphQLResponse<T>;
+export async function fetchWordPressGraphQL<T>(
+  query: string,
+  variables?: Record<string, unknown>
+): Promise<GraphQLResponse<T>> {
+  return fetchGraphQLResponse(
+    getWordPressGraphqlEndpoint(),
+    JSON.stringify({ query, variables }),
+  ) as Promise<GraphQLResponse<T>>;
 }

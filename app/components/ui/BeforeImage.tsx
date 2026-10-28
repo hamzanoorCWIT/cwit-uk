@@ -1,6 +1,7 @@
 "use client";
 
 import Image, { StaticImageData } from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 
 interface BeforeImageProps {
   image: string | StaticImageData;
@@ -22,7 +23,8 @@ export default function BeforeImage({
         alt={alt}
         fill
         className={`object-cover object-left ${imageClassName}`}
-        unoptimized
+        unoptimized={!canOptimizeImage(image)}
+        sizes="100vw"
       />
 
       <div

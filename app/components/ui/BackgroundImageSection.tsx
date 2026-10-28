@@ -1,4 +1,5 @@
 import Image, { StaticImageData } from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 
 interface BackgroundImageSectionProps {
   backgroundImage: string | StaticImageData;
@@ -32,7 +33,7 @@ export default function BackgroundImageSection({
             fill
             className={imageClassName || "object-cover"}
             priority
-            unoptimized
+            unoptimized={!canOptimizeImage(backgroundImage)}
             sizes="100vw"
           />
         ) : (
@@ -41,7 +42,7 @@ export default function BackgroundImageSection({
             alt={alt}
             className={`${imageClassName}`}
             priority
-            unoptimized
+            unoptimized={!canOptimizeImage(backgroundImage)}
           />
         )}
       </div>

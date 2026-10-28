@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import { notFound } from "next/navigation";
 import DigitalExperienceBanner from "@/app/components/sections/DigitalExperienceBanner";
 import Accordion from "@/app/components/sections/Accordion";
@@ -197,7 +198,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
               fill
               priority
               sizes="(max-width: 768px) 100vw, 95vw"
-              unoptimized
+              unoptimized={!canOptimizeImage(post.heroImage)}
             />
           </div>
         </section>
@@ -244,7 +245,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
                           className={styles.inlineImage}
                           fill
                           sizes="(max-width: 1180px) 100vw, 1150px"
-                          unoptimized
+                          unoptimized={!canOptimizeImage(section.image)}
                         />
                       </figure>
                     ) : null}
@@ -273,7 +274,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
                           className={styles.relatedImage}
                           fill
                           sizes="(max-width: 820px) 100vw, (max-width: 1180px) 33vw, 452px"
-                          unoptimized
+                          unoptimized={!canOptimizeImage(blog.image)}
                         />
                       ) : null}
                     </div>

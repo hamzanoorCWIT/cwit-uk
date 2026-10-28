@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import { splitCmsTextToParagraphs } from "@/app/lib/split-cms-text-to-paragraphs";
 import TextSection from "../ui/TextSection";
 
@@ -36,7 +37,7 @@ export default function Stay({
               width={1484}
               height={846}
               className="object-cover w-full h-auto"
-              unoptimized
+              unoptimized={!canOptimizeImage(cmsImage)}
             />
           </div>
           <div className="relative w-full md:hidden mb-8">
@@ -46,7 +47,7 @@ export default function Stay({
               width={1484}
               height={846}
               className="object-cover w-full h-full"
-              unoptimized
+              unoptimized={!canOptimizeImage(cmsImage)}
             />
           </div>
         </>

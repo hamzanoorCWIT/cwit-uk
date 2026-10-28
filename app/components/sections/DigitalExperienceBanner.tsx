@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import { useRef, useEffect, ReactNode } from "react";
 import { normalizeDescriptionHtml } from "@/app/lib/cms-description-html";
 import gsap from "gsap";
@@ -635,7 +636,7 @@ export default function DigitalExperienceBanner({
               fill
               className="object-contain object-left-bottom"
               priority
-              unoptimized
+              unoptimized={!canOptimizeImage(backgroundImage.src)}
               sizes="100vw"
             />
           </div>
@@ -650,7 +651,7 @@ export default function DigitalExperienceBanner({
               fill
               className="object-cover object-center"
               priority
-              unoptimized
+              unoptimized={!canOptimizeImage(backgroundImage.src)}
               sizes="100vw"
             />
           </div>
@@ -678,7 +679,7 @@ export default function DigitalExperienceBanner({
               height={2200}
               className="object-contain"
               priority
-              unoptimized
+              unoptimized={!canOptimizeImage(backgroundImage.src)}
               style={{
                 width: '100%',
                 height: '100%',
@@ -697,7 +698,7 @@ export default function DigitalExperienceBanner({
               fill
               className="object-cover object-center"
               priority
-              unoptimized
+              unoptimized={!canOptimizeImage(backgroundImage.src)}
               sizes="100vw"
             />
           </div>

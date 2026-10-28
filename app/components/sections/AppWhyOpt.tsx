@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CallToActionButton from "../ui/CallToActionButton";
 import Image from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import { StaticImageData } from "next/image";
 import { SECTION_HEADING_CLASS } from "./section-heading";
 
@@ -266,7 +267,7 @@ export default function AppWhyOpt({
             fill
             className={`object-contain ${backgroundImageClassName}`}
             priority
-            unoptimized
+            unoptimized={!canOptimizeImage(backgroundImage)}
           />
           {/* Optional Overlay */}
           {backgroundOverlay && (

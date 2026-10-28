@@ -2,6 +2,7 @@
 
 import CallToActionButton from "@/app/components/ui/CallToActionButton";
 import Image, { StaticImageData } from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import { useRouter } from "next/navigation";
 import { normalizeDescriptionHtml } from "@/app/lib/cms-description-html";
 
@@ -105,7 +106,7 @@ export default function ServiceDetailSection({
             alt={graphicAlt}
             fill
             className="!object-contain sm:!object-contain md:!object-contain lg:!object-contain xl:!object-cover 2xl:!object-cover w-full h-full rounded-lg"
-            unoptimized={typeof graphicImage === "string"}
+            unoptimized={!canOptimizeImage(graphicImage)}
           />
         ) : null}
       </div>

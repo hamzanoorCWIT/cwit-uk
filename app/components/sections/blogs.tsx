@@ -175,6 +175,7 @@
 "use client";
 
 import Image from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import Link from "next/link";
 import { useRef, useEffect } from "react";
 import gsap from "gsap";
@@ -512,7 +513,7 @@ export default function Blogs({
               alt={blog.title}
               fill
               className="object-cover"
-              unoptimized={typeof item.image === "string"}
+              unoptimized={!canOptimizeImage(item.image)}
             />
           ) : null}
         </div>

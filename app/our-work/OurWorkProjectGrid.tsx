@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import Link from "next/link";
 import { forwardRef } from "react";
 import type { OurWorkPageItem } from "@/app/our-work/our-work-types";
@@ -79,7 +80,7 @@ const OurWorkProjectGrid = forwardRef<HTMLElement, OurWorkProjectGridProps>(func
                       className="object-cover"
                       sizes="(max-width: 760px) calc(100vw - 32px), 47vw"
                       priority={index < 2}
-                      unoptimized={typeof item.image === "string"}
+                      unoptimized={!canOptimizeImage(imageSrc)}
                     />
                   ) : (
                     <span className={styles.imagePlaceholder} aria-hidden />

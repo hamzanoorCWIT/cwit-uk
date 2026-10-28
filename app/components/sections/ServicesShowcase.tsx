@@ -1,6 +1,7 @@
 "use client";
 
 import Image, { StaticImageData } from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, ReactNode } from "react";
@@ -111,7 +112,7 @@ function ExpandArrow() {
         width={32}
         height={32}
         className="h-9 w-9 object-contain"
-        unoptimized
+        unoptimized={!canOptimizeImage("/imgs/full-screen.png")}
       />
     </span>
   );
@@ -139,7 +140,7 @@ function ShowcaseCardItem({
           fill
           className="object-cover z-0 rounded-[20px]"
           sizes="(max-width: 1024px) 100vw, 566px"
-          unoptimized={typeof card.backgroundImage === "string"}
+          unoptimized={!canOptimizeImage(card.backgroundImage)}
         />
       ) : null}
       {card.image ? (
@@ -166,7 +167,7 @@ function ShowcaseCardItem({
               IMAGE_OBJECT_POSITION[card.imagePosition ?? "bottom"]
             }`}
             sizes="(max-width: 1024px) 100vw, 626px"
-            unoptimized={typeof card.image === "string"}
+            unoptimized={!canOptimizeImage(card.image)}
           />
         </div>
       ) : null}
