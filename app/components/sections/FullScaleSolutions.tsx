@@ -1,6 +1,7 @@
 "use client";
 
 import Image, { StaticImageData } from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import { useRef, ReactNode } from "react";
 import { useGSAP } from "@/app/hooks/useGSAP";
 import gsap from "gsap";
@@ -121,7 +122,7 @@ export default function FullScaleSolutions({
                     width={18}
                     height={18}
                     className="h-[18px] w-[18px] object-contain"
-                    unoptimized={typeof item.icon === "string"}
+                    unoptimized={!canOptimizeImage(item.icon)}
                   />
                 ) : null}
                 {item.text}

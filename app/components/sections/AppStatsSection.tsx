@@ -5,6 +5,7 @@ import { useGSAP } from "@/app/hooks/useGSAP";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import middEllipseImg from "@/app/assets/imgs/midd_ellipse_360.png";
 
 if (typeof window !== "undefined") {
@@ -189,7 +190,8 @@ export default function AppStatsSection({
                 alt="Background"
                 fill
                 className="object-contain opacity-30 drop-shadow-[0_0_60px_rgba(20,184,166,0.8)]"
-                unoptimized
+                unoptimized={!canOptimizeImage(middEllipseImg)}
+                sizes="(max-width: 500px) 100vw, 500px"
               />
             </div>
           </div>

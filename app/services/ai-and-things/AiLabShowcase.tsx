@@ -151,7 +151,7 @@ export default function AiLabShowcase({ slides }: { slides: LabSlide[] }) {
               <div className={styles.labStage}>
                 <div className={styles.labPanel} aria-hidden="true">
                   {slide.images.map((src) => (
-                    <img src={src} alt="" key={src} decoding="async" />
+                    <img loading="lazy" src={src} alt="" key={src} decoding="async" />
                   ))}
                 </div>
               </div>

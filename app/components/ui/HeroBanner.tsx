@@ -5,6 +5,7 @@ import { useGSAP } from "@/app/hooks/useGSAP";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image, { StaticImageData } from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import CallToActionButton from "./CallToActionButton";
 import { normalizeDescriptionHtml } from "@/app/lib/cms-description-html";
 
@@ -275,7 +276,7 @@ export default function HeroBanner({
             fill
             className={`w-full h-full ${backgroundImageClassName || "object-cover"}`}
             priority
-            unoptimized
+            unoptimized={!canOptimizeImage(backgroundImage)}
           />
           {/* Solid Overlay (optional) */}
           {!gradientOverlay && showOverlay && (

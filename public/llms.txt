@@ -1,0 +1,63 @@
+# CWIT
+
+> CWIT (Clear Wave Information Technology) is a digital studio that designs and builds websites, products, brands, and AI-powered systems for businesses. It brings strategy, design, engineering, and growth into one practice so companies can launch clearer experiences, automate work, and make better decisions.
+
+CWIT creates digital experiences, products, and systems that move businesses forward. Its work includes websites, web and mobile apps, branding, marketing platforms, ecommerce, and practical AI for everyday business.
+
+Important context:
+- CWIT is a digital studio, not a software-as-a-service product company.
+- Core offerings include digital experience, application development, growth and branding, and AI automation.
+- Industry work covers real estate, healthcare, education, retail, banking, energy, FMCG, and technology.
+- Primary location: Dubai, UAE (Trade Center Area, Sheikh Zayed Road).
+- Primary language: English.
+- Last reviewed against the live site navigation: 2026-09-22.
+
+## Core
+
+- [CWIT homepage](https://cwit.ae/): Overview of CWIT, featured work, studios, and how to start a project.
+- [About Us](https://cwit.ae/about-us/): Who CWIT is and how the studio builds digital experiences, products, and systems.
+- [Services](https://cwit.ae/services/): Studios and capabilities across design, development, branding, and AI.
+- [Work](https://cwit.ae/portfolio/): Selected projects and case studies.
+- [Contact](https://cwit.ae/contact-us/): Project inquiries and studio contact details.
+
+## Studios
+
+- [Digital Experience Studio](https://cwit.ae/services/digital-experience-studio/): Websites, digital platforms, and experience design.
+- [Application Development Studio](https://cwit.ae/services/application-development-studio/): Web apps, mobile apps, and custom product engineering.
+- [Growth & Branding Studio](https://cwit.ae/services/growth-branding-studio/): Brand systems, campaigns, and growth-focused digital work.
+- [AI & Things](https://cwit.ae/services/ai-and-things/): Practical AI, automation, and intelligent systems for business workflows.
+
+## Capabilities
+
+- [Mobile App Development](https://cwit.ae/mobile-app/): Native and cross-platform mobile products.
+- [Web App Development](https://cwit.ae/web-app/): Custom web applications and product platforms.
+- [Website Design & Development](https://cwit.ae/digital-solutions/): End-to-end websites and digital systems.
+- [UI/UX Design](https://cwit.ae/ui-ux-app/): Research, interface design, and design systems.
+- [Logo & Branding](https://cwit.ae/logo-app/): Brand identity, logos, and visual systems.
+- [SEO](https://cwit.ae/seo-app/): Search-focused content, structure, and growth.
+- [Marketing](https://cwit.ae/marketing-app/): Marketing sites, campaigns, and conversion experiences.
+- [Ecommerce](https://cwit.ae/ecommerce-app/): Online stores, checkout, and commerce platforms.
+- [WordPress](https://cwit.ae/wordpress/): WordPress sites and content platforms.
+- [React](https://cwit.ae/react/): React-based web products and interfaces.
+- [Flutter](https://cwit.ae/flutter-app/): Cross-platform Flutter applications.
+- [Salesforce](https://cwit.ae/salesforce/): Salesforce-connected digital experiences.
+- [Security](https://cwit.ae/security-app/): Security-focused product and platform work.
+
+## Industries
+
+- [Real Estate](https://cwit.ae/real-estate/): Property platforms, listing experiences, and lead systems.
+- [Healthcare](https://cwit.ae/healthcare/): Patient experience, portals, and care workflows.
+- [Education](https://cwit.ae/education/): Learning and education digital platforms.
+- [Retail & Ecommerce](https://cwit.ae/retail-ecommerce/): Storefronts, omnichannel journeys, and conversion systems.
+- [Banking](https://cwit.ae/banking/): Financial UX, portals, and trusted digital journeys.
+- [Energy](https://cwit.ae/energy/): Digital systems for energy and related businesses.
+- [FMCG](https://cwit.ae/fmcg/): Brand and commerce experiences for consumer goods.
+- [Technology](https://cwit.ae/technology/): Product and platform work for technology companies.
+
+## Company, Legal, and Support
+
+- [Blogs](https://cwit.ae/blogs/): Articles and studio writing.
+- [Privacy Policy](https://cwit.ae/privacy-policy/): How CWIT handles personal information.
+- [Terms & Conditions](https://cwit.ae/terms-and-conditions/): Website and engagement terms.
+- [LinkedIn](https://www.linkedin.com/company/cwit-ae): CWIT company profile.
+- [Facebook](https://www.facebook.com/profile.php?id=61590004571595): CWIT social presence.

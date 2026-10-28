@@ -1,5 +1,6 @@
 import CallToActionButton from "@/app/components/ui/CallToActionButton";
 import Image from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import headingStyles from "./FigmaHomeSectionTitle.module.css";
 import styles from "./FigmaHomeGetStarted.module.css";
 
@@ -33,7 +34,7 @@ export default function FigmaHomeGetStarted() {
               fill
               className={styles.image}
               sizes="(max-width: 1024px) 100vw, (max-width: 1440px) 42vw, 697px"
-              unoptimized
+              unoptimized={!canOptimizeImage("/figma-home/get-started.png")}
             />
           </div>
         </div>

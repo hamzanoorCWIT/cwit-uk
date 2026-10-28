@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import CallToActionButton from "../ui/CallToActionButton";
 import phoneIcon from "@/app/assets/imgs/phone.png";
 import { useRef, useEffect } from "react";
@@ -51,11 +52,6 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
     !!(footerCtaHeading || footerCtaParagraph || (footerCtaButtonText && footerCtaButtonLink));
 
   function renderSocialIcon(iconSrc: string, iconAlt: string) {
-    const unoptimized =
-      iconSrc.startsWith("http") ||
-      iconSrc.startsWith("/wp-content") ||
-      /\.svg(\?|$)/i.test(iconSrc);
-
     return (
       <Image
         src={iconSrc}
@@ -63,7 +59,7 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
         width={17}
         height={15}
         className="footer-social-icon-img"
-        unoptimized={unoptimized}
+        unoptimized={!canOptimizeImage(iconSrc)}
       />
     );
   }
@@ -236,9 +232,7 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
               className="object-cover"
               sizes="100vw"
               priority
-              unoptimized={
-                footerBgSrc.startsWith("http") || /\.svg(\?|$)/i.test(footerBgSrc)
-              }
+              unoptimized={!canOptimizeImage(footerBgSrc)}
             />
           </div>
         ) : null}
@@ -387,7 +381,8 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
               {(copyrightLineOne ||
                 copyrightLineTwo ||
                 (privacyLabel && privacyLink) ||
-                (termsLabel && termsLink)) ? (
+                (termsLabel && termsLink) ||
+                true) ? (
                 <div className="footer-column footer-column-copyright flex flex-col justify-start md:justify-start lg:justify-center items-start md:items-start lg:items-end footer-copyright mt-4 sm:mt-0">
                   <ul className="space-y-2 sm:space-y-2.5 md:space-y-3 lg:space-y-3.5 xl:space-y-4 font-graphik-light-weight-300">
                     {copyrightLineOne ? (
@@ -414,6 +409,16 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
                         </a>
                       </li>
                     ) : null}
+                    <li>
+                      <a
+                        href="/llms.txt"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-white hover:text-[#0DFCC1] transition-colors footer-link"
+                      >
+                        llms.txt
+                      </a>
+                    </li>
                   </ul>
                 </div>
               ) : null}

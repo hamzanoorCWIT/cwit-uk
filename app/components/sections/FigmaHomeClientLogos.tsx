@@ -38,9 +38,9 @@ function ClientLogoSet({
             src={logo.src}
             alt={hidden ? "" : logo.alt}
             draggable={false}
-            loading="eager"
+            loading="lazy"
             decoding="async"
-            fetchPriority="high"
+            fetchPriority="low"
           />
         </div>
       ))}

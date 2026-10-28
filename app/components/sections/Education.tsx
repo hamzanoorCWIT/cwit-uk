@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import vectorBg from "@/app/assets/imgs/Mask group (1).png";
 import { getProjectInfoRowsForEducation } from "@/app/lib/our-work-api";
 import { normalizeDescriptionHtml } from "@/app/lib/cms-description-html";
@@ -68,7 +69,7 @@ export default function Education({
             width={1364}
             height={1562}
             className="absolute top-[250px] md:top-[-250px] left-0 hidden md:block"
-            unoptimized={!!backgroundImageSrc}
+            unoptimized={!canOptimizeImage(bgSrc)}
           />
           <Image
             src={bgSrc}
@@ -76,7 +77,7 @@ export default function Education({
             width={1364}
             height={1562}
             className="absolute top-0 left-0 md:hidden w-full h-[500px] object-cover"
-            unoptimized={!!backgroundImageSrc}
+            unoptimized={!canOptimizeImage(bgSrc)}
           />
         </>
       ) : null}

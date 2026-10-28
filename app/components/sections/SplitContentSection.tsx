@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CallToActionButton from "../ui/CallToActionButton";
 import Image, { StaticImageData } from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import { normalizeDescriptionHtml } from "@/app/lib/cms-description-html";
 
 if (typeof window !== "undefined") {
@@ -218,7 +219,7 @@ export default function SplitContentSection({
                   fill
                   className="object-cover object-left rounded-[15px] sm:rounded-l-[18px] md:rounded-l-[22px] lg:rounded-l-[25px] xl:rounded-l-[28px] 2xl:rounded-l-[30px] min-[1440px]:rounded-l-[32px] min-[1920px]:rounded-l-[35px] min-[2560px]:rounded-l-[40px]"
                   priority
-                  unoptimized
+                  unoptimized={!canOptimizeImage(image)}
                 />
               </div>
             </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { HomeOurWorkItem, HomeOurWorkProps } from "@/app/lib/home-normalize";
@@ -267,7 +268,7 @@ export default function FigmaHomeOurWork({
                       fill
                       className={styles.image}
                       sizes="(max-width: 767px) 88vw, (max-width: 1279px) 72vw, 58vw"
-                      unoptimized
+                      unoptimized={!canOptimizeImage(item.image)}
                       onLoad={updateTrackOffset}
                     />
                   ) : (

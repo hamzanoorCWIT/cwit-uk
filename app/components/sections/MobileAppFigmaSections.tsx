@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import Image, { type ImageProps, type StaticImageData } from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@/app/hooks/useGSAP";
@@ -637,7 +638,7 @@ export default function AppFigmaSections({
               {/* Inner wrapper gets the GSAP parallax so it doesn't clobber the Tailwind centering transform above. */}
               <div className="mobile-app-figma-logo-parallax relative h-full w-full">
                 {logoImage ? (
-                  <Image src={logoImage} alt="" fill className="object-contain" unoptimized />
+                  <Image src={logoImage} alt="" fill className="object-contain" unoptimized={!canOptimizeImage(logoImage)} />
                 ) : null}
               </div>
             </div>
@@ -717,7 +718,7 @@ export default function AppFigmaSections({
                       width={280}
                       height={140}
                       loading="eager"
-                      unoptimized
+                      unoptimized={!canOptimizeImage(logo.src)}
                     />
                   </div>
                 ))}
@@ -1130,7 +1131,7 @@ function TechnologyCard({ tech }: { tech: AppFigmaTechnologyCard }) {
               alt=""
               fill
               className="object-contain"
-              unoptimized
+              unoptimized={!canOptimizeImage(tech.icon)}
             />
           </div>
         ) : null}

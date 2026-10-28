@@ -2,6 +2,7 @@
 
 import { useRef, useEffect, useState, type CSSProperties } from "react";
 import Image, { type StaticImageData } from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { normalizeDescriptionHtml } from "@/app/lib/cms-description-html";
@@ -305,7 +306,8 @@ export default function HorizontalScrollSlider({
               alt={card.title}
               fill
               className="object-cover"
-              unoptimized
+              unoptimized={!canOptimizeImage(card.image)}
+              sizes="(max-width: 767px) 236px, 436px"
             />
             {imageOverlay ? (
               <div

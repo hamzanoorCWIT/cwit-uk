@@ -222,7 +222,7 @@ export default function AiCurvedGallery({ images }: { images: string[] }) {
                   key={`${src}-${groupIndex}-${index}`}
                 >
                   <div className={styles.curveCard} data-curve-card>
-                    <img src={src} alt="" decoding="async" />
+                    <img loading="lazy" src={src} alt="" decoding="async" />
                   </div>
                 </div>
               ))}

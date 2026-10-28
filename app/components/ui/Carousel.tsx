@@ -2,6 +2,7 @@
 
 import { useRef, useEffect, type CSSProperties } from "react";
 import Image, { type StaticImageData } from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import gsap from "gsap";
 import { normalizeDescriptionHtml } from "@/app/lib/cms-description-html";
 import { tooltipFromHtml } from "@/app/lib/tooltip-from-html";
@@ -210,7 +211,8 @@ export default function Carousel({
               alt={card.title}
               fill
               className="object-cover"
-              unoptimized
+              unoptimized={!canOptimizeImage(card.image)}
+              sizes="(max-width: 767px) 236px, 436px"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/10 to-black/80" />
             {/* Top text section */}

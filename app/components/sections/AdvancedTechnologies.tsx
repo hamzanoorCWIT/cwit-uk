@@ -5,6 +5,7 @@ import { useGSAP } from "@/app/hooks/useGSAP";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image, { StaticImageData } from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import { normalizeDescriptionHtml } from "@/app/lib/cms-description-html";
 import { SECTION_HEADING_CLASS } from "./section-heading";
 
@@ -167,7 +168,7 @@ export default function TechnologiesSection({
                         width={40}
                         height={40}
                         className="w-auto h-auto"
-                        unoptimized
+                        unoptimized={!canOptimizeImage(tech.icon as StaticImageData)}
                       />
                     ) : typeof tech.icon === 'string' ? (
                       <Image
@@ -176,7 +177,7 @@ export default function TechnologiesSection({
                         width={40}
                         height={40}
                         className="w-auto h-auto"
-                        unoptimized
+                        unoptimized={!canOptimizeImage(tech.icon)}
                       />
                     ) : (
                       tech.icon
@@ -241,7 +242,7 @@ export default function TechnologiesSection({
                             width={40}
                             height={40}
                             className="w-auto h-auto"
-                            unoptimized
+                            unoptimized={!canOptimizeImage(tech.icon as StaticImageData)}
                           />
                         ) : typeof tech.icon === 'string' ? (
                           <Image
@@ -250,7 +251,7 @@ export default function TechnologiesSection({
                             width={40}
                             height={40}
                             className="w-auto h-auto"
-                            unoptimized
+                            unoptimized={!canOptimizeImage(tech.icon)}
                           />
                         ) : (
                           tech.icon

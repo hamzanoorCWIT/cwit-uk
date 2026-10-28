@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import WorkDetails2HeroMedia from "./work-details-2/WorkDetails2HeroMedia";
 import WorkDetails2MediaSection from "./work-details-2/WorkDetails2MediaSection";
 import WorkDetails2ContactForm from "./work-details-2/WorkDetails2ContactForm";
@@ -65,7 +66,7 @@ export default function WorkDetails2View({ data, contactForm }: WorkDetails2View
                     width={400}
                     height={80}
                     className={styles.brandLogo}
-                    unoptimized
+                    unoptimized={!canOptimizeImage(brandLogoUrl)}
                   />
                 </div>
               ) : null}

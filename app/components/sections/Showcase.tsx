@@ -2,6 +2,7 @@
 
 import { useGSAP } from "@/app/hooks/useGSAP";
 import Image from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef } from "react";
@@ -125,7 +126,7 @@ export default function Showcase({
             alt=""
             fill
             className="object-contain"
-            unoptimized
+            unoptimized={!canOptimizeImage(displayLogoImage)}
           />
         </div>
       ) : null}
@@ -175,7 +176,7 @@ export default function Showcase({
                 alt=""
                 fill
                 className={styles.figmaCardsLogoImage}
-                unoptimized
+                unoptimized={!canOptimizeImage(displayLogoImage)}
               />
             </div>
           ) : null}

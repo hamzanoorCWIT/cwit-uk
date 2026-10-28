@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import Image from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 
 interface OurClientsProps {
   logoSrc?: string;
@@ -85,7 +86,7 @@ export default function OurClients({
               width={1464}
               height={234}
               className="w-full h-auto object-contain"
-              unoptimized
+              unoptimized={!canOptimizeImage(trimmed)}
               onLoad={setIndex === 0 ? handleImageLoad : undefined}
             />
           </div>

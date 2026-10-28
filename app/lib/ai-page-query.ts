@@ -1,4 +1,6 @@
-// Kept in sync with wordpress/json/acf-export-2026-09-17.json.
+// Main content and Stone Reveal cards belong to the AI & Things Page group.
+// Query cards separately so a missing card field during the ACF migration
+// does not prevent the rest of the page's CMS content from loading.
 const MEDIA = `node { sourceUrl mediaItemUrl }`;
 const VIDEO = `node { mediaItemUrl sourceUrl link }`;
 
@@ -92,6 +94,14 @@ export const AI_PAGE_QUERY = `query GetAiAndThingsPage($id: ID!) {
       termsUrl
       footerMark { ${MEDIA} }
       footerMarkUrl
+    }
+  }
+}`;
+
+export const AI_STONE_REVEAL_QUERY = `query GetAiStoneReveal($id: ID!) {
+  page(id: $id, idType: DATABASE_ID) {
+    aiAndThingsPage {
+      stoneRevealCards { title body }
     }
   }
 }`;

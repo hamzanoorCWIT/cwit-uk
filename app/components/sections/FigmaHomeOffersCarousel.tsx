@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -127,7 +128,7 @@ export default function FigmaHomeOffersCarousel({ columns }: FigmaHomeOffersCaro
                         width={32}
                         height={32}
                         className={styles.offerExpandIcon}
-                        unoptimized
+                        unoptimized={!canOptimizeImage("/imgs/full-screen.png")}
                         draggable={false}
                       />
                     </span>

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { canOptimizeImage } from "@/app/lib/image-optimization";
 import { useEffect, useRef } from "react";
 import styles from "./work-details-2.module.css";
 
@@ -127,7 +128,7 @@ export default function WorkDetails2MediaSection({
             height={1080}
             priority={priority}
             sizes="100vw"
-            unoptimized
+            unoptimized={!canOptimizeImage(desktopImage)}
           />
         </div>
       ) : useDesktopVideo ? (
@@ -152,7 +153,7 @@ export default function WorkDetails2MediaSection({
             height={1080}
             priority={priority}
             sizes="100vw"
-            unoptimized
+            unoptimized={!canOptimizeImage(mobileImage)}
           />
         </div>
       ) : useMobileVideo ? (
