@@ -115,19 +115,22 @@
     {
       "tag": "Corporate Website",
       "title": "Safilo Group – Corporate Digital Platform",
-      "image": "/figma-assets/ai-things/portfolio-safilo.webp",
+      "image": "",
+      "url": "",
       "showRecycleLogo": "no"
     },
     {
       "tag": "Corporate Website",
       "title": "Hass — Modern Brand Identity",
-      "image": "/figma-assets/ai-things/portfolio-hass.webp",
+      "image": "",
+      "url": "",
       "showRecycleLogo": "no"
     },
     {
       "tag": "Corporate Website",
       "title": "Recycle for Future – Corporate Digital",
-      "image": "/figma-assets/ai-things/portfolio-recycle.webp",
+      "image": "",
+      "url": "",
       "showRecycleLogo": "yes"
     }
   ],
