@@ -156,12 +156,14 @@ export default function AiFigmaPage({ content }: { content: AiPageContent }) {
           </Link>
         </div>
         <div className={styles.casesGrid} data-reveal-stagger>
-          {caseStudies.map((item) => (
-            <article className={styles.caseCard} key={item.title}>
-              <div className={`${styles.caseImage} ${item.showRecycleLogo === "yes" ? styles.caseRecycle : ""}`}>
+          {caseStudies.map((item) => {
+            const Card = item.url ? "a" : "article";
+            return (
+            <Card className={styles.caseCard} key={item.title} href={item.url || undefined} target={item.url ? "_blank" : undefined} rel={item.url ? "noopener noreferrer" : undefined}>
+              <div className={`${styles.caseImage} ${item.image && item.showRecycleLogo === "yes" ? styles.caseRecycle : ""}`}>
                 <span className={styles.caseTag}>{item.tag}</span>
-                <img loading="lazy" decoding="async" src={item.image} alt="" />
-                {item.showRecycleLogo === "yes" && (
+                {item.image && <img loading="lazy" decoding="async" src={item.image} alt="" />}
+                {item.image && item.showRecycleLogo === "yes" && (
                   <div className={styles.caseLogo} aria-hidden="true">
                     <img loading="lazy" decoding="async" src={asset.recycleMark} alt="" />
                     <img loading="lazy" decoding="async" src={asset.recycleWordmark} alt="" />
@@ -169,8 +171,9 @@ export default function AiFigmaPage({ content }: { content: AiPageContent }) {
                 )}
               </div>
               <div className={styles.caseCaption}><h3>{item.title}</h3></div>
-            </article>
-          ))}
+            </Card>
+            );
+          })}
         </div>
       </section>
 

@@ -121,7 +121,8 @@ function nestedFromAcf(value: unknown): unknown {
       ? source.caseStudies.map((item) => {
           const row = record(item);
           if (!row) return item;
-          return { ...row, image: pickMedia(row.url, row.image) };
+          // The URL field is a project link, not an image fallback.
+          return { ...row, image: mediaUrl(row.image) ?? "" };
         })
       : source.caseStudies,
     metrics: source.metrics,
@@ -173,7 +174,18 @@ function nestedFromAcf(value: unknown): unknown {
 }
 
 export function normalizeAiPageContent(value: unknown): AiPageContent {
-  return normalize(defaults, nestedFromAcf(value)) as AiPageContent;
+  const content = normalize(defaults, nestedFromAcf(value)) as AiPageContent;
+  // Empty image defaults must still enforce the media URL safety rules.
+  content.caseStudies = content.caseStudies.map((item) => ({
+    ...item,
+    url: /^(\/(?!\/)|https?:\/\/)/i.test(item.url) && !/[\u0000-\u0020\\]/.test(item.url)
+      ? item.url
+      : "",
+    image: /^(\/(?!\/)|https?:\/\/)/i.test(item.image) && !/[\u0000-\u0020\\]/.test(item.image)
+      ? item.image
+      : "",
+  }));
+  return content;
 }
 
 export async function fetchAiPageContent(): Promise<AiPageContent> {
