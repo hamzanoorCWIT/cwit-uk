@@ -409,16 +409,6 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
                         </a>
                       </li>
                     ) : null}
-                    <li>
-                      <a
-                        href="/llms.txt"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-white hover:text-[#0DFCC1] transition-colors footer-link"
-                      >
-                        llms.txt
-                      </a>
-                    </li>
                   </ul>
                 </div>
               ) : null}
