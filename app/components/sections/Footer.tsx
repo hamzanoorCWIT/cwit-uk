@@ -402,6 +402,11 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
                         </a>
                       </li>
                     ) : null}
+                    <li>
+                      <a href="/information-security-policy" className="text-white hover:text-[#0DFCC1] transition-colors footer-link">
+                        Information Security Policy
+                      </a>
+                    </li>
                     {termsLabel && termsLink ? (
                       <li>
                         <a href={termsLink} className="text-white hover:text-[#0DFCC1] transition-colors footer-link">
