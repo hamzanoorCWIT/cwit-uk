@@ -206,6 +206,7 @@ type SiteSettingsFields = {
   } | null> | null;
   footerCopyrightLineOne?: string | null;
   footerCopyrightLineTwo?: string | null;
+  footerAdditionalLinks?: Array<{ label?: string | null; link?: string | null } | null> | null;
   footerPrivacyLabel?: string | null;
   footerPrivacyLink?: string | null;
   footerTermsLabel?: string | null;
@@ -261,6 +262,7 @@ export type FooterSettings = {
   socialLinks?: FooterSocialLink[];
   copyrightLineOne?: string;
   copyrightLineTwo?: string;
+  additionalLinks?: MenuLinkItem[];
   privacyLabel?: string;
   privacyLink?: string;
   termsLabel?: string;
@@ -424,6 +426,33 @@ function extractHeaderFooterFields(
   return settings as SiteSettingsFields;
 }
 
+// Fetch separately so older WordPress schemas keep their existing header/footer.
+async function fetchFooterAdditionalLinks(): Promise<MenuLinkItem[]> {
+  const selection = 'footerAdditionalLinks { label link }';
+  const queries = [
+    `query GetFooterAdditionalLinks { headerFooterSettings { headerFooterFields { ${selection} } } }`,
+    `query GetFooterAdditionalLinksFlat { headerFooterSettings { ${selection} } }`,
+  ];
+  for (const query of queries) {
+    try {
+      const res = await fetch(getWordPressGraphqlEndpoint(), {
+        method: 'POST',
+        next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query }),
+      });
+      if (!res.ok) continue;
+      const json = (await res.json()) as SiteSettingsResponse;
+      if (json.errors?.length) continue;
+      const fields = extractHeaderFooterFields(json.data);
+      if (fields) return toLinkItems(fields.footerAdditionalLinks).filter(item => item.href);
+    } catch {
+      // Optional field group may not have been imported yet.
+    }
+  }
+  return [];
+}
+
 async function fetchFooterSocialLinks(): Promise<FooterSocialLink[]> {
   for (const query of [GET_FOOTER_SOCIAL_LINKS_NESTED, GET_FOOTER_SOCIAL_LINKS_FLAT]) {
     try {
@@ -537,12 +566,14 @@ function normalizeSettings(fields: SiteSettingsFields | null | undefined): SiteS
 export const fetchSiteSettings = cache(async (): Promise<SiteSettings> => {
   const empty = createEmptySiteSettings();
   const socialLinksPromise = fetchFooterSocialLinks();
+  const additionalLinksPromise = fetchFooterAdditionalLinks();
 
   const withSocialLinks = async (settings: SiteSettings): Promise<SiteSettings> => ({
     ...settings,
     footer: {
       ...settings.footer,
       socialLinks: await socialLinksPromise,
+      additionalLinks: await additionalLinksPromise,
     },
   });
 

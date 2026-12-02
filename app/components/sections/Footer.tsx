@@ -39,6 +39,7 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
   const copyrightLineTwo = settings?.copyrightLineTwo?.trim() ?? "";
   const privacyLabel = settings?.privacyLabel?.trim() ?? "";
   const privacyLink = settings?.privacyLink?.trim() ?? "";
+  const additionalLinks = settings?.additionalLinks ?? [];
   const termsLabel = settings?.termsLabel?.trim() ?? "";
   const termsLink = settings?.termsLink?.trim() ?? "";
 
@@ -382,7 +383,7 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
                 copyrightLineTwo ||
                 (privacyLabel && privacyLink) ||
                 (termsLabel && termsLink) ||
-                true) ? (
+                additionalLinks.length > 0) ? (
                 <div className="footer-column footer-column-copyright flex flex-col justify-start md:justify-start lg:justify-center items-start md:items-start lg:items-end footer-copyright mt-4 sm:mt-0">
                   <ul className="space-y-2 sm:space-y-2.5 md:space-y-3 lg:space-y-3.5 xl:space-y-4 font-graphik-light-weight-300">
                     {copyrightLineOne ? (
@@ -402,11 +403,13 @@ export default function Footer({ settings }: { settings?: FooterSettings }) {
                         </a>
                       </li>
                     ) : null}
-                    <li>
-                      <a href="/information-security-policy" className="text-white hover:text-[#0DFCC1] transition-colors footer-link">
-                        Information Security Policy
-                      </a>
-                    </li>
+                    {additionalLinks.map((item, index) => (
+                      <li key={`${item.href}-${index}`}>
+                        <a href={item.href} className="text-white hover:text-[#0DFCC1] transition-colors footer-link">
+                          {item.label}
+                        </a>
+                      </li>
+                    ))}
                     {termsLabel && termsLink ? (
                       <li>
                         <a href={termsLink} className="text-white hover:text-[#0DFCC1] transition-colors footer-link">
