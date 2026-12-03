@@ -1,4 +1,25 @@
 import CallToActionButton from "@/app/components/ui/CallToActionButton";
+import ScrollReveal from "@/app/components/ui/ScrollReveal";
+import styles from "./FigmaHomeGetStarted.module.css";
+
+export default function FigmaHomeGetStarted() {
+  return (
+    <section className={styles.section} aria-labelledby="get-started-title">
+      <ScrollReveal className={styles.content} y={50} stagger={0.4}>
+        <h2 id="get-started-title" className={styles.heading}>
+          <span>LET’S CREATE SOMETHING</span>
+          <span>TIMELESS</span>
+        </h2>
+        <CallToActionButton variant="shiny" href="/contact-us" className={styles.button}>
+          Start Your Project
+        </CallToActionButton>
+      </ScrollReveal>
+    </section>
+  );
+}
+
+/* Previous CTA implementation retained for future reuse.
+import CallToActionButton from "@/app/components/ui/CallToActionButton";
 import Image from "next/image";
 import { canOptimizeImage } from "@/app/lib/image-optimization";
 import headingStyles from "./FigmaHomeSectionTitle.module.css";
@@ -42,3 +63,5 @@ export default function FigmaHomeGetStarted() {
     </section>
   );
 }
+
+*/
