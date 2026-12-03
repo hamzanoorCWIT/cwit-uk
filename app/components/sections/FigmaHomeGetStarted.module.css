@@ -1,4 +1,108 @@
 .section {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1920 / 943;
+  min-height: 360px;
+  overflow: hidden;
+  background: #050506 url("/figma-home/get-started-new-1.png") center / cover no-repeat;
+  color: #fff;
+}
+
+.content {
+  --headline-gap: min(3.166667vw, 60.8px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: calc(5.1% + 60px) 2.8% 32px;
+}
+
+.heading {
+  width: 100%;
+  margin: 0;
+  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+  font-size: min(7.916667vw, 152px);
+  font-weight: 600;
+  line-height: min(4.6875vw, 90px);
+  letter-spacing: -0.06em;
+  text-align: right;
+}
+
+.heading span {
+  display: block;
+  white-space: nowrap;
+}
+
+/* Separate the tight line boxes to retain the reference's two-line layout. */
+.heading span + span {
+  margin-top: var(--headline-gap);
+}
+
+.section .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(160px, 12.7vw, 244px) !important;
+  max-width: 100%;
+  height: auto !important;
+  min-width: 0;
+  min-height: 44px;
+  margin-top: var(--headline-gap);
+  padding: 0.75em 2em;
+  border-radius: 999px;
+  font-family: var(--font-inter), Arial, sans-serif;
+  font-size: clamp(12px, calc(11px + 0.3vw), 16px);
+  font-weight: 400;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.section .button span {
+  font-size: inherit !important;
+}
+
+.button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 5px;
+}
+
+@media (max-width: 600px) {
+  .section {
+    min-height: 480px;
+    aspect-ratio: auto;
+    background-position: 40% bottom;
+    background-size: auto 75%;
+  }
+
+  .content {
+    --headline-gap: 3.08vw;
+    align-items: center;
+    padding: 92px 16px 32px;
+  }
+
+  .heading {
+    /* Match the shared FAQ / main section heading scale on mobile. */
+    font-size: clamp(24px, 6.8vw, 34px);
+    line-height: 1.12;
+    text-align: center;
+  }
+
+  .heading span {
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
+
+@media (min-width: 481px) and (max-width: 600px) {
+  .heading {
+    font-size: clamp(26px, 7.2vw, 42px);
+    line-height: 1.1;
+  }
+}
+
+/* Previous CTA styles retained alongside the commented implementation.
+.section {
   overflow: hidden;
   background: #111;
   color: #fff;
@@ -24,7 +128,7 @@
   margin: 0;
 }
 
-/* Get-started title: fluid above shared section headings, caps at 60px */
+ Get-started title: fluid above shared section headings, caps at 60px
 @media (min-width: 1024px) {
   .content h2 {
     font-size: clamp(
@@ -53,7 +157,7 @@
 }
 
 .cta {
-  /* Layout only — shiny design/animation comes from CallToActionButton */
+   Layout only â€” shiny design/animation comes from CallToActionButton
   z-index: 1;
 }
 
@@ -110,3 +214,5 @@
     object-position: 42% 50%;
   }
 }
+
+*/
