@@ -28,7 +28,9 @@ export default function RootLayout({
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="shortcut icon" href="/favicon.ico" />
       </head>
-      <body className="antialiased bg-black text-white font-graphik">
+      {/* Extensions can inject body attributes before hydration (e.g. cz-shortcut-listen).
+          Suppress only this element's mismatch; descendants retain hydration checks. */}
+      <body suppressHydrationWarning className="antialiased bg-black text-white font-graphik">
         <GoogleAnalytics />
         <MicrosoftClarity />
         <Suspense fallback={<Loading />}>

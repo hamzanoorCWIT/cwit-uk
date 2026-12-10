@@ -60,6 +60,7 @@ export default function AppShell({ children, siteSettings }: AppShellProps) {
       "/privacy-policy",
       "/information-security-policy",
       "/terms-and-conditions",
+      "/packages",
     ].some((route) => (pathname ?? "").startsWith(route));
 
   return (
