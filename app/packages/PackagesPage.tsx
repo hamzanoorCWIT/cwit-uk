@@ -1,10 +1,44 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import Link from "next/link";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { PackagesContent } from "@/app/lib/packages-schema";
 import { CONTACT_FORM_FIELD_LIMITS as limits } from "@/app/lib/contact-form-config";
 import styles from "./packages.module.css";
+
+if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger);
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+/* Same motion language as the rest of the site: headings rise 50px (power3.out, 1s),
+ * copy and items rise 30px (power2.out, 0.8s) with a short stagger, each section starts
+ * at "top 80%" and reverses when scrolled back above it. Skipped for reduced motion. */
+function usePageAnimations(scope: React.RefObject<HTMLElement | null>) {
+  useIsomorphicLayoutEffect(() => {
+    const root = scope.current;
+    if (!root) return;
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      const hero = root.querySelector<HTMLElement>("[data-anim-hero]");
+      if (hero) {
+        const intro = gsap.timeline({ delay: 0.15 });
+        intro.fromTo(hero.querySelectorAll("[data-anim-hero-line]"), { y: 0, opacity: 0, scale: 0.9 }, { opacity: 0.22, scale: 1, duration: 1.6, ease: "power2.out" }, 0)
+          .fromTo(hero.querySelectorAll("[data-anim-text]"), { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "power3.out", stagger: 0.12 }, 0)
+          .fromTo(hero.querySelectorAll("[data-anim-item]"), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power2.out", stagger: 0.08, clearProps: "transform" }, "-=0.6");
+      }
+      root.querySelectorAll<HTMLElement>("[data-anim-section]").forEach(section => {
+        const heading = section.querySelectorAll("[data-anim-intro] > *");
+        const items = section.querySelectorAll("[data-anim-item]");
+        const tl = gsap.timeline({ scrollTrigger: { trigger: section, start: "top 80%", toggleActions: "play none none reverse" } });
+        if (heading.length) tl.fromTo(heading, { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "power3.out", stagger: 0.12 });
+        // clearProps hands transforms back to CSS so card hover effects keep working.
+        if (items.length) tl.fromTo(items, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power2.out", stagger: 0.1, clearProps: "transform" }, heading.length ? "-=0.6" : 0);
+      });
+    });
+    return () => media.revert();
+  }, []);
+}
 
 function lines(value: string) { return value.split(/\r?\n/).map(line => line.trim()).filter(Boolean); }
 function safeLink(value: string) {
@@ -76,7 +110,7 @@ function FieldError({ name, errors }: { name: FieldName; errors: FieldErrors }) 
 // Every text below comes from WordPress and is only rendered when it is filled in.
 function Intro({ label, title, text }: { label: string; title: string; text?: string }) {
   if (!label && !title && !text) return null;
-  return <div className={styles.intro}>{label && <p className={styles.eyebrow}>{label}</p>}{title && <h2>{title}</h2>}{text && <p className={styles.lead}>{text}</p>}</div>;
+  return <div className={styles.intro} data-anim-intro>{label && <p className={styles.eyebrow}>{label}</p>}{title && <h2>{title}</h2>}{text && <p className={styles.lead}>{text}</p>}</div>;
 }
 const hasIntro = (group: { label: string; title: string; description: string }) => Boolean(group.label || group.title || group.description);
 
@@ -99,6 +133,8 @@ export default function PackagesPage({ content }: { content: PackagesContent }) 
   const [status, setStatus] = useState<{ error: boolean; text: string } | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const planRef = useRef<HTMLSelectElement>(null);
+  const pageRef = useRef<HTMLElement>(null);
+  usePageAnimations(pageRef);
   function choose(value: string) {
     setPlan(value);
     setErrors(prev => ({ ...prev, package: undefined }));
@@ -141,31 +177,31 @@ export default function PackagesPage({ content }: { content: PackagesContent }) 
   function fieldProps(name: FieldName) {
     return { "aria-invalid": errors[name] ? true : undefined, "aria-describedby": errors[name] ? `pkg-${name}-error` : undefined, className: errors[name] ? styles.invalid : undefined };
   }
-  return <main className={styles.page}>
+  return <main className={styles.page} ref={pageRef}>
     <svg width="0" height="0" className={styles.srOnly} aria-hidden="true" focusable="false"><defs>
       <linearGradient id="pkg-gradient-icon" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22"><stop offset="0" stopColor="#0dfcc1" /><stop offset="0.5" stopColor="#ffffff" /><stop offset="1" stopColor="#758ef8" /></linearGradient>
       <linearGradient id="pkg-gradient-check" gradientUnits="userSpaceOnUse" x1="4" y1="4" x2="16" y2="14"><stop offset="0" stopColor="#0dfcc1" /><stop offset="0.5" stopColor="#ffffff" /><stop offset="1" stopColor="#758ef8" /></linearGradient>
       <linearGradient id="pkg-gradient-icon-light" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22"><stop offset="0" stopColor="#00b894" /><stop offset="1" stopColor="#5b6ee8" /></linearGradient>
       <linearGradient id="pkg-gradient-check-light" gradientUnits="userSpaceOnUse" x1="4" y1="4" x2="16" y2="14"><stop offset="0" stopColor="#00b894" /><stop offset="1" stopColor="#5b6ee8" /></linearGradient>
     </defs></svg>
-    <section className={styles.hero} aria-labelledby="packages-title">
-      <div className={styles.heroLines} aria-hidden="true"><i /><i /><i /></div>
+    <section className={styles.hero} aria-labelledby="packages-title" data-anim-hero>
+      <div className={styles.heroLines} aria-hidden="true" data-anim-hero-line><i /><i /><i /></div>
       <div className={styles.container}>
-        {hero.label && <p className={styles.eyebrow}>{hero.label}</p>}
-        <h1 id="packages-title">{hero.title}{hero.highlight && <><br /><span>{hero.highlight}</span></>}</h1>
-        {hero.description && <p className={styles.heroCopy}>{hero.description}</p>}
-        {(hero.primaryButton || hero.secondaryButton) && <div className={styles.actions}>
+        {hero.label && <p className={styles.eyebrow} data-anim-text>{hero.label}</p>}
+        <h1 id="packages-title" data-anim-text>{hero.title}{hero.highlight && <><br /><span>{hero.highlight}</span></>}</h1>
+        {hero.description && <p className={styles.heroCopy} data-anim-text>{hero.description}</p>}
+        {(hero.primaryButton || hero.secondaryButton) && <div className={styles.actions} data-anim-item>
           {hero.primaryButton && plans.length > 0 && <a className={styles.primary} href="#plans">{hero.primaryButton}</a>}
           {hero.secondaryButton && <button className={styles.outline} onClick={() => choose(formCopy.unsureOption)}>{hero.secondaryButton}</button>}
         </div>}
-        {heroHighlights.length > 0 && <div className={styles.highlights}>{heroHighlights.map(item => <span key={item}><Check />{item}</span>)}</div>}
+        {heroHighlights.length > 0 && <div className={styles.highlights}>{heroHighlights.map(item => <span key={item} data-anim-item><Check />{item}</span>)}</div>}
       </div>
     </section>
 
-    {(plans.length > 0 || hasIntro(packagesSection)) && <section id="plans" className={`${styles.section} ${styles.light}`}>
+    {(plans.length > 0 || hasIntro(packagesSection)) && <section id="plans" className={`${styles.section} ${styles.light}`} data-anim-section>
       <div className={styles.container}>
         <Intro label={packagesSection.label} title={packagesSection.title} text={packagesSection.description} />
-        {plans.length > 0 && <div className={styles.pricing} style={{ "--plan-cols": Math.max(planColumns, 1) } as CSSProperties}>{plans.map((item, index) => { const features = lines(item.features); return <article className={`${styles.card} ${item.featured ? styles.featured : ""}`} key={`${index}-${item.name}`}>
+        {plans.length > 0 && <div className={styles.pricing} style={{ "--plan-cols": Math.max(planColumns, 1) } as CSSProperties}>{plans.map((item, index) => { const features = lines(item.features); return <article className={`${styles.card} ${item.featured ? styles.featured : ""}`} key={`${index}-${item.name}`} data-anim-item>
           <div className={styles.cardTop}><span className={styles.planName}>{item.name}</span><Icon name={item.icon} index={index} /></div>
           {item.label && <h3>{item.label}</h3>}
           {item.price && <div className={styles.price}>{packagesSection.fromLabel && <span>{packagesSection.fromLabel}</span>}{item.price}</div>}
@@ -178,32 +214,32 @@ export default function PackagesPage({ content }: { content: PackagesContent }) 
       </div>
     </section>}
 
-    {(showTable || hasIntro(comparison) || comparison.note || informationParagraphs.length > 0 || comparison.informationTitle) && <section className={`${styles.section} ${styles.comparison}`}>
+    {(showTable || hasIntro(comparison) || comparison.note || informationParagraphs.length > 0 || comparison.informationTitle) && <section className={`${styles.section} ${styles.comparison}`} data-anim-section>
       <div className={styles.container}><Intro label={comparison.label} title={comparison.title} text={comparison.description} />
         {showTable && <>
-          {comparison.hint && <p className={styles.tableHint}>{comparison.hint}</p>}
-          <div className={styles.tableWrap} tabIndex={0} role="region" aria-label={comparison.caption || comparison.title || undefined} data-lenis-prevent>
+          {comparison.hint && <p className={styles.tableHint} data-anim-item>{comparison.hint}</p>}
+          <div className={styles.tableWrap} data-anim-item tabIndex={0} role="region" aria-label={comparison.caption || comparison.title || undefined} data-lenis-prevent>
             <table>{comparison.caption && <caption className={styles.srOnly}>{comparison.caption}</caption>}<thead><tr><th scope="col">{comparison.featureLabel}</th>{plans.map((item, index) => <th scope="col" key={`${index}-${item.name}`}>{item.name}{item.price && <span>{[packagesSection.fromLabel, item.price].filter(Boolean).join(" ")}</span>}</th>)}</tr></thead><tbody>{rows.map((row, rowIndex) => <tr key={`${rowIndex}-${row.feature}`}><th scope="row">{row.feature}</th>{comparisonCells(row.values, plans.length).map((cell, index) => <td key={index}>{cell.kind === "yes" ? <span className={styles.yes}><Check />{comparison.includedLabel && <span className={styles.srOnly}>{comparison.includedLabel}</span>}</span> : cell.kind === "no" ? <><span aria-hidden="true">—</span>{comparison.excludedLabel && <span className={styles.srOnly}>{comparison.excludedLabel}</span>}</> : cell.text}</td>)}</tr>)}</tbody></table>
           </div>
         </>}
-        {comparison.note && <p className={styles.tableNote}>{comparison.note}</p>}
-        {(comparison.informationTitle || informationParagraphs.length > 0) && <aside className={styles.information}>{comparison.informationTitle && <h3>{comparison.informationTitle}</h3>}<div>{informationParagraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div></aside>}
+        {comparison.note && <p className={styles.tableNote} data-anim-item>{comparison.note}</p>}
+        {(comparison.informationTitle || informationParagraphs.length > 0) && <aside className={styles.information} data-anim-item>{comparison.informationTitle && <h3>{comparison.informationTitle}</h3>}<div>{informationParagraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div></aside>}
       </div>
     </section>}
 
-    {(benefits.length > 0 || hasIntro(benefitsSection)) && <section className={`${styles.section} ${styles.dark}`}><div className={styles.container}><Intro label={benefitsSection.label} title={benefitsSection.title} text={benefitsSection.description} />{benefits.length > 0 && <div className={styles.benefits}>{benefits.map(({title, description, icon}, index) => <article key={`${index}-${title}`}>{icon !== "none" && <div className={styles.iconBox}><Icon name={icon} index={index} /></div>}<h3>{title}</h3>{description && <p>{description}</p>}</article>)}</div>}</div></section>}
+    {(benefits.length > 0 || hasIntro(benefitsSection)) && <section className={`${styles.section} ${styles.dark}`} data-anim-section><div className={styles.container}><Intro label={benefitsSection.label} title={benefitsSection.title} text={benefitsSection.description} />{benefits.length > 0 && <div className={styles.benefits}>{benefits.map(({title, description, icon}, index) => <article key={`${index}-${title}`} data-anim-item>{icon !== "none" && <div className={styles.iconBox}><Icon name={icon} index={index} /></div>}<h3>{title}</h3>{description && <p>{description}</p>}</article>)}</div>}</div></section>}
 
-    {(steps.length > 0 || hasIntro(process)) && <section className={`${styles.section} ${styles.light}`}><div className={styles.container}><Intro label={process.label} title={process.title} text={process.description} />{steps.length > 0 && <div className={styles.steps}>{steps.map(({title, subtitle, description, number, icon}, index) => <article key={`${index}-${title}`}><div className={styles.stepNumber}><span>{number || String(index + 1).padStart(2, "0")}</span><Icon name={icon} index={index} /></div><h3>{title}</h3>{subtitle && <h4>{subtitle}</h4>}{description && <p>{description}</p>}</article>)}</div>}</div></section>}
+    {(steps.length > 0 || hasIntro(process)) && <section className={`${styles.section} ${styles.light}`} data-anim-section><div className={styles.container}><Intro label={process.label} title={process.title} text={process.description} />{steps.length > 0 && <div className={styles.steps}>{steps.map(({title, subtitle, description, number, icon}, index) => <article key={`${index}-${title}`} data-anim-item><div className={styles.stepNumber}><span>{number || String(index + 1).padStart(2, "0")}</span><Icon name={icon} index={index} /></div><h3>{title}</h3>{subtitle && <h4>{subtitle}</h4>}{description && <p>{description}</p>}</article>)}</div>}</div></section>}
 
-    {(extras.length > 0 || custom.button || hasIntro(custom)) && <section className={`${styles.section} ${styles.custom}`}><div className={`${styles.container} ${styles.customGrid}`}><div><Intro label={custom.label} title={custom.title} text={custom.description} />{custom.button && <button className={styles.primary} onClick={() => choose(formCopy.customOption)}>{custom.button}</button>}</div>{extras.length > 0 && <ul className={styles.extras}>{extras.map(item => <li key={item}><Check />{item}</li>)}</ul>}</div></section>}
+    {(extras.length > 0 || custom.button || hasIntro(custom)) && <section className={`${styles.section} ${styles.custom}`} data-anim-section><div className={`${styles.container} ${styles.customGrid}`}><div><Intro label={custom.label} title={custom.title} text={custom.description} />{custom.button && <button className={styles.primary} data-anim-item onClick={() => choose(formCopy.customOption)}>{custom.button}</button>}</div>{extras.length > 0 && <ul className={styles.extras}>{extras.map(item => <li key={item} data-anim-item><Check />{item}</li>)}</ul>}</div></section>}
 
-    {(faqs.length > 0 || hasIntro(faq)) && <section className={`${styles.section} ${styles.light}`}><div className={`${styles.container} ${styles.faqGrid}`}><Intro label={faq.label} title={faq.title} text={faq.description} />{faqs.length > 0 && <div className={styles.faqs}>{faqs.map((item, index) => <details key={`${index}-${item.question}`}><summary>{item.question}<span aria-hidden="true">+</span></summary>{item.answer && <p>{item.answer}</p>}</details>)}</div>}</div></section>}
+    {(faqs.length > 0 || hasIntro(faq)) && <section className={`${styles.section} ${styles.light}`} data-anim-section><div className={`${styles.container} ${styles.faqGrid}`}><Intro label={faq.label} title={faq.title} text={faq.description} />{faqs.length > 0 && <div className={styles.faqs}>{faqs.map((item, index) => <details key={`${index}-${item.question}`} data-anim-item><summary>{item.question}<span aria-hidden="true">+</span></summary>{item.answer && <p>{item.answer}</p>}</details>)}</div>}</div></section>}
 
-    <section id="package-enquiry" className={`${styles.section} ${styles.dark}`}><div className={`${styles.container} ${styles.enquiryGrid}`}><div className={styles.enquiryAside}><Intro label={enquiry.label} title={enquiry.title} text={enquiry.description} />
-        {nextSteps.length > 0 && <div className={styles.nextSteps}>{enquiry.pointsTitle && <h3>{enquiry.pointsTitle}</h3>}<ol>{nextSteps.map((step, index) => <li key={`${index}-${step}`}><span className={styles.stepDot} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><p>{step}</p></li>)}</ol></div>}
-        {enquiry.accent && <div className={styles.enquiryAccent} aria-hidden="true"><span style={{ whiteSpace: "pre-line" }}>{enquiry.accent}</span><Icon name={enquiry.accentIcon} index={5} /></div>}
+    <section id="package-enquiry" className={`${styles.section} ${styles.dark}`} data-anim-section><div className={`${styles.container} ${styles.enquiryGrid}`}><div className={styles.enquiryAside}><Intro label={enquiry.label} title={enquiry.title} text={enquiry.description} />
+        {nextSteps.length > 0 && <div className={styles.nextSteps}>{enquiry.pointsTitle && <h3>{enquiry.pointsTitle}</h3>}<ol>{nextSteps.map((step, index) => <li key={`${index}-${step}`} data-anim-item><span className={styles.stepDot} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><p>{step}</p></li>)}</ol></div>}
+        {enquiry.accent && <div className={styles.enquiryAccent} aria-hidden="true" data-anim-item><span style={{ whiteSpace: "pre-line" }}>{enquiry.accent}</span><Icon name={enquiry.accentIcon} index={5} /></div>}
       </div>
-      <form className={styles.form} onSubmit={submit} onInput={clearError} noValidate aria-label={formCopy.formLabel || undefined} aria-busy={busy}>
+      <form className={styles.form} data-anim-item onSubmit={submit} onInput={clearError} noValidate aria-label={formCopy.formLabel || undefined} aria-busy={busy}>
         <div className={styles.formGrid}>
           <label>{formCopy.fullName}<input name="fullName" autoComplete="name" required maxLength={limits.fullName} {...fieldProps("fullName")} /><FieldError name="fullName" errors={errors} /></label>
           <label>{formCopy.company}<input name="company" autoComplete="organization" required maxLength={limits.company} {...fieldProps("company")} /><FieldError name="company" errors={errors} /></label>
