@@ -159,6 +159,7 @@ export type LeadingServiceNormalized = {
   contactHeadingLine2: string;
   toggles: LeadingServiceSectionToggles;
   content: AppFigmaSectionsContent | null;
+  testimonialsSource: string;
   testimonials: HomeTestimonialItem[];
   clientLogos: HomeClientLogo[];
   ourWork: {
@@ -566,6 +567,7 @@ export function normalizeLeadingServiceTemplate(
       realEstateSpacing: asBool(fields.realEstateSpacing),
     },
     content,
+    testimonialsSource,
     testimonials:
       testimonialsSource === "custom"
         ? normalizeCustomTestimonials(fields)

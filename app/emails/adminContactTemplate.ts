@@ -5,6 +5,7 @@ type AdminContactParams = {
   email: string;
   phone?: string;
   company?: string;
+  services?: string;
   message: string;
 };
 
@@ -13,6 +14,7 @@ export function adminContactTemplate({
   email,
   phone,
   company,
+  services,
   message,
 }: AdminContactParams): string {
   return `
@@ -43,6 +45,7 @@ export function adminContactTemplate({
                         <tr><td style="font-weight:bold;">Email</td><td>${escapeHtml(email)}</td></tr>
                         <tr><td style="font-weight:bold;">Phone</td><td>${escapeHtml(phone || "Not provided")}</td></tr>
                         <tr><td style="font-weight:bold;">Company</td><td>${escapeHtml(company || "Not provided")}</td></tr>
+                        <tr><td style="font-weight:bold;">Services</td><td>${escapeHtml(services || "Not provided")}</td></tr>
                       </table>
                       <div style="background:#f7f9f9; border-left:4px solid #2e3620ff; padding:16px;">
                         <p style="font-weight:bold;">Message</p>

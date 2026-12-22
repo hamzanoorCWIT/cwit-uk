@@ -380,7 +380,7 @@ export type LeadingServicesTemplateFields = {
       icon?: AcfImageNode;
     } | null> | null;
   } | null;
-  testimonialsSource?: string | null;
+  testimonialsSource?: string | string[] | null;
   testimonials?: Array<{
     testimonialImage?: AcfImageNode;
     testimonialQuote?: string | null;

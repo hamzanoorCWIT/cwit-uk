@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { serviceCtaText } from "@/app/lib/service-cta";
 import { Fragment } from "react";
 import aiPageDefaults from "@/app/lib/ai-page-defaults.json";
 import type { AiPageContent } from "@/app/lib/ai-page-content";
@@ -152,7 +153,7 @@ export default function AiFigmaPage({ content }: { content: AiPageContent }) {
             {lines(copy.casesDescription)}
           </p>
           <Link className={styles.button} href={links.cases} data-reveal>
-            {lines(copy.casesCtaLabel)}
+            {lines(serviceCtaText(copy.casesCtaLabel))}
           </Link>
         </div>
         <div className={styles.casesGrid} data-reveal-stagger>
@@ -188,7 +189,7 @@ export default function AiFigmaPage({ content }: { content: AiPageContent }) {
             </p>
           </div>
           <Link className={styles.button} href={links.industries} data-reveal>
-            {lines(copy.industriesCtaLabel)}
+            {lines(serviceCtaText(copy.industriesCtaLabel))}
           </Link>
         </div>
         {/*
@@ -262,7 +263,7 @@ export default function AiFigmaPage({ content }: { content: AiPageContent }) {
         </div>
         <PhoneMarquee images={asset.marquee} />
         <Link className={`${styles.button} ${styles.buttonGreen}`} href={links.cta} data-reveal>
-          {lines(copy.ctaLabel)}
+          {lines(serviceCtaText(copy.ctaLabel))}
         </Link>
       </section>
 

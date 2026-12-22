@@ -1,5 +1,5 @@
 // Structural contract only. All content is supplied by WordPress ACF.
-// Generated from wordpress/acf-json/cwit-packages-page.json: "string" and "boolean"
+// Generated from wordpress/acf-json/acf-export-2026-12-21.json: "string" and "boolean"
 // are leaf fields, an object is an ACF group and a one-item array is an ACF repeater.
 export const packagesShape = {
   "hero": {
@@ -41,47 +41,12 @@ export const packagesShape = {
     "includedLabel": "string",
     "excludedLabel": "string",
     "note": "string",
-    "informationTitle": "string",
-    "informationParagraphs": "string",
     "rows": [
       {
         "feature": "string",
         "values": "string"
       }
     ]
-  },
-  "benefits": {
-    "label": "string",
-    "title": "string",
-    "description": "string",
-    "items": [
-      {
-        "title": "string",
-        "description": "string",
-        "icon": "string"
-      }
-    ]
-  },
-  "process": {
-    "label": "string",
-    "title": "string",
-    "description": "string",
-    "items": [
-      {
-        "title": "string",
-        "subtitle": "string",
-        "description": "string",
-        "number": "string",
-        "icon": "string"
-      }
-    ]
-  },
-  "custom": {
-    "label": "string",
-    "title": "string",
-    "description": "string",
-    "button": "string",
-    "extras": "string"
   },
   "faq": {
     "label": "string",
@@ -132,7 +97,7 @@ export const packagesShape = {
     "title": "string",
     "description": "string"
   }
-} as const;
+} as const satisfies FieldShape;
 
 type Leaf = "string" | "boolean";
 export type FieldShape = { readonly [key: string]: Leaf | FieldShape | readonly [FieldShape] };
@@ -155,6 +120,73 @@ export const PACKAGES_QUERY = `
   query GetPackagesPage($id: ID!, $idType: PageIdType!) {
     page(id: $id, idType: $idType) {
       packagesPage { ${selection(packagesShape)} }
+    }
+  }
+`;
+
+// Separate ACF group "Packages Details Page" (wordpress/acf-json/cwit-packages-details.json),
+// fetched on its own so the main page keeps working before that group is imported.
+export const packagesDetailsShape = {
+  "banner": {
+    "label": "string",
+    "title": "string",
+    "description": "string",
+    "backButton": "string",
+    "ctaButton": "string"
+  },
+  "information": {
+    "label": "string",
+    "title": "string",
+    "description": "string",
+    "items": [
+      {
+        "title": "string",
+        "description": "string",
+        "image": { "node": { "sourceUrl": "string", "altText": "string" } }
+      }
+    ]
+  },
+  "benefits": {
+    "label": "string",
+    "title": "string",
+    "description": "string",
+    "items": [
+      {
+        "title": "string",
+        "description": "string",
+        "icon": "string"
+      }
+    ]
+  },
+  "process": {
+    "label": "string",
+    "title": "string",
+    "description": "string",
+    "items": [
+      {
+        "title": "string",
+        "subtitle": "string",
+        "description": "string",
+        "number": "string",
+        "icon": "string"
+      }
+    ]
+  },
+  "custom": {
+    "label": "string",
+    "title": "string",
+    "description": "string",
+    "button": "string",
+    "extras": "string"
+  },
+  "detailsButton": "string"
+} as const satisfies FieldShape;
+export type PackagesDetailsContent = ContentFromShape<typeof packagesDetailsShape>;
+
+export const PACKAGES_DETAILS_QUERY = `
+  query GetPackagesDetails($id: ID!, $idType: PageIdType!) {
+    page(id: $id, idType: $idType) {
+      packagesDetails { ${selection(packagesDetailsShape)} }
     }
   }
 `;

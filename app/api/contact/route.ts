@@ -47,17 +47,6 @@ export const runtime = "nodejs";
 //   });
 // }
 
-function honeypotSuccessResponse() {
-  return NextResponse.json(
-    {
-      success: true,
-      message: "Email sent successfully",
-      confirmationEmailSent: false,
-    },
-    { status: 200 }
-  );
-}
-
 function jsonError(message: string, status: number, headers?: HeadersInit) {
   return NextResponse.json({ error: message }, { status, headers });
 }
@@ -86,12 +75,13 @@ export async function POST(req: Request) {
       email: rawEmail,
       phone: rawPhone = "",
       company: rawCompany,
+      services: rawServices = "",
       message: rawMessage,
       website: honeypotWebsite,
     } = payload ?? {};
 
     if (isHoneypotTriggered(honeypotWebsite)) {
-      return honeypotSuccessResponse();
+      return jsonError("Submission blocked by spam protection. Please try again.", 400);
     }
 
     const fullName =
@@ -119,12 +109,16 @@ export async function POST(req: Request) {
       typeof fullName !== "string" ||
       typeof email !== "string" ||
       typeof company !== "string" ||
+      typeof rawServices !== "string" ||
       typeof message !== "string" ||
       typeof phone !== "string"
     ) {
       return jsonError("Invalid or missing fields", 400);
     }
 
+    if (rawServices.length > CONTACT_FIELD_LIMITS.services) {
+      return jsonError("Services must be 500 characters or fewer", 400);
+    }
     const lengthError = validateContactFieldLengths({ fullName, email, phone, company, message });
     if (lengthError) {
       return jsonError(lengthError, 400);
@@ -194,6 +188,7 @@ export async function POST(req: Request) {
     const safeEmail = sanitizePlainTextField(email);
     const safePhone = sanitizePlainTextField(phone);
     const safeCompany = sanitizePlainTextField(company);
+    const safeServices = sanitizePlainTextField(rawServices).replace(/\s+/g, " ").trim();
     const safeMessage = sanitizePlainTextField(message);
 
     const html = adminContactTemplate({
@@ -201,6 +196,7 @@ export async function POST(req: Request) {
       email: safeEmail,
       phone: safePhone,
       company: safeCompany,
+      services: safeServices,
       message: safeMessage,
     });
 
@@ -211,6 +207,7 @@ export async function POST(req: Request) {
       `Email: ${safeEmail}`,
       `Phone: ${safePhone || "Not provided"}`,
       `Company: ${safeCompany}`,
+      `Services: ${safeServices || "Not provided"}`,
       "Message:",
       safeMessage,
     ].join("\n");
