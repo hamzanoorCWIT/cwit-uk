@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CallToActionButton from "./CallToActionButton";
+import ServiceTags, { useServiceTags } from "./ServiceTags";
 import {
   DEFAULT_CONTACT_SUBMIT_BUTTON_TEXT,
   DEFAULT_CONTACT_SUCCESS_MESSAGE,
@@ -41,6 +42,7 @@ export default function ContactForm({
   const formRef = useRef<HTMLFormElement>(null);
   const inputRefs = useRef<(HTMLInputElement | HTMLTextAreaElement | HTMLDivElement | null)[]>([]);
   const visibleFields = fields ?? [];
+  const services = useServiceTags();
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -163,17 +165,19 @@ export default function ContactForm({
         },
         body: JSON.stringify({
           ...formData,
+          services: services.value,
           website: honeypot,
         }),
       });
 
       const data = await response.json();
 
-      if (response.ok) {
+      if (response.ok && data?.success === true) {
         setSubmitStatus({
           type: "success",
           message: successMessage,
         });
+        services.reset();
         setFormData({
           fullName: "",
           email: "",
@@ -181,7 +185,6 @@ export default function ContactForm({
           company: "",
           message: "",
         });
-        setHoneypot("");
         // Auto-hide success message after 5 seconds
         setTimeout(() => {
           setSubmitStatus({ type: null, message: "" });
@@ -189,7 +192,7 @@ export default function ContactForm({
       } else {
         setSubmitStatus({
           type: "error",
-          message: data.error || "Something went wrong. Please try again.",
+          message: data?.error || "Something went wrong. Please try again.",
         });
         // Auto-hide error message after 5 seconds
         setTimeout(() => {
@@ -206,6 +209,7 @@ export default function ContactForm({
         setSubmitStatus({ type: null, message: "" });
       }, 5000);
     } finally {
+      setHoneypot("");
       setIsSubmitting(false);
     }
   };
@@ -215,6 +219,9 @@ export default function ContactForm({
   }
 
   const isLight = theme === "light";
+  const formFields: (ContactFormFieldConfig | "services")[] = [...visibleFields];
+  const messageIndex = visibleFields.findIndex((field) => field.name === "message");
+  formFields.splice(messageIndex < 0 ? formFields.length : messageIndex, 0, "services");
   const inputClass = isLight
     ? "w-full min-h-[61px] px-[30px] py-5 rounded-[10px] bg-white text-[#374151] placeholder:text-[#374151] border-0 text-[20px] focus:outline-none focus:shadow-[0_0_0_2px_#1e3a8a] transition-shadow"
     : "w-full h-[42px] md:h-[62px] px-4 py-4 md:px-6 md:py-4 rounded-full bg-[#1a1a1a52] text-white placeholder:text-white placeholder:text-[16px] md:placeholder:text-[20px] border focus:outline-none transition-colors text-sm md:text-base";
@@ -243,7 +250,8 @@ export default function ContactForm({
     >
       <input
         type="text"
-        name="website"
+        name="contact_check"
+        hidden
         tabIndex={-1}
         autoComplete="off"
         aria-hidden="true"
@@ -251,7 +259,18 @@ export default function ContactForm({
         onChange={(e) => setHoneypot(e.target.value)}
         className="absolute left-[-9999px] h-0 w-0 opacity-0 overflow-hidden"
       />
-      {visibleFields.map((field, index) => {
+      {formFields.map((field, index) => {
+        if (field === "services") {
+          return (
+            <div
+              key="services"
+              ref={(el) => { inputRefs.current[index] = el; }}
+              className="relative z-[1] min-w-0 col-span-full"
+            >
+              <ServiceTags state={services} variant={theme} disabled={isSubmitting} />
+            </div>
+          );
+        }
         const placeholderText = withRequiredIndicator(field.placeholder, field.required) || "";
 
         if (field.name === "message") {

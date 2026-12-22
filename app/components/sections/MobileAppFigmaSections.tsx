@@ -663,71 +663,6 @@ export default function AppFigmaSections({
         </Inner>
       </section>
 
-      {renderIndustries && industries ? (
-        /* md:pt complements the previous section's clamp() bottom padding so the total gap stays at the original 317px. */
-        <section className="overflow-hidden bg-black pt-[120px] pb-[120px] md:pt-[calc(317px_-_clamp(140px,min(13vw,23.408vh),250px))] md:pb-[clamp(150px,min(17.24vw,30.993vh),331px)]">
-          <Inner>
-            <h2 className="mobile-app-figma-reveal font-graphik text-[36px] font-medium leading-[1.1] text-white md:text-[clamp(32px,min(2.5vw,4.494vh),48px)]">
-              {industries.title}
-            </h2>
-            <div ref={industriesPinRef} className="mt-[81px] md:mt-[clamp(42px,min(4.219vw,7.584vh),81px)]">
-              <div ref={industriesTrackRef} className="flex w-max gap-4 will-change-transform md:gap-[clamp(18px,min(1.667vw,2.996vh),32px)]">
-                {groupIndustryCards(industries.cards).map((column, columnIndex) =>
-                  column.length > 1 ? (
-                    <div
-                      key={`industry-col-${columnIndex}`}
-                      className="flex w-[300px] flex-col gap-[19px] md:w-[clamp(322px,min(29.479vw,52.996vh),566px)] md:gap-[clamp(18px,min(1.771vw,3.184vh),34px)]"
-                    >
-                      {column.map((card, cardIndex) => (
-                        <IndustryCard
-                          key={`${card.title}-${columnIndex}-${cardIndex}`}
-                          card={card}
-                        />
-                      ))}
-                    </div>
-                  ) : (
-                    <IndustryCard
-                      key={`${column[0].title}-${columnIndex}`}
-                      card={column[0]}
-                    />
-                  ),
-                )}
-              </div>
-            </div>
-          </Inner>
-        </section>
-      ) : null}
-
-      {/* Testimonials + client logos: same layout and styling as the about-us page proof section. */}
-      {(testimonials?.length || clientLogos?.length) ? (
-        <section className={aboutStyles.proofSection} aria-label="Testimonials and client logos">
-          {testimonials?.length ? (
-            <div className={`mobile-app-figma-reveal ${aboutStyles.testimonialBand}`}>
-              <FigmaHomeTestimonials testimonials={testimonials} />
-            </div>
-          ) : null}
-
-          {clientLogos?.length ? (
-            <div className={`mobile-app-figma-reveal ${aboutStyles.logoGridSection}`} aria-label="Client logos">
-              <div className={aboutStyles.logoGrid}>
-                {clientLogos.map((logo, index) => (
-                  <div key={`${logo.alt}-${index}`} className={aboutStyles.logoItem}>
-                    <Image
-                      src={logo.src}
-                      alt={logo.alt}
-                      width={280}
-                      height={140}
-                      loading="eager"
-                      unoptimized={!canOptimizeImage(logo.src)}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null}
-        </section>
-      ) : null}
-
       {renderWhyCards && whyCards ? (
         <section className={whyCardsSectionClassName}>
           <div className="pointer-events-none absolute left-[-465.59px] top-[170px] hidden h-[1799px] w-[1920px] md:block">
@@ -772,6 +707,71 @@ export default function AppFigmaSections({
                     ))}
                 </div>
               ) : null}
+            </div>
+          </Inner>
+        </section>
+      ) : null}
+
+      {/* Testimonials + client logos: same layout and styling as the about-us page proof section. */}
+      {(testimonials?.length || clientLogos?.length) ? (
+        <section className={aboutStyles.proofSection} aria-label="Testimonials and client logos">
+          {testimonials?.length ? (
+            <div className={`mobile-app-figma-reveal ${aboutStyles.testimonialBand}`}>
+              <FigmaHomeTestimonials testimonials={testimonials} />
+            </div>
+          ) : null}
+
+          {clientLogos?.length ? (
+            <div className={`mobile-app-figma-reveal ${aboutStyles.logoGridSection}`} aria-label="Client logos">
+              <div className={aboutStyles.logoGrid}>
+                {clientLogos.map((logo, index) => (
+                  <div key={`${logo.alt}-${index}`} className={aboutStyles.logoItem}>
+                    <Image
+                      src={logo.src}
+                      alt={logo.alt}
+                      width={280}
+                      height={140}
+                      loading="eager"
+                      unoptimized={!canOptimizeImage(logo.src)}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
+      {renderIndustries && industries ? (
+        /* md:pt complements the previous section's clamp() bottom padding so the total gap stays at the original 317px. */
+        <section className="overflow-hidden bg-black pt-[120px] pb-[120px] md:pt-[calc(317px_-_clamp(140px,min(13vw,23.408vh),250px))] md:pb-[clamp(150px,min(17.24vw,30.993vh),331px)]">
+          <Inner>
+            <h2 className="mobile-app-figma-reveal font-graphik text-[36px] font-medium leading-[1.1] text-white md:text-[clamp(32px,min(2.5vw,4.494vh),48px)]">
+              {industries.title}
+            </h2>
+            <div ref={industriesPinRef} className="mt-[81px] md:mt-[clamp(42px,min(4.219vw,7.584vh),81px)]">
+              <div ref={industriesTrackRef} className="flex w-max gap-4 will-change-transform md:gap-[clamp(18px,min(1.667vw,2.996vh),32px)]">
+                {groupIndustryCards(industries.cards).map((column, columnIndex) =>
+                  column.length > 1 ? (
+                    <div
+                      key={`industry-col-${columnIndex}`}
+                      className="flex w-[300px] flex-col gap-[19px] md:w-[clamp(322px,min(29.479vw,52.996vh),566px)] md:gap-[clamp(18px,min(1.771vw,3.184vh),34px)]"
+                    >
+                      {column.map((card, cardIndex) => (
+                        <IndustryCard
+                          key={`${card.title}-${columnIndex}-${cardIndex}`}
+                          card={card}
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <IndustryCard
+                      key={`${column[0].title}-${columnIndex}`}
+                      card={column[0]}
+                    />
+                  ),
+                )}
+              </div>
             </div>
           </Inner>
         </section>

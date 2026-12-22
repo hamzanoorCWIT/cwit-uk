@@ -8,6 +8,7 @@ export const CONTACT_FORM_FIELD_LIMITS = {
   email: 254,
   phone: 40,
   company: 120,
+  services: 500,
   message: 5000,
 } as const;
 

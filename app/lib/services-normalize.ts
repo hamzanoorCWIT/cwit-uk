@@ -1,3 +1,4 @@
+import { resolveServiceCta } from "@/app/lib/service-cta";
 /**
  * Normalizes Services page ACF/GraphQL data for section components.
  * CMS-only — no static fallback content (see services-defaults.legacy.ts).
@@ -179,7 +180,15 @@ function mapStudio(cms: ServicesStudioNode | null | undefined): ServicesStudioSe
     titleRemainder: titleRemainder || "",
     description: trimOrUndefined(cms.description) || "",
     ctaText: trimOrUndefined(cms.ctaText) || "View More",
-    ctaLink: ctaLink || STUDIO_KEY_ROUTES[studioKey],
+    ctaLink,
+    ...resolveServiceCta(
+      {
+        title: [titleHighlight, titleRemainder].join(" "),
+        ctaText: trimOrUndefined(cms.ctaText),
+        ctaLink: trimOrUndefined(cms.ctaLink),
+      },
+      { fallback: ctaLink }
+    ),
     cards,
   };
 }

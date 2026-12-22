@@ -1,8 +1,12 @@
 import { cache } from "react";
 import { getWordPressGraphqlEndpoint } from "./wordpress-graphql";
-import { PACKAGES_QUERY, packagesShape, type FieldShape, type PackagesContent } from "./packages-schema";
+import { PACKAGES_DETAILS_QUERY, PACKAGES_QUERY, packagesDetailsShape, packagesShape, type FieldShape, type PackagesContent, type PackagesDetailsContent } from "./packages-schema";
 
 export const PACKAGES_PAGE_URI = process.env.NEXT_PUBLIC_PACKAGES_PAGE_URI?.trim() || "/packages/";
+// The details fields live on their own WordPress page ("Packages Details").
+export const PACKAGES_DETAILS_PAGE_URI = process.env.NEXT_PUBLIC_PACKAGES_DETAILS_PAGE_URI?.trim() || "/packages-details/";
+
+type PageRef = { uri: string; databaseId?: string };
 
 // Missing/cleared ACF values remain empty, never replaced by bundled marketing copy.
 function normaliseString(value: unknown): string {
@@ -37,10 +41,10 @@ export function normalisePackagesContent(value: unknown): PackagesContent | null
   return content;
 }
 
-export const fetchPackagesContent = cache(async (): Promise<PackagesContent | null> => {
+async function requestPackagesPage(query: string, page: PageRef): Promise<{ data?: { page?: Record<string, unknown> | null }; errors?: { message?: string }[] }> {
   const endpoint = getWordPressGraphqlEndpoint();
   if (!endpoint) throw new Error("WordPress GraphQL endpoint is not configured.");
-  const databaseId = process.env.NEXT_PUBLIC_PACKAGES_PAGE_ID?.trim();
+  const databaseId = page.databaseId;
   const response = await fetch(endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -49,15 +53,19 @@ export const fetchPackagesContent = cache(async (): Promise<PackagesContent | nu
     ...(process.env.NODE_ENV === "development"
       ? { cache: "no-store" as const }
       : { next: { revalidate: 60, tags: ["packages-page"] } }),
-    body: JSON.stringify({ query: PACKAGES_QUERY, variables: {
-      id: databaseId || PACKAGES_PAGE_URI,
+    body: JSON.stringify({ query, variables: {
+      id: databaseId || page.uri,
       idType: databaseId ? "DATABASE_ID" : "URI",
     } }),
   });
   if (!response.ok) throw new Error(`Packages WordPress request failed (${response.status}).`);
-  const result = await response.json();
+  return response.json();
+}
+
+export const fetchPackagesContent = cache(async (): Promise<PackagesContent | null> => {
+  const result = await requestPackagesPage(PACKAGES_QUERY, { uri: PACKAGES_PAGE_URI, databaseId: process.env.NEXT_PUBLIC_PACKAGES_PAGE_ID?.trim() });
   if (result.errors?.length) {
-    const missingPackagesField = result.errors.every((error: { message?: string }) =>
+    const missingPackagesField = result.errors.every(error =>
       error.message?.includes('Cannot query field "packagesPage" on type "Page"')
     );
     if (missingPackagesField) {
@@ -68,4 +76,24 @@ export const fetchPackagesContent = cache(async (): Promise<PackagesContent | nu
     throw new Error("WordPress could not load the Packages fields. Check the server log for the specific GraphQL error.");
   }
   return normalisePackagesContent(result.data?.page?.packagesPage);
+});
+
+const emptyDetails = () => normaliseGroup({}, packagesDetailsShape as FieldShape) as unknown as PackagesDetailsContent;
+
+/** Details-page fields. Empty (sections hidden) until the "Packages Details Page" ACF group is imported; never breaks the page. */
+export const fetchPackagesDetails = cache(async (): Promise<PackagesDetailsContent> => {
+  try {
+    const result = await requestPackagesPage(PACKAGES_DETAILS_QUERY, { uri: PACKAGES_DETAILS_PAGE_URI, databaseId: process.env.NEXT_PUBLIC_PACKAGES_DETAILS_PAGE_ID?.trim() });
+    if (result.errors?.length) {
+      const missing = result.errors.some(error => error.message?.includes('"packagesDetails"'));
+      if (missing) console.warn("[packages] Packages Details ACF group is not imported yet; its sections stay hidden.");
+      else console.error("[packages] WordPress GraphQL errors (details):", result.errors);
+      return emptyDetails();
+    }
+    const value = result.data?.page?.packagesDetails;
+    return normaliseGroup(value, packagesDetailsShape as FieldShape) as unknown as PackagesDetailsContent;
+  } catch (error) {
+    console.error("[packages] Could not load the Packages Details fields:", error);
+    return emptyDetails();
+  }
 });

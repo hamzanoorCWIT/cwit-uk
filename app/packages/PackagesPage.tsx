@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import type { PackagesContent } from "@/app/lib/packages-schema";
+import type { PackagesContent, PackagesDetailsContent } from "@/app/lib/packages-schema";
 import { CONTACT_FORM_FIELD_LIMITS as limits } from "@/app/lib/contact-form-config";
 import styles from "./packages.module.css";
 
@@ -40,6 +40,11 @@ function usePageAnimations(scope: React.RefObject<HTMLElement | null>) {
   }, []);
 }
 
+/** CMS image URL for a CSS background: http(s) only; URL.href percent-encodes quotes so it cannot break out of url(""). */
+function imageUrl(value: string) {
+  if (!value) return "";
+  try { const url = new URL(value); return ["https:", "http:"].includes(url.protocol) ? url.href : ""; } catch { return ""; }
+}
 function lines(value: string) { return value.split(/\r?\n/).map(line => line.trim()).filter(Boolean); }
 function safeLink(value: string) {
   if (/^\/(?![\/\\])/.test(value) && !/[\\\x00-\x20]/.test(value)) return value;
@@ -114,8 +119,12 @@ function Intro({ label, title, text }: { label: string; title: string; text?: st
 }
 const hasIntro = (group: { label: string; title: string; description: string }) => Boolean(group.label || group.title || group.description);
 
-export default function PackagesPage({ content }: { content: PackagesContent }) {
-  const { hero, packages: packagesSection, comparison, benefits: benefitsSection, process, custom, faq, enquiry } = content;
+export const PACKAGES_DETAILS_PATH = "/packages/details";
+
+export default function PackagesPage({ content, details, view = "main" }: { content: PackagesContent; details: PackagesDetailsContent; view?: "main" | "details" }) {
+  const isDetails = view === "details";
+  const { hero, packages: packagesSection, comparison, faq, enquiry } = content;
+  const { benefits: benefitsSection, process, custom } = details;
   const formCopy = enquiry.form;
   const plans = packagesSection.plans.filter(item => item.name);
   const planColumns = plans.length <= 4 ? plans.length : plans.length % 4 === 0 ? 4 : 3;
@@ -126,7 +135,9 @@ export default function PackagesPage({ content }: { content: PackagesContent }) 
   const extras = lines(custom.extras);
   const heroHighlights = lines(hero.highlights);
   const nextSteps = lines(enquiry.points);
-  const informationParagraphs = comparison.informationParagraphs.split(/\n\s*\n/).map(paragraph => paragraph.trim()).filter(Boolean);
+  // Everything on /packages/details comes from the separate "Packages Details Page" ACF group.
+  const { banner: detailsBanner, information: detailsInfo, detailsButton } = details;
+  const detailsCards = detailsInfo.items.filter(card => card.title);
   const showTable = plans.length > 0 && rows.length > 0;
   const [plan, setPlan] = useState("");
   const [busy, setBusy] = useState(false);
@@ -135,6 +146,25 @@ export default function PackagesPage({ content }: { content: PackagesContent }) 
   const planRef = useRef<HTMLSelectElement>(null);
   const pageRef = useRef<HTMLElement>(null);
   usePageAnimations(pageRef);
+  // Arriving from the details page (/packages?plan=…#package-enquiry): preselect that package and show the form.
+  useEffect(() => {
+    if (!status || status.error) return;
+    const timer = window.setTimeout(() => setStatus(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [status]);
+
+  useEffect(() => {
+    if (isDetails) return;
+    const wanted = new URLSearchParams(window.location.search).get("plan");
+    if (wanted && plans.some(item => item.name === wanted)) setPlan(wanted);
+    if (window.location.hash === "#package-enquiry") {
+      const timer = window.setTimeout(() => document.getElementById("package-enquiry")?.scrollIntoView({ behavior: "instant" }), 100);
+      return () => window.clearTimeout(timer);
+    }
+    // Runs once on arrival; later CMS refreshes should not re-select or re-scroll.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const enquiryHref = "/packages#package-enquiry";
   function choose(value: string) {
     setPlan(value);
     setErrors(prev => ({ ...prev, package: undefined }));
@@ -159,16 +189,20 @@ export default function PackagesPage({ content }: { content: PackagesContent }) 
     try {
       const response = await fetch("/api/contact", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fullName: value("fullName"), company: value("company"), email: value("email"), phone: value("phone"), website: value("website"), message: `Website packages enquiry\nPreferred package: ${plan}\nEstimated budget: ${value("budget") || "Not provided"}\n\n${value("message")}` }),
+        body: JSON.stringify({ fullName: value("fullName"), company: value("company"), email: value("email"), phone: value("phone"), website: value("contact_check"), message: `Website packages enquiry\nPreferred package: ${plan}\nEstimated budget: ${value("budget") || "Not provided"}\n\n${value("message")}` }),
         signal: AbortSignal.timeout(30000),
       });
-      await response.json();
-      if (!response.ok) throw new Error(formCopy.errorMessage);
+      const data = await response.json();
+      if (!response.ok || data?.success !== true) throw new Error(formCopy.errorMessage);
       setStatus({ error: false, text: formCopy.successMessage });
       form.reset(); setPlan(""); setErrors({});
     } catch (error) {
       setStatus({ error: true, text: error instanceof Error && error.name !== "TimeoutError" ? formCopy.errorMessage : formCopy.timeoutMessage });
-    } finally { setBusy(false); }
+    } finally {
+      const honeypot = form.elements.namedItem("contact_check");
+      if (honeypot instanceof HTMLInputElement) honeypot.value = "";
+      setBusy(false);
+    }
   }
   function clearError(event: FormEvent<HTMLFormElement>) {
     const name = (event.target as HTMLInputElement).name as FieldName;
@@ -177,6 +211,7 @@ export default function PackagesPage({ content }: { content: PackagesContent }) 
   function fieldProps(name: FieldName) {
     return { "aria-invalid": errors[name] ? true : undefined, "aria-describedby": errors[name] ? `pkg-${name}-error` : undefined, className: errors[name] ? styles.invalid : undefined };
   }
+  const faqSection = (faqs.length > 0 || hasIntro(faq)) && <section className={`${styles.section} ${styles.light}`} data-anim-section><div className={`${styles.container} ${styles.faqGrid}`}><Intro label={faq.label} title={faq.title} text={faq.description} />{faqs.length > 0 && <div className={styles.faqs}>{faqs.map((item, index) => <details key={`${index}-${item.question}`} data-anim-item><summary>{item.question}<span aria-hidden="true">+</span></summary>{item.answer && <p>{item.answer}</p>}</details>)}</div>}</div></section>;
   return <main className={styles.page} ref={pageRef}>
     <svg width="0" height="0" className={styles.srOnly} aria-hidden="true" focusable="false"><defs>
       <linearGradient id="pkg-gradient-icon" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22"><stop offset="0" stopColor="#0dfcc1" /><stop offset="0.5" stopColor="#ffffff" /><stop offset="1" stopColor="#758ef8" /></linearGradient>
@@ -184,6 +219,32 @@ export default function PackagesPage({ content }: { content: PackagesContent }) 
       <linearGradient id="pkg-gradient-icon-light" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22"><stop offset="0" stopColor="#00b894" /><stop offset="1" stopColor="#5b6ee8" /></linearGradient>
       <linearGradient id="pkg-gradient-check-light" gradientUnits="userSpaceOnUse" x1="4" y1="4" x2="16" y2="14"><stop offset="0" stopColor="#00b894" /><stop offset="1" stopColor="#5b6ee8" /></linearGradient>
     </defs></svg>
+    {isDetails ? <>
+    <section className={`${styles.hero} ${styles.detailsHero}`} aria-labelledby="packages-title" data-anim-hero>
+      <div className={styles.heroLines} aria-hidden="true" data-anim-hero-line><i /><i /><i /></div>
+      <div className={styles.container}>
+        {detailsBanner.label && <p className={styles.eyebrow} data-anim-text>{detailsBanner.label}</p>}
+        {detailsBanner.title && <h1 id="packages-title" data-anim-text>{detailsBanner.title}</h1>}
+        {detailsBanner.description && <p className={styles.heroCopy} data-anim-text>{detailsBanner.description}</p>}
+        {(detailsBanner.backButton || detailsBanner.ctaButton) && <div className={styles.actions} data-anim-item>
+          {detailsBanner.backButton && <Link className={styles.outline} href="/packages">{detailsBanner.backButton}</Link>}
+          {detailsBanner.ctaButton && <Link className={styles.primary} href={enquiryHref}>{detailsBanner.ctaButton}</Link>}
+        </div>}
+      </div>
+    </section>
+
+    {(detailsCards.length > 0 || hasIntro(detailsInfo)) && <section className={`${styles.section} ${styles.comparison} ${styles.detailsInfo}`} data-anim-section>
+      <div className={styles.container}><Intro label={detailsInfo.label} title={detailsInfo.title} text={detailsInfo.description} />{detailsCards.length > 0 && <div className={styles.infoGrid}>{detailsCards.map((card, index) => { const image = imageUrl(card.image.node.sourceUrl); return <article key={`${index}-${card.title}`} className={image ? styles.infoCardImage : undefined} style={image ? { "--card-image": `url("${image}")` } as CSSProperties : undefined} data-anim-item><h3>{card.title}</h3>{card.description && <p>{card.description}</p>}</article>; })}</div>}</div>
+    </section>}
+
+    {(benefits.length > 0 || hasIntro(benefitsSection)) && <section className={`${styles.section} ${styles.dark}`} data-anim-section><div className={styles.container}><Intro label={benefitsSection.label} title={benefitsSection.title} text={benefitsSection.description} />{benefits.length > 0 && <div className={styles.benefits}>{benefits.map(({title, description, icon}, index) => <article key={`${index}-${title}`} data-anim-item>{icon !== "none" && <div className={styles.iconBox}><Icon name={icon} index={index} /></div>}<h3>{title}</h3>{description && <p>{description}</p>}</article>)}</div>}</div></section>}
+
+    {(steps.length > 0 || hasIntro(process)) && <section className={`${styles.section} ${styles.light}`} data-anim-section><div className={styles.container}><Intro label={process.label} title={process.title} text={process.description} />{steps.length > 0 && <div className={styles.steps}>{steps.map(({title, subtitle, description, number, icon}, index) => <article key={`${index}-${title}`} data-anim-item><div className={styles.stepNumber}><span>{number || String(index + 1).padStart(2, "0")}</span><Icon name={icon} index={index} /></div><h3>{title}</h3>{subtitle && <h4>{subtitle}</h4>}{description && <p>{description}</p>}</article>)}</div>}</div></section>}
+
+    {(extras.length > 0 || custom.button || hasIntro(custom)) && <section className={`${styles.section} ${styles.custom}`} data-anim-section><div className={`${styles.container} ${styles.customGrid}`}><div><Intro label={custom.label} title={custom.title} text={custom.description} />{custom.button && <Link className={styles.primary} data-anim-item href={enquiryHref}>{custom.button}</Link>}</div>{extras.length > 0 && <ul className={styles.extras}>{extras.map(item => <li key={item} data-anim-item><Check />{item}</li>)}</ul>}</div></section>}
+
+    {faqSection}
+    </> : <>
     <section className={styles.hero} aria-labelledby="packages-title" data-anim-hero>
       <div className={styles.heroLines} aria-hidden="true" data-anim-hero-line><i /><i /><i /></div>
       <div className={styles.container}>
@@ -192,7 +253,7 @@ export default function PackagesPage({ content }: { content: PackagesContent }) 
         {hero.description && <p className={styles.heroCopy} data-anim-text>{hero.description}</p>}
         {(hero.primaryButton || hero.secondaryButton) && <div className={styles.actions} data-anim-item>
           {hero.primaryButton && plans.length > 0 && <a className={styles.primary} href="#plans">{hero.primaryButton}</a>}
-          {hero.secondaryButton && <button className={styles.outline} onClick={() => choose(formCopy.unsureOption)}>{hero.secondaryButton}</button>}
+          {hero.secondaryButton && <button className={styles.outline} onClick={() => choose("")}>{hero.secondaryButton}</button>}
         </div>}
         {heroHighlights.length > 0 && <div className={styles.highlights}>{heroHighlights.map(item => <span key={item} data-anim-item><Check />{item}</span>)}</div>}
       </div>
@@ -214,7 +275,7 @@ export default function PackagesPage({ content }: { content: PackagesContent }) 
       </div>
     </section>}
 
-    {(showTable || hasIntro(comparison) || comparison.note || informationParagraphs.length > 0 || comparison.informationTitle) && <section className={`${styles.section} ${styles.comparison}`} data-anim-section>
+    {(showTable || hasIntro(comparison) || comparison.note || detailsButton) && <section className={`${styles.section} ${styles.comparison}`} data-anim-section>
       <div className={styles.container}><Intro label={comparison.label} title={comparison.title} text={comparison.description} />
         {showTable && <>
           {comparison.hint && <p className={styles.tableHint} data-anim-item>{comparison.hint}</p>}
@@ -223,17 +284,11 @@ export default function PackagesPage({ content }: { content: PackagesContent }) 
           </div>
         </>}
         {comparison.note && <p className={styles.tableNote} data-anim-item>{comparison.note}</p>}
-        {(comparison.informationTitle || informationParagraphs.length > 0) && <aside className={styles.information} data-anim-item>{comparison.informationTitle && <h3>{comparison.informationTitle}</h3>}<div>{informationParagraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div></aside>}
+        {detailsButton && <div className={styles.moreDetails} data-anim-item><Link className={styles.outline} href={PACKAGES_DETAILS_PATH}>{detailsButton} <span aria-hidden="true">→</span></Link></div>}
       </div>
     </section>}
 
-    {(benefits.length > 0 || hasIntro(benefitsSection)) && <section className={`${styles.section} ${styles.dark}`} data-anim-section><div className={styles.container}><Intro label={benefitsSection.label} title={benefitsSection.title} text={benefitsSection.description} />{benefits.length > 0 && <div className={styles.benefits}>{benefits.map(({title, description, icon}, index) => <article key={`${index}-${title}`} data-anim-item>{icon !== "none" && <div className={styles.iconBox}><Icon name={icon} index={index} /></div>}<h3>{title}</h3>{description && <p>{description}</p>}</article>)}</div>}</div></section>}
-
-    {(steps.length > 0 || hasIntro(process)) && <section className={`${styles.section} ${styles.light}`} data-anim-section><div className={styles.container}><Intro label={process.label} title={process.title} text={process.description} />{steps.length > 0 && <div className={styles.steps}>{steps.map(({title, subtitle, description, number, icon}, index) => <article key={`${index}-${title}`} data-anim-item><div className={styles.stepNumber}><span>{number || String(index + 1).padStart(2, "0")}</span><Icon name={icon} index={index} /></div><h3>{title}</h3>{subtitle && <h4>{subtitle}</h4>}{description && <p>{description}</p>}</article>)}</div>}</div></section>}
-
-    {(extras.length > 0 || custom.button || hasIntro(custom)) && <section className={`${styles.section} ${styles.custom}`} data-anim-section><div className={`${styles.container} ${styles.customGrid}`}><div><Intro label={custom.label} title={custom.title} text={custom.description} />{custom.button && <button className={styles.primary} data-anim-item onClick={() => choose(formCopy.customOption)}>{custom.button}</button>}</div>{extras.length > 0 && <ul className={styles.extras}>{extras.map(item => <li key={item} data-anim-item><Check />{item}</li>)}</ul>}</div></section>}
-
-    {(faqs.length > 0 || hasIntro(faq)) && <section className={`${styles.section} ${styles.light}`} data-anim-section><div className={`${styles.container} ${styles.faqGrid}`}><Intro label={faq.label} title={faq.title} text={faq.description} />{faqs.length > 0 && <div className={styles.faqs}>{faqs.map((item, index) => <details key={`${index}-${item.question}`} data-anim-item><summary>{item.question}<span aria-hidden="true">+</span></summary>{item.answer && <p>{item.answer}</p>}</details>)}</div>}</div></section>}
+    {faqSection}
 
     <section id="package-enquiry" className={`${styles.section} ${styles.dark}`} data-anim-section><div className={`${styles.container} ${styles.enquiryGrid}`}><div className={styles.enquiryAside}><Intro label={enquiry.label} title={enquiry.title} text={enquiry.description} />
         {nextSteps.length > 0 && <div className={styles.nextSteps}>{enquiry.pointsTitle && <h3>{enquiry.pointsTitle}</h3>}<ol>{nextSteps.map((step, index) => <li key={`${index}-${step}`} data-anim-item><span className={styles.stepDot} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><p>{step}</p></li>)}</ol></div>}
@@ -245,15 +300,16 @@ export default function PackagesPage({ content }: { content: PackagesContent }) 
           <label>{formCopy.company}<input name="company" autoComplete="organization" required maxLength={limits.company} {...fieldProps("company")} /><FieldError name="company" errors={errors} /></label>
           <label>{formCopy.email}<input name="email" type="email" autoComplete="email" required maxLength={limits.email} {...fieldProps("email")} /><FieldError name="email" errors={errors} /></label>
           <label>{formCopy.phone}{formCopy.optionalLabel && <> <span>{formCopy.optionalLabel}</span></>}<input name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={limits.phone} onChange={event => { const input = event.currentTarget; const clean = input.value.replace(/[^\d\s()+.-]/g, ""); if (clean !== input.value) input.value = clean; }} {...fieldProps("phone")} /><FieldError name="phone" errors={errors} /></label>
-          <label className={styles.fullWidth}>{formCopy.packageLabel}<select name="package" ref={planRef} value={plan} required onChange={event => setPlan(event.target.value)} {...fieldProps("package")}><option value="" disabled>Select a package</option>{plans.map((item, index) => <option key={`${index}-${item.name}`} value={item.name}>{[item.name, item.price && [packagesSection.fromLabel, item.price].filter(Boolean).join(" ")].filter(Boolean).join(" — ")}</option>)}{formCopy.customOption && <option>{formCopy.customOption}</option>}{formCopy.unsureOption && <option>{formCopy.unsureOption}</option>}</select><FieldError name="package" errors={errors} /></label>
+          <label className={styles.fullWidth}>{formCopy.packageLabel}<select name="package" ref={planRef} value={plan} required onChange={event => setPlan(event.target.value)} {...fieldProps("package")}><option value="" disabled>Select a package</option>{plans.map((item, index) => <option key={`${index}-${item.name}`} value={item.name}>{[item.name, item.price && [packagesSection.fromLabel, item.price].filter(Boolean).join(" ")].filter(Boolean).join(" — ")}</option>)}</select><FieldError name="package" errors={errors} /></label>
           <label className={styles.fullWidth}>{formCopy.budget}{formCopy.optionalLabel && <> <span>{formCopy.optionalLabel}</span></>}<input name="budget" placeholder={formCopy.budgetPlaceholder || undefined} maxLength={80} /></label>
           <label className={styles.fullWidth}>{formCopy.message}<textarea name="message" rows={4} required maxLength={limits.message - 300} {...fieldProps("message")} /><FieldError name="message" errors={errors} /></label>
         </div>
-        <div className={styles.honeypot} aria-hidden="true"><label>{formCopy.honeypotLabel}<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
+        <div className={styles.honeypot} aria-hidden="true"><label>{formCopy.honeypotLabel}<input name="contact_check" hidden aria-hidden="true" tabIndex={-1} autoComplete="off" /></label></div>
         {(formCopy.privacyBefore || formCopy.privacyText || formCopy.privacyAfter) && <p className={styles.privacy}>{formCopy.privacyBefore}{formCopy.privacyText && <> <Link href={safeLink(formCopy.privacyUrl)}>{formCopy.privacyText}</Link></>}{formCopy.privacyAfter && <> {formCopy.privacyAfter}</>}</p>}
         <button className={styles.primary} type="submit" disabled={busy}>{busy ? formCopy.sendingText || formCopy.submitButton : formCopy.submitButton}</button>
         <div aria-live="polite" aria-atomic="true">{status?.text && <p className={status.error ? styles.error : styles.success} role={status.error ? "alert" : "status"}>{status.text}</p>}</div>
       </form>
     </div></section>
+    </>}
   </main>;
 }

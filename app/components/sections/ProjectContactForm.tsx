@@ -5,6 +5,7 @@ import { useGSAP } from "@/app/hooks/useGSAP";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CallToActionButton from "../ui/CallToActionButton";
+import ServiceTags, { useServiceTags } from "../ui/ServiceTags";
 import { SECTION_HEADING_CENTER_CLASS, SECTION_HEADING_SIZE_CLASS } from "./section-heading";
 import {
   CONTACT_FORM_FIELD_LIMITS,
@@ -39,7 +40,8 @@ export default function ProjectContactForm({
   const sectionRef = useRef<HTMLElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const inputRefs = useRef<(HTMLInputElement | HTMLTextAreaElement | HTMLButtonElement | null)[]>([]);
+  const inputRefs = useRef<(HTMLElement | null)[]>([]);
+  const services = useServiceTags();
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -178,19 +180,21 @@ export default function ProjectContactForm({
         },
         body: JSON.stringify({
           ...formData,
+          services: services.value,
           website: honeypot,
         }),
       });
 
       const data = await response.json();
 
-      if (response.ok) {
+      if (response.ok && data?.success === true) {
         setSubmitStatus({
           type: "success",
           message:
             contactForm?.successMessage ||
             "Thank you! Your message has been sent successfully.",
         });
+        services.reset();
         setFormData({
           fullName: "",
           email: "",
@@ -198,7 +202,6 @@ export default function ProjectContactForm({
           company: "",
           message: "",
         });
-        setHoneypot("");
         // Auto-hide success message after 5 seconds
         setTimeout(() => {
           setSubmitStatus({ type: null, message: "" });
@@ -206,7 +209,7 @@ export default function ProjectContactForm({
       } else {
         setSubmitStatus({
           type: "error",
-          message: data.error || "Something went wrong. Please try again.",
+          message: data?.error || "Something went wrong. Please try again.",
         });
         // Auto-hide error message after 5 seconds
         setTimeout(() => {
@@ -223,6 +226,7 @@ export default function ProjectContactForm({
         setSubmitStatus({ type: null, message: "" });
       }, 5000);
     } finally {
+      setHoneypot("");
       setIsSubmitting(false);
     }
   };
@@ -313,7 +317,8 @@ export default function ProjectContactForm({
           >
             <input
               type="text"
-              name="website"
+              name="contact_check"
+              hidden
               tabIndex={-1}
               autoComplete="off"
               aria-hidden="true"
@@ -360,11 +365,15 @@ export default function ProjectContactForm({
               })}
             </div>
 
+            <div ref={(el) => { inputRefs.current[inputFieldNames.length] = el; }}>
+              <ServiceTags state={services} variant={figmaLayout ? "figma" : "project"} disabled={isSubmitting} />
+            </div>
+
             {messageField ? (
               <div>
                 <textarea
                   ref={(el) => {
-                    inputRefs.current[inputFieldNames.length] = el;
+                    inputRefs.current[inputFieldNames.length + 1] = el;
                   }}
                   name="message"
                   value={formData.message}
@@ -404,7 +413,7 @@ export default function ProjectContactForm({
             )}
 
             {/* Submit Button */}
-            <div ref={(el) => { inputRefs.current[inputFieldNames.length + (messageField ? 1 : 0)] = el as unknown as HTMLButtonElement; }}>
+            <div ref={(el) => { inputRefs.current[inputFieldNames.length + 1 + (messageField ? 1 : 0)] = el; }}>
               <CallToActionButton type="submit" variant="shiny" disabled={isSubmitting}>
                 {isSubmitting ? "SENDING..." : contactForm?.submitButtonText || "SEND MESSAGE"}
               </CallToActionButton>

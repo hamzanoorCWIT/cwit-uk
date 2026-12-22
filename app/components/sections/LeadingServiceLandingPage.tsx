@@ -39,6 +39,8 @@ import UiUxBannerHeadline from "@/app/components/sections/UiUxBannerHeadline";
 import "./SecurityAppBannerHeadline.css";
 import { SECTION_HEADING_SIZE_CLASS } from "@/app/components/sections/section-heading";
 import { fetchDefaultContactFormProps } from "@/app/lib/contact-api";
+import { fetchHomePage, getHomePageFields } from "@/app/lib/home-api";
+import { normalizeHomeTestimonials } from "@/app/lib/home-normalize";
 import { buildLandingPageJsonLd } from "@/app/lib/landing-aeo";
 import {
   fetchLandingYoastSeo,
@@ -126,7 +128,16 @@ export default async function LeadingServiceLandingPage({
   const content = cms?.content ?? emptyContent;
   const bannerTitle = cms?.bannerTitle || "";
   const faqItems: AccordionItem[] = cms?.faqs ?? [];
-  const testimonials = cms?.testimonials ?? [];
+  let testimonials = cms?.testimonials ?? [];
+  if (cms?.toggles.showTestimonials && cms.testimonialsSource === "from_home") {
+    try {
+      const { data } = await fetchHomePage();
+      const fields = data ? getHomePageFields(data) : null;
+      testimonials = normalizeHomeTestimonials(fields).testimonials;
+    } catch {
+      testimonials = [];
+    }
+  }
   const clientLogos = cms?.clientLogos ?? [];
 
   const showIndustries = cms?.toggles.showIndustries ?? false;

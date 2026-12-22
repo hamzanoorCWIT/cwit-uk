@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveServiceCta } from "@/app/lib/service-cta";
 import Image, { StaticImageData } from "next/image";
 import { canOptimizeImage } from "@/app/lib/image-optimization";
 import { useRef } from "react";
@@ -119,6 +120,7 @@ export default function StudioServiceCards({
     >
       <div className="mx-auto flex w-full max-w-[1761px] flex-col gap-6 md:gap-12 px-6 sm:px-8 md:px-10 lg:px-12">
         {cards.map((card, i) => {
+          const { ctaText, ctaLink } = { ...card, ...resolveServiceCta(card) };
           const imageLeft = card.imagePosition === "left";
           const overlap = Boolean(contentOverlapMaxWidth);
           const contentOverlapClass = overlap
@@ -215,13 +217,13 @@ export default function StudioServiceCards({
                         </span>
                       </div>
                     ) : null}
-                    {card.ctaText ? (
+                    {ctaText ? (
                       <button
                         type="button"
-                        onClick={() => card.ctaLink && router.push(card.ctaLink)}
+                        onClick={() => ctaLink && router.push(ctaLink)}
                         className="mt-8 lg:mt-12 inline-flex w-fit cursor-pointer items-center justify-center gap-[10px] rounded-[50px] bg-white px-8 py-3.5 lg:px-[50px] lg:py-5 text-[13px] lg:text-[14px] font-[500] uppercase tracking-wide text-[#1a1a1a] transition-colors hover:bg-white/90"
                       >
-                        {card.ctaText}
+                        {ctaText}
                       </button>
                     ) : null}
                   </div>

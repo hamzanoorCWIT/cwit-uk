@@ -1,3 +1,4 @@
+import { resolveServiceCta, serviceKey } from "@/app/lib/service-cta";
 import type {
   HomeOfferCardConfig,
   HomePageFields,
@@ -82,8 +83,8 @@ function modalCard(card: StudioServiceCard): StudioServiceCard {
   return content;
 }
 
-function serviceModalContent(card: StudioServiceCard): OfferModalContent {
-  const detailCard = modalCard(card);
+function serviceModalContent(card: StudioServiceCard, homeCardTitle: string): OfferModalContent {
+  const detailCard = { ...modalCard(card), ...resolveServiceCta(card, { homeCardTitle }) };
   return {
     bannerTitle: detailCard.title,
     bannerDescription: detailCard.description || "",
@@ -108,9 +109,9 @@ function resolveServiceCard(
     buildStudioServiceCards(fields ?? null),
     STUDIO_SERVICE_CARD_LAYOUT_PRESETS[studioKey]
   );
-  const normalizedTitle = servicesCard.title.trim().toLowerCase();
+  const normalizedTitle = serviceKey(servicesCard.title);
   const detailCard =
-    cards.find((card) => card.title.trim().toLowerCase() === normalizedTitle) ??
+    cards.find((card) => serviceKey(card.title) === normalizedTitle) ??
     cards[servicesCardIndex];
 
   return {
@@ -122,7 +123,7 @@ function resolveServiceCard(
       stringMedia(servicesCard.backgroundImage) ||
       stringMedia(detailCard?.backgroundImage),
     mini,
-    ...(detailCard ? { modalContent: serviceModalContent(detailCard) } : {}),
+    ...(detailCard ? { modalContent: serviceModalContent(detailCard, servicesCard.title) } : {}),
   };
 }
 
@@ -192,12 +193,7 @@ function resolveCustomCard(config: HomeOfferCardConfig): HomeOfferCard | null {
         ? { imagePosition }
         : {}),
     };
-    modalContent = {
-      bannerTitle: popupTitle,
-      bannerDescription: popupDescription,
-      backgroundImage: popupBackground,
-      detailCards: [detailCard],
-    };
+    modalContent = serviceModalContent(detailCard, title);
   }
 
   return {
