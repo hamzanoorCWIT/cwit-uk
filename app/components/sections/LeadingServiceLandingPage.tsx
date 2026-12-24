@@ -182,7 +182,7 @@ export default async function LeadingServiceLandingPage({
         <PageBanner
           title={bannerTitle}
           minHeight="100vh"
-          titleClassName="font-graphik text-[22px] font-[300] leading-[1.3] text-white sm:text-[32px] sm:leading-[1.35] md:text-[50px] md:leading-[1.4] lg:text-[65px] lg:leading-[1.35] xl:text-[80px] xl:leading-[1.3] 2xl:leading-[1.25]"
+          titleClassName="font-graphik text-[22px] font-[300] leading-[1.3] text-white sm:text-[32px] sm:leading-[1.35] md:text-[50px] md:leading-[1.4] lg:text-[65px] lg:leading-[1.35] xl:text-[56px] xl:leading-[64px] min-[1440px]:text-[64px] min-[1440px]:leading-[72px] min-[1920px]:text-[72px] min-[1920px]:leading-[80px]"
         />
       ) : null}
       <AppFigmaSections

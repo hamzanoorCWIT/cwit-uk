@@ -49,7 +49,8 @@ function renderBannerTitle(title: string) {
       ? explicitParts
       : (() => {
           const words = title.trim().replace(/\s+/g, " ").split(" ").filter(Boolean);
-          if (words.length < 3) return explicitParts;
+          // Only short titles get the automatic two-line split; longer ones wrap naturally.
+          if (words.length < 3 || words.length > 4) return explicitParts;
           const splitIndex = words[1]?.toLowerCase() === "and" || words[1] === "&" ? 2 : 1;
           return [words.slice(0, splitIndex).join(" "), words.slice(splitIndex).join(" ")];
         })();
@@ -78,6 +79,7 @@ export default async function GrowthBrandingStudioPage() {
     ? getStudioPageFields(pageResult.value.data)
     : null;
 
+  const bannerEyebrow = fields?.studioBanner?.bannerEyebrow?.trim() || "";
   const bannerTitle = fields?.studioBanner?.bannerTitle?.trim() || "";
   // const bannerSubtitle =
   //   fields?.studioBanner?.bannerSubtitle?.trim() ||
@@ -91,6 +93,7 @@ export default async function GrowthBrandingStudioPage() {
   const bannerBgUrl = fields?.studioBanner?.bannerBackgroundImage?.node?.sourceUrl;
   const resolvedBannerBg = bannerBgUrl ? resolveImageUrl(bannerBgUrl) : undefined;
   const hasBanner =
+    Boolean(bannerEyebrow) ||
     Boolean(bannerTitle) ||
     Boolean(bannerSubtitle) ||
     Boolean(bannerDescription) ||
@@ -219,6 +222,7 @@ export default async function GrowthBrandingStudioPage() {
       {hasBanner && (
         <DigitalExperienceBanner
           className={`${bannerStyles.dxBanner} relative z-[1]`}
+          eyebrow={bannerEyebrow}
           title={renderBannerTitle(bannerTitle)}
           subtitle={bannerSubtitle}
           description={bannerDescription}

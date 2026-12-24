@@ -47,6 +47,7 @@ const STUDIO_FEATURED_PORTFOLIO_FIELDS = `
 
 const STUDIO_PAGE_FIELDS_FRAGMENT = `
   studioBanner {
+    bannerEyebrow
     bannerTitle
     bannerSubtitle
     bannerDescription
@@ -123,8 +124,29 @@ const STUDIO_PAGE_FIELDS_FRAGMENT = `
   }
 `;
 
-const STUDIO_PAGE_FIELDS_FRAGMENT_WITHOUT_SERVICE_KEY =
-  STUDIO_PAGE_FIELDS_FRAGMENT.replace("\n    serviceKey", "");
+/**
+ * Newer fields that may not exist in the WPGraphQL schema until the ACF JSON is re-imported.
+ * If the schema rejects one, the query is retried without it instead of losing the whole page.
+ */
+const OPTIONAL_STUDIO_FIELDS = ["bannerEyebrow", "serviceKey"] as const;
+
+function buildStudioPageQuery(omitFields: readonly string[] = []): string {
+  const fragment = omitFields.reduce(
+    (acc, field) => acc.replace(`\n    ${field}`, ""),
+    STUDIO_PAGE_FIELDS_FRAGMENT
+  );
+  return `
+  query GetStudioPage($id: ID!) {
+    page(id: $id, idType: DATABASE_ID) {
+      title
+      slug
+      studioPage {
+        ${fragment}
+      }
+    }
+  }
+`;
+}
 
 /** Legacy fields if CMS not yet re-imported with studioServiceCards / listingCard. */
 const STUDIO_PAGE_FIELDS_FRAGMENT_LEGACY = `
@@ -212,29 +234,7 @@ const STUDIO_PAGE_FIELDS_FRAGMENT_LEGACY = `
   }
 `;
 
-export const GET_STUDIO_PAGE = `
-  query GetStudioPage($id: ID!) {
-    page(id: $id, idType: DATABASE_ID) {
-      title
-      slug
-      studioPage {
-        ${STUDIO_PAGE_FIELDS_FRAGMENT}
-      }
-    }
-  }
-`;
-
-const GET_STUDIO_PAGE_WITHOUT_SERVICE_KEY = `
-  query GetStudioPageWithoutServiceKey($id: ID!) {
-    page(id: $id, idType: DATABASE_ID) {
-      title
-      slug
-      studioPage {
-        ${STUDIO_PAGE_FIELDS_FRAGMENT_WITHOUT_SERVICE_KEY}
-      }
-    }
-  }
-`;
+export const GET_STUDIO_PAGE = buildStudioPageQuery();
 
 export const GET_STUDIO_PAGE_LEGACY = `
   query GetStudioPageLegacy($id: ID!) {
@@ -253,6 +253,8 @@ export const GET_STUDIO_PAGE_LEGACY = `
 // -----------------------------------------------------------------------------
 
 export type StudioBanner = {
+  /** Small label shown above the title. */
+  bannerEyebrow?: string | null;
   bannerTitle?: string | null;
   bannerSubtitle?: string | null;
   bannerDescription?: string | null;
@@ -381,8 +383,11 @@ export async function fetchStudioPage(id: number | string): Promise<GraphQLStudi
   };
 
   let json = await run(GET_STUDIO_PAGE);
-  if (json.errors?.some((error) => /serviceKey/i.test(error.message))) {
-    json = await run(GET_STUDIO_PAGE_WITHOUT_SERVICE_KEY);
+  const missingFields = OPTIONAL_STUDIO_FIELDS.filter((field) =>
+    json.errors?.some((error) => String(error?.message || "").includes(field))
+  );
+  if (missingFields.length) {
+    json = await run(buildStudioPageQuery(missingFields));
   }
   const needsLegacy = json.errors?.some((e) =>
     /studioServiceCards|bannerSubtitle|listingCard|studioPortfolioPerPortfolioItems/i.test(
