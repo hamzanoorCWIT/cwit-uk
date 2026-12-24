@@ -12,6 +12,8 @@ if (typeof window !== "undefined") {
 }
 
 interface DigitalExperienceBannerProps {
+  /** Optional small uppercase label shown above the title. */
+  eyebrow?: string;
   title?: string | ReactNode;
   /** Optional small line shown directly under the title (e.g. tagline). */
   subtitle?: string;
@@ -45,6 +47,7 @@ interface DigitalExperienceBannerProps {
 }
 
 export default function DigitalExperienceBanner({
+  eyebrow,
   title,
   subtitle,
   description,
@@ -60,6 +63,7 @@ export default function DigitalExperienceBanner({
   contentAlign = "center",
   videoPosition = "default",
 }: DigitalExperienceBannerProps) {
+  const eyebrowRef = useRef<HTMLParagraphElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const contactFormRef = useRef<HTMLDivElement>(null);
@@ -413,6 +417,24 @@ export default function DigitalExperienceBanner({
         );
       }
 
+      // Animate eyebrow
+      if (eyebrow && eyebrowRef.current) {
+        gsap.set(eyebrowRef.current, {
+          opacity: 0,
+          y: 30,
+        });
+        tl.to(
+          eyebrowRef.current,
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.8,
+            ease: "power2.out",
+          },
+          "<0.3"
+        );
+      }
+
       // Animate heading
       if (headingRef.current) {
         gsap.set(headingRef.current, {
@@ -520,7 +542,7 @@ export default function DigitalExperienceBanner({
     return () => {
       ctx.revert();
     };
-  }, [description, subtitle, videoSrc, contactForm, backgroundImage?.src]);
+  }, [eyebrow, description, subtitle, videoSrc, contactForm, backgroundImage?.src]);
 
 
   return (
@@ -728,6 +750,14 @@ export default function DigitalExperienceBanner({
                 : "pt-34 sm:pt-34 md:pt-30 lg:pt-50 xl:pt-70"
             }`}
           >
+            {eyebrow && (
+              <p
+                ref={eyebrowRef}
+                className={`text-[12px] sm:text-[13px] md:text-[14px] lg:text-[16px] font-[400] uppercase tracking-[0.16em] text-[#D9D9D9] mb-2 sm:mb-3 md:mb-4 contact-form-eyebrow ${fontClassName || "font-graphik"}`}
+              >
+                {eyebrow}
+              </p>
+            )}
             <h1
               ref={headingRef}
               className={`text-[22px] sm:text-[32px] md:text-[50px] lg:text-[65px] xl:text-[80px] font-[300] text-white leading-[1.3] sm:leading-[1.35] md:leading-[1.4] lg:leading-[1.35] xl:leading-[1.3] 2xl:leading-[1.25] mb-3 sm:mb-4 md:mb-5 lg:mb-6 contact-form-heading ${fontClassName || "font-graphik"} ${titleClassName}`}
