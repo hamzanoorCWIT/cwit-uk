@@ -8,6 +8,7 @@ import type { SliderCard } from "@/app/components/ui/HorizontalScrollSlider";
 import type {
   AboutClientLogoNode,
   AboutContentSource,
+  AboutFaqNode,
   AboutPrincipleNode,
   AboutShowcaseCardNode,
   AboutTestimonialNode,
@@ -59,6 +60,12 @@ export type AboutPrincipleItem = {
   description: string;
 };
 
+export type AboutFaqItem = {
+  id: number;
+  title: string;
+  content: string;
+};
+
 export type AboutUsNormalized = {
   hero: {
     title?: string;
@@ -82,6 +89,10 @@ export type AboutUsNormalized = {
   };
   testimonials: HomeTestimonialItem[];
   clientLogos: HomeClientLogo[];
+  faq: {
+    title?: string;
+    items: AboutFaqItem[];
+  };
 };
 
 function mapShowcaseCards(raw: AboutShowcaseCardNode[] | null | undefined): SliderCard[] {
@@ -161,6 +172,17 @@ function mapClientLogos(raw: AboutClientLogoNode[] | null | undefined): HomeClie
     .filter((item): item is HomeClientLogo => item != null);
 }
 
+function mapFaqs(raw: AboutFaqNode[] | null | undefined): AboutFaqItem[] {
+  const list = Array.isArray(raw) ? raw.filter(Boolean) : [];
+  return list
+    .map((item) => ({
+      title: item?.faqTitle?.trim() || "",
+      content: item?.faqContent?.trim() || "",
+    }))
+    .filter((item) => item.title)
+    .map((item, index) => ({ id: index + 1, ...item }));
+}
+
 export function normalizeAboutUsPage(
   fields: AboutUsPageFields | null,
   homeFields: HomePageFields | null = null
@@ -215,5 +237,9 @@ export function normalizeAboutUsPage(
     },
     testimonials,
     clientLogos,
+    faq: {
+      title: fields?.aboutFaqTitle?.trim() || undefined,
+      items: mapFaqs(fields?.aboutFaqs),
+    },
   };
 }

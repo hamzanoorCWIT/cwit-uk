@@ -49,6 +49,11 @@ export type AboutClientLogoNode = {
   logoName?: string | null;
 } | null;
 
+export type AboutFaqNode = {
+  faqTitle?: string | null;
+  faqContent?: string | null;
+} | null;
+
 export type AboutContentSource = "from_home" | "custom";
 
 export type AboutUsPageFields = {
@@ -70,6 +75,8 @@ export type AboutUsPageFields = {
   aboutTestimonials?: AboutTestimonialNode[] | null;
   aboutClientLogosSource?: AboutContentSource | string | null;
   aboutClientLogos?: AboutClientLogoNode[] | null;
+  aboutFaqTitle?: string | null;
+  aboutFaqs?: AboutFaqNode[] | null;
 };
 
 export type GraphQLAboutUsResponse = {
@@ -155,39 +162,47 @@ const ABOUT_US_PAGE_FIELDS = `
   }
 `;
 
-const ABOUT_US_PAGE_FIELDS_LEGACY = ABOUT_US_PAGE_FIELDS.replace(
-  /^\s*aboutTestimonialsSource\n/m,
-  ""
-).replace(/^\s*aboutClientLogosSource\n/m, "");
+/** FAQs tab — kept separate so it can be dropped if the CMS has not been re-imported yet. */
+const ABOUT_US_FAQ_FIELDS = `
+  aboutFaqTitle
+  aboutFaqs {
+    faqTitle
+    faqContent
+  }
+`;
 
-const GET_ABOUT_US_PAGE = `
+type AboutUsQueryOmit = { sourceFields?: boolean; faqFields?: boolean };
+
+function buildAboutUsPageQuery(omit: AboutUsQueryOmit = {}): string {
+  const baseFields = omit.sourceFields
+    ? ABOUT_US_PAGE_FIELDS.replace(/^\s*aboutTestimonialsSource\n/m, "").replace(
+        /^\s*aboutClientLogosSource\n/m,
+        ""
+      )
+    : ABOUT_US_PAGE_FIELDS;
+
+  return `
   query GetAboutUsPage($id: ID!, $idType: PageIdType!) {
     page(id: $id, idType: $idType) {
       title
       slug
       aboutUsPage {
-        ${ABOUT_US_PAGE_FIELDS}
+        ${baseFields}
+        ${omit.faqFields ? "" : ABOUT_US_FAQ_FIELDS}
       }
     }
   }
 `;
+}
 
-const GET_ABOUT_US_PAGE_LEGACY = `
-  query GetAboutUsPageLegacy($id: ID!, $idType: PageIdType!) {
-    page(id: $id, idType: $idType) {
-      title
-      slug
-      aboutUsPage {
-        ${ABOUT_US_PAGE_FIELDS_LEGACY}
-      }
-    }
-  }
-`;
-
-function isMissingSourceFieldError(errors?: Array<{ message: string }>): boolean {
-  return (errors ?? []).some((e) =>
-    /aboutTestimonialsSource|aboutClientLogosSource/i.test(String(e?.message || ""))
+/** Newer fields the WPGraphQL schema rejects until the ACF JSON is re-imported. */
+function getMissingFieldOmit(errors?: Array<{ message: string }>): AboutUsQueryOmit | null {
+  const messages = (errors ?? []).map((e) => String(e?.message || ""));
+  const sourceFields = messages.some((m) =>
+    /aboutTestimonialsSource|aboutClientLogosSource/i.test(m)
   );
+  const faqFields = messages.some((m) => /aboutFaqTitle|aboutFaqs/i.test(m));
+  return sourceFields || faqFields ? { sourceFields, faqFields } : null;
 }
 
 async function fetchAboutUsPageById(
@@ -204,7 +219,7 @@ async function fetchAboutUsPageById(
     next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      query: GET_ABOUT_US_PAGE,
+      query: buildAboutUsPageQuery(),
       variables: { id, idType },
     }),
   });
@@ -214,11 +229,8 @@ async function fetchAboutUsPageById(
   }
 
   const json = (await res.json()) as GraphQLAboutUsResponse;
-  if (json.data?.page?.aboutUsPage && !isMissingSourceFieldError(json.errors)) {
-    return json;
-  }
-
-  if (!isMissingSourceFieldError(json.errors)) {
+  const omit = getMissingFieldOmit(json.errors);
+  if (!omit) {
     return json;
   }
 
@@ -227,7 +239,7 @@ async function fetchAboutUsPageById(
     next: { revalidate: WORDPRESS_REVALIDATE_SECONDS },
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      query: GET_ABOUT_US_PAGE_LEGACY,
+      query: buildAboutUsPageQuery(omit),
       variables: { id, idType },
     }),
   });

@@ -5,6 +5,7 @@ import { canOptimizeImage } from "@/app/lib/image-optimization";
 import DigitalExperienceBanner from "@/app/components/sections/DigitalExperienceBanner";
 import bannerStyles from "@/app/components/sections/digital-experience-banner-tuned.module.css";
 import Showcase from "@/app/components/sections/Showcase";
+import Accordion from "@/app/components/sections/Accordion";
 import FigmaHomeTestimonials from "@/app/components/sections/FigmaHomeTestimonials";
 import JsonLdScript from "@/app/components/seo/JsonLdScript";
 import ScrollReveal from "@/app/components/ui/ScrollReveal";
@@ -72,11 +73,6 @@ export default async function AboutUsPage() {
     fetchAboutUsPage(),
   ]);
   const seo = seoResult.status === "fulfilled" ? seoResult.value : null;
-  const jsonLd = buildDynamicAeoJsonLd({
-    seo,
-    path: "/about-us/",
-    pageTitle: "About Us",
-  });
 
   const fields = pageResult.status === "fulfilled"
     ? getAboutUsPageFields(pageResult.value)
@@ -97,6 +93,12 @@ export default async function AboutUsPage() {
   }
 
   const data = normalizeAboutUsPage(fields, homeFields);
+  const jsonLd = buildDynamicAeoJsonLd({
+    seo,
+    path: "/about-us/",
+    pageTitle: "About Us",
+    faqs: data.faq.items,
+  });
 
   const hasStory = Boolean(data.story.title || data.story.lead || data.story.body);
   const hasVision = Boolean(data.vision.title || data.vision.text);
@@ -223,6 +225,10 @@ export default async function AboutUsPage() {
             </div>
           ) : null}
         </section>
+      ) : null}
+
+      {data.faq.items.length > 0 ? (
+        <Accordion title={data.faq.title || ""} items={data.faq.items} />
       ) : null}
     </main>
   );
