@@ -167,14 +167,48 @@ function WatermarkMarquee({
   );
 }
 
+/**
+ * The copy that sits on the visor: the short headline (title line 2+) and/or
+ * the CMS banner description. Rendered twice by the parent — once inside the
+ * orbit lockup, once on the banner — and CSS shows whichever the layout uses.
+ */
+function VisorCopy({
+  className,
+  headline,
+  description,
+}: {
+  className: string;
+  headline: string;
+  description: string;
+}) {
+  if (!headline && !description) return null;
+
+  return (
+    <div className={`marketing-app-hero-headline ${className}`}>
+      {headline ? (
+        <p className="marketing-app-hero-headline-text" aria-hidden="true">
+          {headline}
+        </p>
+      ) : null}
+      {description ? (
+        <p className="marketing-app-hero-description">{description}</p>
+      ) : null}
+    </div>
+  );
+}
+
 export default function MarketingAppBannerHeadline({
   lines,
   intro,
+  description,
 }: {
   lines: string[];
   intro?: string;
+  /** CMS Banner Description — shown on the visor. */
+  description?: string;
 }) {
   const copy = resolveCopy(lines, intro);
+  const visorDescription = description?.trim() || "";
   const introParts = splitIntro(copy.intro);
   const accessibleTitle = [copy.intro, copy.headline, copy.watermark]
     .filter(Boolean)
@@ -215,24 +249,18 @@ export default function MarketingAppBannerHeadline({
           </p>
         ) : null}
 
-        {copy.headline ? (
-          <p
-            className="marketing-app-hero-headline marketing-app-hero-headline-in-lockup"
-            aria-hidden="true"
-          >
-            {copy.headline}
-          </p>
-        ) : null}
+        <VisorCopy
+          className="marketing-app-hero-headline-in-lockup"
+          headline={copy.headline}
+          description={visorDescription}
+        />
       </div>
 
-      {copy.headline ? (
-        <p
-          className="marketing-app-hero-headline marketing-app-hero-headline-banner"
-          aria-hidden="true"
-        >
-          {copy.headline}
-        </p>
-      ) : null}
+      <VisorCopy
+        className="marketing-app-hero-headline-banner"
+        headline={copy.headline}
+        description={visorDescription}
+      />
     </div>
   );
 }

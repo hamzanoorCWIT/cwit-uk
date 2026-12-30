@@ -41,11 +41,11 @@ import { SECTION_HEADING_SIZE_CLASS } from "@/app/components/sections/section-he
 import { fetchDefaultContactFormProps } from "@/app/lib/contact-api";
 import { fetchHomePage, getHomePageFields } from "@/app/lib/home-api";
 import { normalizeHomeTestimonials } from "@/app/lib/home-normalize";
-import { buildLandingPageJsonLd } from "@/app/lib/landing-aeo";
 import {
-  fetchLandingYoastSeo,
-  generateLandingMetadata,
-} from "@/app/lib/landing-seo";
+  buildLeadingServiceJsonLd,
+  buildLeadingServiceMetadata,
+  fetchLeadingServiceSeo,
+} from "@/app/lib/leading-service-seo";
 import {
   fetchLeadingServiceForRoute,
   getLeadingServicesTemplate,
@@ -92,12 +92,13 @@ function resolveDatabaseId(config: LeadingServiceLandingConfig): string | undefi
 export async function generateLeadingServiceLandingMetadata(
   config: LeadingServiceLandingConfig
 ): Promise<Metadata> {
-  return generateLandingMetadata({
-    routeSlug: config.routeSlug,
-    path: config.path,
-    databaseId: resolveDatabaseId(config),
-    // Static SEO fallback — disabled; Yoast only.
-  });
+  // Yoast is the source of truth. The canonical is always the frontend route,
+  // never the WordPress `/leading-services/<slug>/` URL.
+  const seoNode = await fetchLeadingServiceSeo(
+    config.routeSlug,
+    resolveDatabaseId(config) ?? null,
+  );
+  return buildLeadingServiceMetadata(config.routeSlug, seoNode);
 }
 
 export default async function LeadingServiceLandingPage({
@@ -107,18 +108,14 @@ export default async function LeadingServiceLandingPage({
 }) {
   const databaseId = resolveDatabaseId(config);
 
-  const [cmsNode, contactForm, seo] = await Promise.all([
+  const [cmsNode, contactForm, seoNode] = await Promise.all([
     fetchLeadingServiceForRoute({
       routeSlug: config.routeSlug,
       databaseId,
       titleHints: config.titleHints ?? [config.routeSlug.replace(/-/g, " ")],
     }),
     fetchDefaultContactFormProps(),
-    fetchLandingYoastSeo({
-      routeSlug: config.routeSlug,
-      path: config.path,
-      databaseId,
-    }),
+    fetchLeadingServiceSeo(config.routeSlug, databaseId ?? null),
   ]);
   const cms = normalizeLeadingServiceTemplate(
     getLeadingServicesTemplate(cmsNode)
@@ -158,12 +155,13 @@ export default async function LeadingServiceLandingPage({
       ? [contactLine1, contactLine2].filter(Boolean).join(" ")
       : (cms?.contactFormTitle || "").trim();
 
-  const jsonLd = buildLandingPageJsonLd({
-    path: config.path,
-    pageTitle: bannerTitle || config.jsonLdPageTitle || "",
-    faqs: faqItems,
-    seo,
-  });
+  // One JSON-LD block per page: the backend graph (WebPage + FAQPage, Service,
+  // BreadcrumbList, WebSite, Organization) with its URLs rewritten to the
+  // frontend. Nothing is hand-built on top of it, so there are no duplicates.
+  const jsonLd = buildLeadingServiceJsonLd(
+    seoNode?.seo?.schema?.raw,
+    config.routeSlug,
+  );
   // Every word in this banner comes from WordPress; with nothing entered the
   // artwork stands on its own.
   const routeBanner = cms?.banner ?? null;
@@ -1210,7 +1208,11 @@ const BANNER_PRESETS: Record<string, BannerPreset> = {
     type: { weight: 700, leading: 0.814, uppercase: true },
     overlayInSection: true,
     renderOverlay: (lines, media) => (
-      <MarketingAppBannerHeadline lines={lines} intro={media?.intro} />
+      <MarketingAppBannerHeadline
+        lines={lines}
+        intro={media?.intro}
+        description={media?.description}
+      />
     ),
     alwaysRenderOverlay: true,
     backgroundScreenFit: true,

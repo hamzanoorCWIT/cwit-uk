@@ -257,8 +257,15 @@ export default function ProjectContactForm({
   const contentClassName = figmaLayout
     ? "mx-auto project-contact-form-content-container"
     : "max-w-[1000px] mx-auto project-contact-form-content-container";
+  // Short headings keep the narrow Figma column; a long CMS line gets a wider
+  // one so it does not break into four or five short rows.
+  const longestHeadingLine = useCmsTwoLines
+    ? Math.max(cmsLine1.length, cmsLine2.length)
+    : title.trim().length;
+  const headingWidthClassName =
+    longestHeadingLine > 36 ? "max-w-[1000px]" : "max-w-[599px]";
   const headingClassName = figmaLayout
-    ? `mx-auto mb-[105px] max-w-[599px] text-center font-graphik ${SECTION_HEADING_SIZE_CLASS} leading-[42px] text-white md:leading-[1.28]`
+    ? `mx-auto mb-[56px] md:mb-[clamp(64px,5.469vw,105px)] ${headingWidthClassName} text-balance text-center font-graphik ${SECTION_HEADING_SIZE_CLASS} leading-[42px] text-white md:leading-[1.28]`
     : `${SECTION_HEADING_CENTER_CLASS} text-white mb-8 sm:mb-10 md:mb-12 lg:mb-14 xl:mb-16`;
   const fieldClassName =
     "w-full h-[60px] px-[30px] rounded-[8px] bg-black text-white placeholder:text-white/50 focus:placeholder:text-white border border-[#4E4E4E] focus:outline-none focus:border-[#0DFCC1] transition-colors text-[16px]";
@@ -284,6 +291,7 @@ export default function ProjectContactForm({
   return (
     <section
       id="project-contact-form"
+      aria-labelledby="project-contact-form-title"
       ref={sectionRef}
       className={`${sectionClassName} ${className}`}
     >
@@ -291,6 +299,7 @@ export default function ProjectContactForm({
         <div className={contentClassName}>
           {/* Heading */}
           <h2
+            id="project-contact-form-title"
             ref={headingRef}
             className={headingClassName}
           >

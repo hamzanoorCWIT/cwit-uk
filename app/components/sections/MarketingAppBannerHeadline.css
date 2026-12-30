@@ -15,6 +15,7 @@
   --marketing-kicker-line: min(3.125vw, 5.618vh);
   --marketing-kicker-accent-size: min(5.9375vw, 10.6742vh);
   --marketing-dot-size: min(0.7335vw, 1.3186vh);
+  --marketing-description-size: min(1.0417vw, 1.8727vh);
 }
 
 .marketing-app-hero-copy {
@@ -50,6 +51,20 @@
 
 .marketing-app-hero-headline-in-lockup {
   display: none;
+}
+
+/* CMS banner description on the visor: sentence case and smaller than the
+   headline, so a full sentence fits inside the screen of the headset. */
+.marketing-app-hero-description {
+  margin: 0;
+  font-size: var(--marketing-description-size);
+  font-weight: 500;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+.marketing-app-hero-headline-text + .marketing-app-hero-description {
+  margin-top: 0.7em;
 }
 
 .marketing-app-hero-lockup {
@@ -184,6 +199,7 @@
     --marketing-headline-width: min(28rem, calc(100vw - 2.5rem));
     --marketing-headline-size: clamp(1.4rem, 4.4vw, 2.2rem);
     --marketing-headline-line: 1.15;
+    --marketing-description-size: clamp(0.85rem, 2.3vw, 1.1rem);
   }
 
   .marketing-app-hero-lockup {
@@ -310,5 +326,13 @@
   .marketing-app-hero-lockup:has(.marketing-app-hero-kicker)
     ~ .marketing-app-hero-headline-banner {
     bottom: 7.5%;
+  }
+}
+
+/* Phones: keep the description inside the visor screen, clear of its glowing edge. */
+@media (max-width: 767px) {
+  .marketing-app-hero-description {
+    max-width: 17rem;
+    margin-inline: auto;
   }
 }
