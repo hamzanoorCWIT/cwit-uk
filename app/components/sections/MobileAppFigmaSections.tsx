@@ -163,21 +163,21 @@ export const TECH_VARIANT_PRESETS: Record<
     titleClassName:
       "left-[22px] top-[26px] md:left-[9.17%] md:top-[9.06%]",
     textClassName:
-      "left-[18px] top-[200px] w-[192px] md:left-[7.64%] md:top-[70.17%] md:h-[23.68%] md:w-[81.6%]",
+      "left-[18px] bottom-[20px] w-[192px] md:bottom-auto md:left-[7.64%] md:top-[70.17%] md:h-[23.68%] md:w-[81.6%]",
   },
   light: {
     bg: "bg-[#e3e3e3]",
     titleClassName:
       "left-[22px] top-[26px] md:left-[9.17%] md:top-[9.06%]",
     textClassName:
-      "left-[22px] top-[200px] w-[192px] md:left-[9.17%] md:top-[70.17%] md:h-[23.68%] md:w-[85%]",
+      "left-[22px] bottom-[20px] w-[192px] md:bottom-auto md:left-[9.17%] md:top-[70.17%] md:h-[23.68%] md:w-[85%]",
   },
   icon: {
     bg: "bg-[#e3e3e3]",
     titleClassName:
       "left-[22px] top-[26px] md:left-[9.17%] md:top-[9.06%]",
     textClassName:
-      "left-[22px] top-[200px] w-[192px] md:left-[9.17%] md:top-[70.17%] md:h-[23.68%] md:w-[85%]",
+      "left-[22px] bottom-[20px] w-[192px] md:bottom-auto md:left-[9.17%] md:top-[70.17%] md:h-[23.68%] md:w-[85%]",
     iconClassName: "bottom-[8%] right-[8%] h-[42%] w-[42%]",
   },
   ai: {
@@ -352,6 +352,18 @@ function Inner({ children, className = "" }: { children: React.ReactNode; classN
   );
 }
 
+/** Counter stats ("100+") start with a digit; anything else is a text feature. */
+function isCounterStat(value: string): boolean {
+  return /^\d/.test(value.trim());
+}
+
+const TEXT_STATS_COLUMNS: Record<number, string> = {
+  1: "lg:grid-cols-1",
+  2: "lg:grid-cols-2",
+  3: "lg:grid-cols-3",
+  4: "lg:grid-cols-4",
+};
+
 function FigmaButton({ children }: { children: React.ReactNode }) {
   const label =
     typeof children === "string"
@@ -364,6 +376,7 @@ function FigmaButton({ children }: { children: React.ReactNode }) {
   return (
     <CallToActionButton
       variant="shiny"
+      fitContent
       className="rounded-full px-[32px] py-3.5 text-[14px] md:px-[50px] md:py-5 md:text-[15px]"
     >
       {label}
@@ -409,15 +422,45 @@ export default function AppFigmaSections({
   const renderTechnologies =
     showTechnologies && Boolean(technologies?.cards?.length);
   const renderProcess = showProcess && Boolean(process?.cards?.length);
+  // CMS can use the stats row for text features ("Product-Led Development" +
+  // a sentence) instead of counters; those need wrapping text, not 80px digits.
+  const textStats = stats.some((stat) => !isCounterStat(stat.number));
   const whyCardsSectionClassName = realEstateSpacing
     ? "relative overflow-hidden bg-black pt-[120px] pb-[108px] md:pt-[clamp(150px,14.48vw,278px)] md:pb-[clamp(104px,11.094vw,213px)]"
     : "relative overflow-hidden bg-black pt-[120px] pb-[120px] md:pt-[clamp(150px,14.48vw,278px)] md:pb-[clamp(250px,24.64vw,473px)]";
-  const technologiesSectionClassName = realEstateSpacing
-    ? "overflow-hidden bg-black pb-[200px] md:pb-[clamp(120px,10.417vw,200px)] md:pt-[clamp(132px,8.333vw,160px)]"
-    : "overflow-hidden bg-black pb-[200px] md:pb-[clamp(120px,10.417vw,200px)]";
+  // The white testimonials/logos block ends flush, so whichever dark section
+  // comes straight after it has to bring its own top gap. Sections that
+  // normally borrow the gap from the dark section above them get this one.
+  const hasProof = Boolean(testimonials?.length || clientLogos?.length);
+  const firstAfterProof = !hasProof
+    ? null
+    : renderIndustries
+      ? "industries"
+      : renderWhyFullImage
+        ? "whyFullImage"
+        : renderProcess
+          ? "process"
+          : renderAugmentedSection
+            ? "augmented"
+            : renderTechnologies
+              ? "technologies"
+              : null;
+  const AFTER_PROOF_TOP_GAP = "pt-[100px] md:pt-[clamp(100px,8.333vw,160px)]";
+  const industriesTopGap =
+    firstAfterProof === "industries"
+      ? AFTER_PROOF_TOP_GAP
+      : "pt-[120px] md:pt-[calc(317px_-_clamp(140px,min(13vw,23.408vh),250px))]";
+  const technologiesSectionClassName =
+    firstAfterProof === "technologies"
+      ? `overflow-hidden bg-black pb-[200px] md:pb-[clamp(120px,10.417vw,200px)] ${AFTER_PROOF_TOP_GAP}`
+      : realEstateSpacing
+        ? "overflow-hidden bg-black pb-[200px] md:pb-[clamp(120px,10.417vw,200px)] md:pt-[clamp(132px,8.333vw,160px)]"
+        : "overflow-hidden bg-black pb-[200px] md:pb-[clamp(120px,10.417vw,200px)]";
   const startSectionRef = useRef<HTMLElement>(null);
   const revealRootRef = useRef<HTMLDivElement>(null);
-  const statRefs = useRef<(HTMLParagraphElement | null)[]>([]);
+  const statRefs = useRef<(HTMLElement | null)[]>([]);
+  // Text features are card titles (<h3>); counters stay plain text.
+  const StatTitle = textStats ? "h3" : "p";
   const industriesPinRef = useRef<HTMLDivElement>(null);
   const industriesTrackRef = useRef<HTMLDivElement>(null);
   const technologiesPinRef = useRef<HTMLDivElement>(null);
@@ -566,6 +609,9 @@ export default function AppFigmaSections({
         const statElement = statRefs.current[index];
         if (!statElement) return null;
 
+        // Text features have nothing to count up — leave the CMS text as is.
+        if (!isCounterStat(stat.number)) return null;
+
         const match = stat.number.match(/^(\d+)(.*)$/);
         const targetValue = match ? Number(match[1]) : 0;
         const suffix = match?.[2] || "";
@@ -604,7 +650,7 @@ export default function AppFigmaSections({
   return (
     <div ref={revealRootRef}>
       {/* Section paddings mirror the home showcase (.figmaSection): 92/110px on mobile, clamp() on md+. */}
-      <section ref={startSectionRef} className="relative overflow-hidden bg-black pt-[92px] pb-[110px] md:pt-[clamp(112px,12vw,230px)] md:pb-[clamp(140px,13vw,250px)]">
+      <section ref={startSectionRef} aria-labelledby={intro.title ? "leading-service-intro-title" : undefined} className="relative overflow-hidden bg-black pt-[92px] pb-[110px] md:pt-[clamp(112px,12vw,230px)] md:pb-[clamp(140px,13vw,250px)]">
         {/* Fixed-height wrapper so the glow + gradient render at the same scale as the home showcase section, regardless of this section's height. */}
         <div className="pointer-events-none absolute left-0 top-0 w-full h-[clamp(900px,93.75vw,1800px)]">
           <BeforeImage image={beforeImage} alt="" />
@@ -613,7 +659,7 @@ export default function AppFigmaSections({
           {/* Intro sized like home's .figmaIntro but left-aligned within the container. */}
           <div className="relative z-20 mb-[100px] w-full max-w-[938px] md:mb-[clamp(64px,20vw,380px)]">
             {intro.title ? (
-              <h2 className="mobile-app-figma-headline [font-family:var(--font-inter)] text-[clamp(24px,6.7vw,34px)] font-normal leading-[1.2] tracking-[-0.025em] text-white md:text-[clamp(38px,2.813vw,54px)] md:leading-[1.15]">
+              <h2 id="leading-service-intro-title" className="mobile-app-figma-headline [font-family:var(--font-inter)] text-[clamp(24px,6.7vw,34px)] font-normal leading-[1.2] tracking-[-0.025em] text-white md:text-[clamp(38px,2.813vw,54px)] md:leading-[1.15]">
                 {intro.title}
               </h2>
             ) : null}
@@ -642,18 +688,39 @@ export default function AppFigmaSections({
                 ) : null}
               </div>
             </div>
-            <div className="relative z-10 flex flex-col gap-10 text-white sm:grid sm:grid-cols-2 lg:flex lg:h-[112px] lg:flex-row lg:items-start lg:justify-between lg:gap-0">
+            <div
+              className={
+                textStats
+                  ? `relative z-10 grid grid-cols-1 gap-x-8 gap-y-10 text-white sm:grid-cols-2 lg:gap-x-[clamp(28px,3.125vw,60px)] ${
+                      TEXT_STATS_COLUMNS[Math.min(stats.length, 4)] ?? "lg:grid-cols-4"
+                    }`
+                  : "relative z-10 flex flex-col gap-10 text-white sm:grid sm:grid-cols-2 lg:flex lg:h-[112px] lg:flex-row lg:items-start lg:justify-between lg:gap-0"
+              }
+            >
               {stats.map((stat, index) => (
-                <div key={stat.label} className={`${stat.width} max-w-full mobile-app-figma-reveal`}>
-                  <p
-                    ref={(element) => {
+                <div
+                  key={`${stat.label}-${index}`}
+                  className={`${textStats ? "min-w-0" : stat.width ?? ""} max-w-full mobile-app-figma-reveal`}
+                >
+                  <StatTitle
+                    ref={(element: HTMLElement | null) => {
                       statRefs.current[index] = element;
                     }}
-                    className="font-gilroy text-[40px] font-medium leading-none md:text-[clamp(48px,4.167vw,80px)]"
+                    className={
+                      textStats
+                        ? "font-gilroy text-[22px] font-medium leading-[1.2] md:text-[clamp(22px,1.667vw,32px)]"
+                        : "font-gilroy text-[40px] font-medium leading-none md:text-[clamp(48px,4.167vw,80px)]"
+                    }
                   >
                     {stat.number}
-                  </p>
-                  <p className="mt-[14px] whitespace-nowrap font-gilroy text-[15px] font-medium leading-[22px] md:mt-[clamp(24px,2.188vw,42px)] md:text-[clamp(16px,1.042vw,20px)] md:leading-[1.5]">
+                  </StatTitle>
+                  <p
+                    className={
+                      textStats
+                        ? "mt-[12px] font-gilroy text-[15px] font-medium leading-[22px] text-white/80 md:mt-[clamp(12px,0.938vw,18px)] md:text-[clamp(15px,0.938vw,18px)] md:leading-[1.5]"
+                        : "mt-[14px] whitespace-nowrap font-gilroy text-[15px] font-medium leading-[22px] md:mt-[clamp(24px,2.188vw,42px)] md:text-[clamp(16px,1.042vw,20px)] md:leading-[1.5]"
+                    }
+                  >
                     {stat.label}
                   </p>
                 </div>
@@ -664,7 +731,7 @@ export default function AppFigmaSections({
       </section>
 
       {renderWhyCards && whyCards ? (
-        <section className={whyCardsSectionClassName}>
+        <section aria-labelledby="leading-service-services-title" className={whyCardsSectionClassName}>
           <div className="pointer-events-none absolute left-[-465.59px] top-[170px] hidden h-[1799px] w-[1920px] md:block">
             <div className="flex h-full w-full -scale-y-100 rotate-180 items-center justify-center">
               <img
@@ -676,7 +743,7 @@ export default function AppFigmaSections({
           </div>
           <Inner className="relative !max-w-[1307px]">
             <div className="max-w-[1049px]">
-              <h2 className="mobile-app-figma-reveal font-graphik text-[38px] font-medium leading-[1.18] text-white md:text-[clamp(38px,2.813vw,54px)] md:leading-[1.278]">
+              <h2 id="leading-service-services-title" className="mobile-app-figma-reveal font-graphik text-[38px] font-medium leading-[1.18] text-white md:text-[clamp(38px,2.813vw,54px)] md:leading-[1.278]">
                 {whyCards.title}
               </h2>
               <p className="mobile-app-figma-reveal mt-[53px] max-w-[1036px] text-[18px] leading-[1.55] text-white md:text-[clamp(18px,1.25vw,24px)] md:leading-[1.375]">
@@ -744,9 +811,9 @@ export default function AppFigmaSections({
 
       {renderIndustries && industries ? (
         /* md:pt complements the previous section's clamp() bottom padding so the total gap stays at the original 317px. */
-        <section className="overflow-hidden bg-black pt-[120px] pb-[120px] md:pt-[calc(317px_-_clamp(140px,min(13vw,23.408vh),250px))] md:pb-[clamp(150px,min(17.24vw,30.993vh),331px)]">
+        <section aria-labelledby="leading-service-industries-title" className={`overflow-hidden bg-black pb-[120px] md:pb-[clamp(150px,min(17.24vw,30.993vh),331px)] ${industriesTopGap}`}>
           <Inner>
-            <h2 className="mobile-app-figma-reveal font-graphik text-[36px] font-medium leading-[1.1] text-white md:text-[clamp(32px,min(2.5vw,4.494vh),48px)]">
+            <h2 id="leading-service-industries-title" className="mobile-app-figma-reveal font-graphik text-[36px] font-medium leading-[1.1] text-white md:text-[clamp(32px,min(2.5vw,4.494vh),48px)]">
               {industries.title}
             </h2>
             <div ref={industriesPinRef} className="mt-[81px] md:mt-[clamp(42px,min(4.219vw,7.584vh),81px)]">
@@ -782,7 +849,11 @@ export default function AppFigmaSections({
       ) : null}
 
       {renderProcess && process ? (
-        <ProcessCardsSection process={process} />
+        <ProcessCardsSection
+          process={process}
+          /* Directly under the white testimonials/logos block there is no previous dark section to supply the gap. */
+          followsProof={firstAfterProof === "process"}
+        />
       ) : null}
 
       {renderAugmentedSection && augmentedSection ? (
@@ -790,9 +861,9 @@ export default function AppFigmaSections({
       ) : null}
 
       {renderTechnologies && technologies ? (
-        <section className={technologiesSectionClassName}>
+        <section aria-labelledby="leading-service-technologies-title" className={technologiesSectionClassName}>
           <Inner className="!max-w-[1307px]">
-            <h2 className="mobile-app-figma-reveal [text-box-edge:cap_alphabetic] [text-box-trim:trim-both] [word-break:break-word] w-[914px] max-w-full font-graphik text-[32px] font-medium leading-[42px] text-white md:text-[clamp(35px,2.604vw,50px)] md:leading-[1.28] md:whitespace-nowrap">
+            <h2 id="leading-service-technologies-title" className="mobile-app-figma-reveal [text-box-edge:cap_alphabetic] [text-box-trim:trim-both] [word-break:break-word] max-w-[1049px] font-graphik text-[32px] font-medium leading-[42px] text-white md:text-[clamp(35px,2.604vw,50px)] md:leading-[1.28]">
               {technologies.title}
             </h2>
           </Inner>
@@ -813,13 +884,20 @@ export default function AppFigmaSections({
 
 function ProcessCardsSection({
   process,
+  followsProof = false,
 }: {
   process: NonNullable<AppFigmaSectionsContent["process"]>;
+  followsProof?: boolean;
 }) {
   return (
-    <section className="overflow-hidden bg-black pb-[200px] md:pb-[clamp(120px,10.417vw,200px)]">
+    <section
+      aria-labelledby="leading-service-process-title"
+      className={`overflow-hidden bg-black pb-[200px] md:pb-[clamp(120px,10.417vw,200px)] ${
+        followsProof ? "pt-[100px] md:pt-[clamp(100px,8.333vw,160px)]" : ""
+      }`}
+    >
       <Inner className="!max-w-[1308px]">
-        <h2 className="mobile-app-figma-reveal font-graphik text-[32px] font-medium leading-[42px] text-white md:text-[clamp(35px,2.604vw,50px)] md:leading-[1.28]">
+        <h2 id="leading-service-process-title" className="mobile-app-figma-reveal font-graphik text-[32px] font-medium leading-[42px] text-white md:text-[clamp(35px,2.604vw,50px)] md:leading-[1.28]">
           {process.title}
         </h2>
         <div className="mt-[72px] grid gap-5 md:mt-[clamp(72px,4.219vw,81px)] md:grid-cols-3 md:gap-[clamp(20px,2.344vw,45px)]">
@@ -853,7 +931,7 @@ function WhyFullImageSection({
       : whyFullImage.image.src;
 
   return (
-    <section className="relative overflow-hidden bg-black pt-[118px] pb-[86px] md:pt-[clamp(150px,14.48vw,278px)] md:pb-[clamp(112px,11.51vw,221px)]">
+    <section aria-labelledby="leading-service-why-title" className="relative overflow-hidden bg-black pt-[118px] pb-[86px] md:pt-[clamp(150px,14.48vw,278px)] md:pb-[clamp(112px,11.51vw,221px)]">
       <div className="pointer-events-none absolute left-[-465.59px] top-[170px] hidden h-[1799px] w-[1920px] md:block">
         <div className="flex h-full w-full -scale-y-100 rotate-180 items-center justify-center">
           <img
@@ -866,7 +944,7 @@ function WhyFullImageSection({
 
       <Inner className="relative !max-w-[1307px]">
         <div className="mobile-app-figma-reveal max-w-[1049px]">
-          <h2 className="font-graphik text-[38px] font-medium leading-[1.18] text-white md:text-[clamp(38px,2.813vw,54px)] md:leading-[1.278]">
+          <h2 id="leading-service-why-title" className="font-graphik text-[38px] font-medium leading-[1.18] text-white md:text-[clamp(38px,2.813vw,54px)] md:leading-[1.278]">
             {whyFullImage.title}
           </h2>
           <p className="mt-[32px] max-w-[1036px] font-inter text-[17px] leading-[1.6] text-white md:mt-[53px] md:text-[clamp(18px,1.25vw,24px)] md:leading-[1.375]">
@@ -878,7 +956,7 @@ function WhyFullImageSection({
         </div>
       </Inner>
 
-      <div className="mobile-app-figma-reveal relative mt-[76px] h-[clamp(360px,58.288vw,1119px)] w-full overflow-hidden md:mt-[clamp(88px,7.448vw,143px)]">
+      <div className="mobile-app-figma-reveal relative mt-[76px] h-[clamp(360px,min(58.288vw,100vh),1119px)] w-full overflow-hidden md:mt-[clamp(88px,7.448vw,143px)]">
         <img
           src={imageSrc}
           alt=""
@@ -907,11 +985,11 @@ function AugmentedSection({
   const showImageGradient = section.imageCrop === "top-offset-gradient";
 
   return (
-    <section className="overflow-hidden bg-[#050003] px-5 py-[88px] sm:px-8 md:px-[clamp(64px,8.333vw,160px)] md:py-[clamp(96px,7.292vw,140px)]">
+    <section aria-labelledby="leading-service-featured-title" className="overflow-hidden bg-[#050003] px-5 py-[88px] sm:px-8 md:px-[clamp(64px,8.333vw,160px)] md:py-[clamp(96px,7.292vw,140px)]">
       <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-[56px] md:gap-[80px]">
         <div className="mobile-app-figma-reveal flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
           <div className="w-full max-w-[739px]">
-            <h2 className="font-graphik text-[34px] font-medium leading-[1.18] text-white md:text-[clamp(38px,2.5vw,48px)] md:leading-[1.438]">
+            <h2 id="leading-service-featured-title" className="font-graphik text-[34px] font-medium leading-[1.18] text-white md:text-[clamp(38px,2.5vw,48px)] md:leading-[1.438]">
               {section.title}
             </h2>
           </div>
@@ -1025,40 +1103,42 @@ function IndustryCard({ card }: { card: AppFigmaIndustryCard }) {
           />
         </div>
       ) : null}
+      {/* Title + description flow in one anchored block, so the gap between
+          them is the same on every card and a title that wraps to two lines
+          pushes the description down instead of overlapping it. The widths
+          keep the description clear of each variant's artwork. */}
       <div
-        className={`absolute z-10 flex h-6 -translate-y-1/2 flex-col justify-center text-white md:h-9 ${
-          compact ? "left-[7.25%]" : "left-6 md:left-[8.48%]"
-        } ${
-          isTravel
-            ? "top-[calc(50%-38px)] md:top-[22.24%]"
-            : isGame
-              ? "top-[calc(50%-35px)] md:top-[24.88%]"
-              : compact
-                ? "top-[calc(50%-38px)] md:top-[22.24%]"
-                : "top-[31px] md:top-[10.28%]"
-        }`}
-      >
-        <p className="max-w-[calc(100%_-_32px)] font-inter text-[18px] font-semibold leading-[22px] tracking-[0] md:text-[clamp(19px,min(1.505vw,2.706vh),28.9px)] md:leading-[1.246]">
-          {card.title}
-        </p>
-      </div>
-      <p
-        className={`absolute z-10 max-w-[calc(100%_-_48px)] font-inter text-[12px] font-normal leading-4 text-white/80 md:text-[clamp(12px,min(0.833vw,1.498vh),16px)] md:leading-[1.5] ${
-          compact ? "left-[7.25%]" : "left-6 md:left-[8.48%]"
+        className={`absolute z-10 text-white ${
+          compact
+            ? "left-[7.25%] right-[24px] md:right-[7.25%]"
+            : "left-6 right-[24px] md:left-[8.48%] md:right-[8.48%]"
         } ${
           isGame
-            ? "right-[24px] top-[calc(50%-9px)] h-auto md:right-[21.12%] md:top-[34.69%] md:h-auto"
-            : isTravel
-              ? "right-[24px] top-[calc(50%-12px)] h-auto md:right-[30.5%] md:top-[32.13%] md:h-auto"
-              : compact
-                ? "right-[24px] top-[calc(50%-12px)] h-auto md:right-[37.35%] md:top-[32.13%] md:h-auto"
-                : variant === "on-demand"
-                  ? "right-[70px] top-[57px] h-auto text-white/[0.98] md:right-[35.08%] md:top-[14.89%]"
-                  : "right-[70px] top-[57px] h-auto md:right-[24.38%] md:top-[14.89%]"
+            ? "top-[23px] md:top-[18%]"
+            : compact
+              ? "top-[20px] md:top-[15.4%]"
+              : "top-[19px] md:top-[7.1%]"
         }`}
       >
-        {card.text}
-      </p>
+        <h3 className="font-inter text-[18px] font-semibold leading-[22px] tracking-[0] md:text-[clamp(19px,min(1.505vw,2.706vh),28.9px)] md:leading-[1.246]">
+          {card.title}
+        </h3>
+        <p
+          className={`mt-[10px] font-inter text-[12px] font-normal leading-4 text-white/80 md:mt-[clamp(6px,min(0.521vw,0.936vh),10px)] md:text-[clamp(12px,min(0.833vw,1.498vh),16px)] md:leading-[1.5] ${
+            isGame
+              ? "md:max-w-[83.8%]"
+              : isTravel
+                ? "md:max-w-[72.8%]"
+                : compact
+                  ? "md:max-w-[64.8%]"
+                  : variant === "on-demand"
+                    ? "max-w-[calc(100%_-_46px)] text-white/[0.98] md:max-w-[68%]"
+                    : "max-w-[calc(100%_-_46px)] md:max-w-[80.9%]"
+          }`}
+        >
+          {card.text}
+        </p>
+      </div>
     </article>
   );
 }
@@ -1137,17 +1217,29 @@ function TechnologyCard({ tech }: { tech: AppFigmaTechnologyCard }) {
         ) : null}
       </div>
 
-      <p
-        className={`absolute ${preset.titleClassName} ${textColor} [text-box-edge:cap_alphabetic] [text-box-trim:trim-both] font-graphik text-[18px] font-semibold leading-[22px] not-italic whitespace-nowrap [word-break:break-word] md:text-[clamp(21px,1.563vw,30px)] md:leading-[1.17]`}
+      {/* The title wraps inside the card instead of running out of it. On
+          image cards the description follows the title in the same block, so a
+          two-line title pushes it down; other cards keep it pinned to the bottom. */}
+      <div
+        className={`absolute right-[20px] md:right-[8%] ${preset.titleClassName} ${textColor}`}
       >
-        {tech.title}
-      </p>
+        <h3 className="[text-box-edge:cap_alphabetic] [text-box-trim:trim-both] font-graphik text-[18px] font-semibold leading-[22px] not-italic [word-break:break-word] md:text-[clamp(21px,1.563vw,30px)] md:leading-[1.17]">
+          {tech.title}
+        </h3>
+        {isImageCard && tech.text ? (
+          <p className="mt-[17px] [text-box-edge:cap_alphabetic] [text-box-trim:trim-both] font-graphik text-[13px] font-normal leading-[18px] not-italic [word-break:break-word] md:mt-[clamp(16px,1.354vw,26px)] md:text-[clamp(16px,1.146vw,22px)] md:leading-[1.36]">
+            {tech.text}
+          </p>
+        ) : null}
+      </div>
 
-      <p
-        className={`absolute ${preset.textClassName} ${textColor} [text-box-edge:cap_alphabetic] [text-box-trim:trim-both] font-graphik text-[13px] font-normal leading-[18px] not-italic [word-break:break-word] md:text-[clamp(16px,1.146vw,22px)] md:leading-[1.36] ${isImageCard ? "" : "flex flex-col justify-end"}`}
-      >
-        {tech.text}
-      </p>
+      {!isImageCard ? (
+        <p
+          className={`absolute ${preset.textClassName} ${textColor} flex flex-col justify-end [text-box-edge:cap_alphabetic] [text-box-trim:trim-both] font-graphik text-[13px] font-normal leading-[18px] not-italic [word-break:break-word] md:text-[clamp(16px,1.146vw,22px)] md:leading-[1.36]`}
+        >
+          {tech.text}
+        </p>
+      ) : null}
     </article>
   );
 }

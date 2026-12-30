@@ -3978,3 +3978,35 @@ html.modal-open body {
   font-style: italic;
   opacity: 0.9;
 }
+
+/*
+ * CTA that grows with its label (CallToActionButton `fitContent`).
+ * The standard .cta-button has a fixed design width per breakpoint, which
+ * clips long CMS labels; here that width becomes the minimum instead.
+ * Kept at the end of the file so it wins over the per-breakpoint widths above.
+ */
+.cta-button-fit {
+  width: auto !important;
+  min-width: 120px;
+  max-width: 100%;
+  padding-inline: clamp(24px, 2.4vw, 44px) !important;
+  white-space: nowrap;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .cta-button-fit {
+    min-width: 200px;
+  }
+}
+
+/* Narrow phones: a long label may wrap onto two lines rather than leave the screen. */
+@media (max-width: 479px) {
+  .cta-button-fit {
+    height: auto !important;
+    min-height: 36px;
+    padding-block: 9px !important;
+    white-space: normal;
+    line-height: 1.25;
+  }
+}

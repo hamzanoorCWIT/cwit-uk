@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useId, useState, useRef, useEffect } from "react";
 import { useGSAP } from "@/app/hooks/useGSAP";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -26,6 +26,23 @@ interface AccordionProps {
   titleClassName?: string;
 }
 
+/**
+ * Answer paragraphs for the initial HTML. CMS answers are plain text with a
+ * blank line between paragraphs; each becomes its own <p>. Answers that carry
+ * block markup (lists, tables, headings) are left to the HTML renderer.
+ */
+function splitAnswerParagraphs(content: string): string[] | null {
+  if (/<(ul|ol|li|table|blockquote|div|h[1-6])\b/i.test(content)) return null;
+
+  return content
+    .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")
+    .replace(/\\n/g, "\n")
+    .replace(/\r\n?/g, "\n")
+    .split(/\n[ \t]*\n+/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+}
+
 export default function Accordion({
   title = "",
   items,
@@ -33,6 +50,7 @@ export default function Accordion({
   titleClassName = "",
 }: AccordionProps) {
   const accordionItems = items ?? [];
+  const baseId = useId();
   const firstItemId = accordionItems[0]?.id ?? 1;
   const [openItems, setOpenItems] = useState<number[]>([firstItemId]); // First item expanded by default
   const sectionRef = useRef<HTMLElement>(null);
@@ -222,11 +240,13 @@ export default function Accordion({
   return (
     <section
       ref={sectionRef}
+      aria-labelledby={`${baseId}-title`}
       className={`relative min-h-screen bg-black py-24 overflow-hidden ${className}`}
     >
       <div className="relative z-10 mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 global-section-padding accordion-content-container">
         <h2
           ref={titleRef}
+          id={`${baseId}-title`}
           className={
             titleClassName ||
             `${SECTION_HEADING_CLASS} text-white mb-8 sm:mb-10 md:mb-12 lg:mb-14`
@@ -238,20 +258,32 @@ export default function Accordion({
         <div ref={itemsContainerRef} className="space-y-3">
           {accordionItems.map((item) => {
             const isOpen = openItems.includes(item.id);
+            const triggerId = `${baseId}-trigger-${item.id}`;
+            const panelId = `${baseId}-panel-${item.id}`;
+            const answerParagraphs = splitAnswerParagraphs(item.content || "");
+            const answerClassName =
+              "text-[12px] sm:text-[13px] md:text-[14px] lg:text-[15px] xl:text-[16px] 2xl:text-[17px] min-[1440px]:text-[18px] min-[1920px]:text-[18px] text-white leading-[1.5] sm:leading-[1.55] md:leading-[1.6] lg:leading-[1.65] xl:leading-[1.6] 2xl:leading-[1.55] accordion-content prose prose-invert max-w-none";
 
             return (
               <div
                 key={item.id}
                 className={`accordion-item overflow-hidden rounded-[10px] ${isOpen ? 'rounded-[10px] border border-[#0DFCC1]' : 'border-0'}`}
               >
-                {/* Accordion Header - Dark Grey Rectangle */}
+                {/* Accordion Header - Dark Grey Rectangle.
+                    The question is the heading; the button inside it is the
+                    trigger, so crawlers and assistive tech read a real <h3>. */}
+                <h3 className="m-0">
                 <button
+                  type="button"
+                  id={triggerId}
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
                   onClick={() => toggleItem(item.id)}
                   className={`w-full flex items-center justify-between px-6 py-5 text-left border border-[#4E4E4E] transition-colors duration-300 ${isOpen ? 'rounded-t-[10px] rounded-b-none' : 'rounded-[10px]'}`}
                 >
-                  <h3 className={`text-[14px] sm:text-[15px] md:text-[16px] lg:text-[17px] xl:text-[18px] 2xl:text-[19px] min-[1440px]:text-[20px] min-[1920px]:text-[22px] pr-8 accordion-title ${isOpen ? 'text-white font-bold' : 'text-white font-medium'}`}>
+                  <span className={`block text-[14px] sm:text-[15px] md:text-[16px] lg:text-[17px] xl:text-[18px] 2xl:text-[19px] min-[1440px]:text-[20px] min-[1920px]:text-[22px] pr-8 accordion-title ${isOpen ? 'text-white font-bold' : 'text-white font-medium'}`}>
                     {item.title}
-                  </h3>
+                  </span>
 
                   {/* Plus Icon */}
                   <div
@@ -299,9 +331,13 @@ export default function Accordion({
                     </svg>
                   </div>
                 </button>
+                </h3>
 
-                {/* Accordion Content */}
+                {/* Accordion Content — always in the HTML, hidden while closed */}
                 <div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={triggerId}
                   ref={(el) => {
                     contentRefs.current[item.id] = el;
                   }}
@@ -309,12 +345,28 @@ export default function Accordion({
                   style={item.id === firstItemId ? { display: 'block', height: 'auto', opacity: 1 } : { display: 'none', height: '0px', opacity: 0 }}
                 >
                   <div className={`p-6 ${isOpen ? 'rounded-b-[10px]' : 'bg-black'}`}>
-                    <div
-                      className="text-[12px] sm:text-[13px] md:text-[14px] lg:text-[15px] xl:text-[16px] 2xl:text-[17px] min-[1440px]:text-[18px] min-[1920px]:text-[18px] text-white leading-[1.5] sm:leading-[1.55] md:leading-[1.6] lg:leading-[1.65] xl:leading-[1.6] 2xl:leading-[1.55] accordion-content prose prose-invert max-w-none"
-                      dangerouslySetInnerHTML={{
-                        __html: normalizeDescriptionHtml(item.content || ""),
-                      }}
-                    />
+                    {answerParagraphs ? (
+                      <div className={answerClassName}>
+                        {answerParagraphs.map((paragraph, paragraphIndex) => (
+                          // Zero margin: paragraphs sit on consecutive lines,
+                          // exactly as the previous <br /> rendering did.
+                          <p
+                            key={paragraphIndex}
+                            className="!m-0"
+                            dangerouslySetInnerHTML={{
+                              __html: normalizeDescriptionHtml(paragraph),
+                            }}
+                          />
+                        ))}
+                      </div>
+                    ) : (
+                      <div
+                        className={answerClassName}
+                        dangerouslySetInnerHTML={{
+                          __html: normalizeDescriptionHtml(item.content || ""),
+                        }}
+                      />
+                    )}
                   </div>
                 </div>
               </div>

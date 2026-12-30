@@ -12,6 +12,8 @@ interface CallToActionButtonProps {
   href?: string;
   size?: "default" | "small";
   disabled?: boolean;
+  /** Grow with the label instead of the fixed design width — for long CMS labels. */
+  fitContent?: boolean;
 }
 
 export default function CallToActionButton({
@@ -23,13 +25,14 @@ export default function CallToActionButton({
   href,
   size = "default",
   disabled = false,
+  fitContent = false,
 }: CallToActionButtonProps) {
   const router = useRouter();
   const sizeClasses = size === "small"
     ? "w-[120px] sm:w-[140px] md:w-[160px] lg:w-[180px] xl:w-[200px] 2xl:w-[220px] h-[32px] sm:h-[36px] md:h-[40px] lg:h-[45px] xl:h-[50px] 2xl:h-[55px] rounded-full px-3 sm:px-4 md:px-5 lg:px-6 py-1.5 sm:py-2 md:py-2.5 lg:py-3 text-[10px] sm:text-[11px] md:text-[12px] lg:text-[13px] xl:text-[14px] 2xl:text-[15px] cta-button-small"
     : "w-[150px] sm:w-[180px] md:w-[200px] lg:w-[221px] xl:w-[240px] 2xl:w-[260px] h-[32px] sm:h-[36px] md:h-[42px] lg:h-[51px] xl:h-[56px] 2xl:h-[60px] rounded-full px-4 sm:px-5 md:px-6 lg:px-7 xl:px-8 py-1.5 sm:py-2 md:py-2.5 lg:py-3 text-[10px] sm:text-[11px] md:text-[13px] lg:text-[15px] xl:text-[16px] 2xl:text-[17px] cta-button";
 
-  const baseClasses = `${sizeClasses} font-graphik-light-weight-300 text-white hover:cursor-pointer transition-all duration-300 relative items-center justify-center z-50`;
+  const baseClasses = `${sizeClasses} ${fitContent ? "cta-button-fit" : ""} font-graphik-light-weight-300 text-white hover:cursor-pointer transition-all duration-300 relative items-center justify-center z-50`;
 
   const variantClasses =
      variant === "outline"

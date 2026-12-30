@@ -35,16 +35,27 @@
   text-align: center;
 }
 
+/* Long CMS titles / descriptions stay in a readable centred column instead of
+   running the full width of the screen. Short ones are unaffected. */
 .header .title {
+  max-width: 1180px;
+  margin-inline: auto;
   margin-bottom: 10px;
+  text-wrap: balance;
 }
 
 .subtitle {
-  margin: 0;
+  max-width: 920px;
+  margin: 0 auto;
   color: #000;
   font-family: var(--font-inter);
   font-size: clamp(17px, 1.35vw, 24px);
   line-height: 1.4;
+}
+
+/* A paragraph-length description needs more air under the title than a tagline. */
+.subtitleLong {
+  margin-top: clamp(14px, 1.25vw, 24px);
 }
 
 .carousel {

@@ -224,7 +224,15 @@ export default function FigmaHomeOurWork({
         <h2 id="figma-home-our-work-title" className={`${styles.title} ${headingStyles.heading} ${headingStyles.headingCenter}`}>
           {sectionTitle}
         </h2>
-        {sectionSubtitleText ? <p className={styles.subtitle}>{sectionSubtitleText}</p> : null}
+        {sectionSubtitleText ? (
+          <p
+            className={`${styles.subtitle} ${
+              sectionSubtitleText.length > 80 ? styles.subtitleLong : ""
+            }`}
+          >
+            {sectionSubtitleText}
+          </p>
+        ) : null}
       </div>
 
       <div ref={carouselRef} className={styles.carousel} aria-label="Featured projects" aria-live="polite">
@@ -350,6 +358,7 @@ export default function FigmaHomeOurWork({
         {/* Same pattern as header: small on mobile, default from md up */}
         <CallToActionButton
           variant="shiny"
+          fitContent
           size="small"
           href={ctaHref}
           className="inline-flex !z-20 md:hidden"
@@ -358,6 +367,7 @@ export default function FigmaHomeOurWork({
         </CallToActionButton>
         <CallToActionButton
           variant="shiny"
+          fitContent
           href={ctaHref}
           className="hidden !z-20 md:inline-flex"
         >

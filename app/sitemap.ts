@@ -1,6 +1,12 @@
 import type { MetadataRoute } from "next";
 import { STUDIO_ROUTES } from "@/app/lib/studio-routes";
 import { getFrontendSiteUrl } from "@/app/lib/seo-url";
+import { LEADING_SERVICE_LANDINGS } from "@/app/lib/leading-service-landings";
+import {
+  fetchLeadingServicesIndex,
+  leadingServiceRoutePath,
+  parseWpModified,
+} from "@/app/lib/leading-service-seo";
 import {
   fetchBlogSitemapEntries,
   fetchPortfolioSitemapEntries,
@@ -22,7 +28,9 @@ const STATIC_PATHS: Array<{ path: string; changeFrequency: MetadataRoute.Sitemap
   { path: "/our-work", changeFrequency: "weekly", priority: 0.9 },
   { path: "/blogs", changeFrequency: "daily", priority: 0.8 },
   { path: "/contact-us", changeFrequency: "monthly", priority: 0.7 },
-  // Service & industry landing pages (hardcoded routes with static SEO metadata).
+  // Leading Service landing pages. This list is only the fallback when WordPress
+  // cannot be reached: normally the entries, their lastmod and whether they are
+  // indexable come from the CMS (see `sitemap()` below).
   { path: "/mobile-app", changeFrequency: "monthly", priority: 0.7 },
   { path: "/web-app", changeFrequency: "monthly", priority: 0.7 },
   { path: "/logo-app", changeFrequency: "monthly", priority: 0.7 },
@@ -69,18 +77,55 @@ function toSitemapItem(
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = getFrontendSiteUrl();
 
-  const staticEntries = STATIC_PATHS.map((item) =>
-    toSitemapItem(base, { path: item.path }, item.changeFrequency, item.priority)
-  );
-
-  const [blogs, portfolios, wpPages] = await Promise.all([
+  const [blogs, portfolios, wpPages, leadingServices] = await Promise.all([
     fetchBlogSitemapEntries(),
     fetchPortfolioSitemapEntries(),
     fetchWpPageSitemapEntries(),
+    fetchLeadingServicesIndex(),
   ]);
+
+  // Leading Service pages: CMS decides indexability and lastmod.
+  const leadingBySlug = new Map(leadingServices.map((entry) => [entry.slug, entry]));
+  const leadingSlugOfPath = (path: string) => {
+    const slug = path.replace(/^\/+|\/+$/g, "");
+    return slug in LEADING_SERVICE_LANDINGS ? slug : null;
+  };
+
+  const staticEntries = STATIC_PATHS.filter((item) => {
+    const slug = leadingSlugOfPath(item.path);
+    const entry = slug ? leadingBySlug.get(slug) : undefined;
+    return !entry || entry.indexable;
+  }).map((item) => {
+    const slug = leadingSlugOfPath(item.path);
+    const entry = slug ? leadingBySlug.get(slug) : undefined;
+    return toSitemapItem(
+      base,
+      { path: item.path, lastModified: parseWpModified(entry?.modified) },
+      item.changeFrequency,
+      item.priority
+    );
+  });
 
   const seen = new Set(staticEntries.map((item) => item.url));
   const dynamicEntries: MetadataRoute.Sitemap = [];
+
+  // Leading Services that exist in the CMS and have a frontend route, but are
+  // missing from the fallback list above.
+  for (const entry of leadingServices) {
+    if (!entry.indexable || !(entry.slug in LEADING_SERVICE_LANDINGS)) continue;
+    const item = toSitemapItem(
+      base,
+      {
+        path: leadingServiceRoutePath(entry.slug),
+        lastModified: parseWpModified(entry.modified),
+      },
+      "monthly",
+      0.7
+    );
+    if (seen.has(item.url)) continue;
+    seen.add(item.url);
+    dynamicEntries.push(item);
+  }
 
   for (const entry of blogs) {
     const item = toSitemapItem(base, entry, "weekly", 0.7);

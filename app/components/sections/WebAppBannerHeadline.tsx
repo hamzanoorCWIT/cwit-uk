@@ -222,9 +222,11 @@ export default function WebAppBannerHeadline({
   }
 
   return (
-    <h1 className="absolute inset-0">
-      <span className="sr-only">{[title, cardText].filter(Boolean).join(" ")}</span>
+    /* The <h1> is the headline only; the intro card is supporting copy and
+       sits beside it rather than inside the heading. */
+    <div className="absolute inset-0">
+      {title ? <h1 className="sr-only">{title}</h1> : null}
       {cardText ? <IntroCard text={cardText} duration={duration} /> : null}
-    </h1>
+    </div>
   );
 }

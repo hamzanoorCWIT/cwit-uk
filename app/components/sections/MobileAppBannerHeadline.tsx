@@ -396,14 +396,14 @@ function MobileAppBannerFlank({
   duration: number;
 }) {
   return (
-    <h1 className="absolute inset-0">
-      <span className="sr-only">
-        {[left, watermark, right].filter(Boolean).join(" ")}
-      </span>
+    /* The <h1> is the headline only. The callout chips are supporting copy,
+       so they sit beside it rather than inside the heading. */
+    <div className="absolute inset-0">
+      {watermark ? <h1 className="sr-only">{watermark}</h1> : null}
       {left ? <CalloutChip text={left} side="left" duration={duration} /> : null}
       {right ? (
         <CalloutChip text={right} side="right" duration={duration} />
       ) : null}
-    </h1>
+    </div>
   );
 }
